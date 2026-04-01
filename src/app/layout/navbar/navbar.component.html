@@ -1,0 +1,86 @@
+<header class="sticky top-0 z-40 border-b border-white/10 bg-slate-950/80 backdrop-blur">
+  <div class="mx-auto max-w-6xl px-4">
+    <div class="flex h-16 items-center justify-between gap-3">
+      <a routerLink="/" class="flex items-center gap-2 font-semibold tracking-tight">
+        <span
+          class="grid h-9 w-9 place-items-center rounded-xl bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-400/20"
+          aria-hidden="true"
+        >
+          ST
+        </span>
+        <span class="hidden sm:block">STADNA</span>
+      </a>
+
+      <nav class="hidden items-center gap-1 md:flex">
+        <a routerLink="/stadiums" routerLinkActive="text-white" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:text-slate-100 hover:bg-white/5">Stadiums</a>
+        <a routerLink="/teams" routerLinkActive="text-white" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:text-slate-100 hover:bg-white/5">Teams</a>
+        <a routerLink="/tournaments" routerLinkActive="text-white" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:text-slate-100 hover:bg-white/5">Tournaments</a>
+        <a routerLink="/store" routerLinkActive="text-white" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:text-slate-100 hover:bg-white/5">Store</a>
+        <a routerLink="/news" routerLinkActive="text-white" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:text-slate-100 hover:bg-white/5">News</a>
+        <a routerLink="/forum" routerLinkActive="text-white" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:text-slate-100 hover:bg-white/5">Forum</a>
+        <a
+          routerLink="/admin"
+          routerLinkActive="text-emerald-300"
+          [routerLinkActiveOptions]="{ exact: false }"
+          class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:text-slate-100 hover:bg-white/5"
+        >
+          Control room
+        </a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <a
+          routerLink="/login"
+          routerLinkActive="text-white"
+          [routerLinkActiveOptions]="{ exact: true }"
+          class="hidden rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100 md:inline-flex"
+        >
+          Log in
+        </a>
+        <a
+          routerLink="/register"
+          routerLinkActive="text-white"
+          [routerLinkActiveOptions]="{ exact: true }"
+          class="hidden rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm font-medium text-slate-100 hover:bg-white/10 md:inline-flex"
+        >
+          Register
+        </a>
+        <a
+          routerLink="/"
+          fragment="get-started"
+          class="hidden rounded-lg bg-emerald-500 px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400 lg:inline-flex"
+        >
+          Book a stadium
+        </a>
+
+        <button
+          type="button"
+          class="inline-flex items-center justify-center rounded-lg p-2 text-slate-200/80 hover:text-slate-100 hover:bg-white/5 md:hidden"
+          (click)="toggle()"
+          [attr.aria-expanded]="isOpen"
+          aria-label="Toggle menu"
+        >
+          <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    @if (isOpen) {
+      <nav class="pb-4 md:hidden">
+        <div class="grid gap-1 rounded-xl border border-white/10 bg-white/5 p-2">
+          <a (click)="toggle()" routerLink="/stadiums" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:text-slate-100 hover:bg-white/5">Stadiums</a>
+          <a (click)="toggle()" routerLink="/teams" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:text-slate-100 hover:bg-white/5">Teams</a>
+          <a (click)="toggle()" routerLink="/tournaments" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:text-slate-100 hover:bg-white/5">Tournaments</a>
+          <a (click)="toggle()" routerLink="/store" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:text-slate-100 hover:bg-white/5">Store</a>
+          <a (click)="toggle()" routerLink="/news" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:text-slate-100 hover:bg-white/5">News</a>
+          <a (click)="toggle()" routerLink="/forum" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:text-slate-100 hover:bg-white/5">Forum</a>
+          <a (click)="toggle()" routerLink="/admin" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:text-slate-100 hover:bg-white/5">Control room</a>
+          <a (click)="toggle()" routerLink="/login" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:text-slate-100 hover:bg-white/5">Log in</a>
+          <a (click)="toggle()" routerLink="/register" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:text-slate-100 hover:bg-white/5">Register</a>
+        </div>
+      </nav>
+    }
+  </div>
+</header>

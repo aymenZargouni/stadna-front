@@ -1,0 +1,189 @@
+<section class="relative overflow-hidden">
+  <div class="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(16,185,129,0.20),transparent_45%),radial-gradient(circle_at_70%_10%,rgba(56,189,248,0.18),transparent_35%),radial-gradient(circle_at_50%_80%,rgba(244,63,94,0.12),transparent_45%)]"></div>
+  <div class="relative mx-auto max-w-6xl px-4 py-16 sm:py-20">
+    <div class="grid items-center gap-10 lg:grid-cols-2">
+      <div class="space-y-6">
+        <div class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-slate-200/80">
+          <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+          Al3abli
+        </div>
+
+        <h1 class="text-4xl font-semibold tracking-tight sm:text-5xl">
+          Find a pitch. Build a squad. <span class="text-emerald-300">Play.</span>
+        </h1>
+        <p class="text-base text-slate-200/70 sm:text-lg">
+          Stadna is a football management platform: stadium booking, team management, tournaments, store, news, and community — all in one place.
+        </p>
+
+        <div class="flex flex-wrap gap-3" id="get-started">
+          <a routerLink="/stadiums" class="rounded-lg bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-slate-950 hover:bg-emerald-400">
+            Explore stadiums
+          </a>
+          <a routerLink="/tournaments" class="rounded-lg border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-semibold text-slate-100 hover:bg-white/10">
+            Browse tournaments
+          </a>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 pt-2 text-xs text-slate-200/70">
+          <div class="rounded-xl border border-white/10 bg-white/5 p-3">
+            <div class="text-slate-100 font-semibold">Live</div>
+            <div>Availability</div>
+          </div>
+          <div class="rounded-xl border border-white/10 bg-white/5 p-3">
+            <div class="text-slate-100 font-semibold">Rank</div>
+            <div>Leaderboards</div>
+          </div>
+          <div class="rounded-xl border border-white/10 bg-white/5 p-3">
+            <div class="text-slate-100 font-semibold">Shop</div>
+            <div>Gear & kits</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="relative">
+        <div class="rounded-3xl border border-white/10 bg-white/5 p-6 shadow-2xl shadow-black/50">
+          <div class="flex items-center justify-between">
+            <div class="text-sm font-semibold text-slate-100">Upcoming matches</div>
+            <a routerLink="/teams" class="text-xs text-emerald-300 hover:text-emerald-200">See teams</a>
+          </div>
+
+          <div class="mt-4 grid gap-3">
+            <div class="rounded-2xl border border-white/10 bg-slate-950/40 p-4">
+              <div class="flex items-center justify-between text-sm">
+                <div class="font-semibold">Atlas FC</div>
+                <div class="text-slate-200/60">vs</div>
+                <div class="font-semibold">Rovers</div>
+              </div>
+              <div class="mt-2 flex items-center justify-between text-xs text-slate-200/60">
+                <div>Tonight · 20:00</div>
+                <div class="rounded-full bg-emerald-500/15 px-2 py-1 text-emerald-200 ring-1 ring-emerald-400/20">Pitch A</div>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-white/10 bg-slate-950/40 p-4">
+              <div class="flex items-center justify-between text-sm">
+                <div class="font-semibold">City U23</div>
+                <div class="text-slate-200/60">vs</div>
+                <div class="font-semibold">Northside</div>
+              </div>
+              <div class="mt-2 flex items-center justify-between text-xs text-slate-200/60">
+                <div>Sat · 17:30</div>
+                <div class="rounded-full bg-sky-500/15 px-2 py-1 text-sky-200 ring-1 ring-sky-400/20">Stadium 2</div>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-white/10 bg-slate-950/40 p-4">
+              <div class="flex items-center justify-between text-sm">
+                <div class="font-semibold">Lions</div>
+                <div class="text-slate-200/60">vs</div>
+                <div class="font-semibold">Falcons</div>
+              </div>
+              <div class="mt-2 flex items-center justify-between text-xs text-slate-200/60">
+                <div>Sun · 10:00</div>
+                <div class="rounded-full bg-rose-500/15 px-2 py-1 text-rose-200 ring-1 ring-rose-400/20">Arena</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pointer-events-none absolute -inset-6 -z-10 rounded-[2rem] bg-gradient-to-r from-emerald-500/10 via-sky-500/10 to-rose-500/10 blur-2xl"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="mx-auto max-w-6xl px-4 py-14">
+  <div class="flex items-end justify-between gap-4">
+    <div>
+      <h2 class="text-2xl font-semibold tracking-tight">Modules</h2>
+      <p class="mt-1 text-sm text-slate-200/60">You can find all the modules you need to manage your football club.</p>
+    </div>
+    <a routerLink="/news" class="text-sm text-emerald-300 hover:text-emerald-200">Latest updates →</a>
+  </div>
+
+  <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <a routerLink="/stadiums" class="group rounded-2xl border border-white/10 bg-white/5 p-5 hover:bg-white/10">
+      <div class="flex items-center justify-between">
+        <div class="text-sm font-semibold">Stadium booking</div>
+        <div class="text-xs text-slate-200/50 group-hover:text-slate-200/70">Reserve</div>
+      </div>
+      <p class="mt-2 text-sm text-slate-200/60">Search nearby pitches, see availability, reserve time slots.</p>
+    </a>
+    <a routerLink="/teams" class="group rounded-2xl border border-white/10 bg-white/5 p-5 hover:bg-white/10">
+      <div class="flex items-center justify-between">
+        <div class="text-sm font-semibold">Teams</div>
+        <div class="text-xs text-slate-200/50 group-hover:text-slate-200/70">Manage</div>
+      </div>
+      <p class="mt-2 text-sm text-slate-200/60">Create squads, track players, view rankings and leaderboards.</p>
+    </a>
+    <a routerLink="/tournaments" class="group rounded-2xl border border-white/10 bg-white/5 p-5 hover:bg-white/10">
+      <div class="flex items-center justify-between">
+        <div class="text-sm font-semibold">Tournaments</div>
+        <div class="text-xs text-slate-200/50 group-hover:text-slate-200/70">Join</div>
+      </div>
+      <p class="mt-2 text-sm text-slate-200/60">Discover events, brackets, schedules, and results.</p>
+    </a>
+    <a routerLink="/store" class="group rounded-2xl border border-white/10 bg-white/5 p-5 hover:bg-white/10">
+      <div class="flex items-center justify-between">
+        <div class="text-sm font-semibold">Store</div>
+        <div class="text-xs text-slate-200/50 group-hover:text-slate-200/70">Shop</div>
+      </div>
+      <p class="mt-2 text-sm text-slate-200/60">Football products, kits, balls, and accessories.</p>
+    </a>
+    <a routerLink="/news" class="group rounded-2xl border border-white/10 bg-white/5 p-5 hover:bg-white/10">
+      <div class="flex items-center justify-between">
+        <div class="text-sm font-semibold">News & blogs</div>
+        <div class="text-xs text-slate-200/50 group-hover:text-slate-200/70">Read</div>
+      </div>
+      <p class="mt-2 text-sm text-slate-200/60">Local football updates, announcements, and highlights.</p>
+    </a>
+    <a routerLink="/forum" class="group rounded-2xl border border-white/10 bg-white/5 p-5 hover:bg-white/10">
+      <div class="flex items-center justify-between">
+        <div class="text-sm font-semibold">Forum</div>
+        <div class="text-xs text-slate-200/50 group-hover:text-slate-200/70">Discuss</div>
+      </div>
+      <p class="mt-2 text-sm text-slate-200/60">Community threads, feedback, and match organization.</p>
+    </a>
+  </div>
+</section>
+
+<section class="mx-auto max-w-6xl px-4 pb-16">
+  <div class="grid gap-4 lg:grid-cols-3">
+    <div class="rounded-2xl border border-white/10 bg-white/5 p-6 lg:col-span-2">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-semibold">Latest news</h3>
+        <a routerLink="/news" class="text-xs text-emerald-300 hover:text-emerald-200">All news</a>
+      </div>
+      <div class="mt-4 grid gap-3 sm:grid-cols-2">
+        <div class="rounded-xl border border-white/10 bg-slate-950/40 p-4">
+          <div class="text-xs text-slate-200/60">Community</div>
+          <div class="mt-1 font-semibold">Weekend league registrations open</div>
+          <div class="mt-2 text-sm text-slate-200/60">Teams can register until Friday 18:00.</div>
+        </div>
+        <div class="rounded-xl border border-white/10 bg-slate-950/40 p-4">
+          <div class="text-xs text-slate-200/60">Stadiums</div>
+          <div class="mt-1 font-semibold">New turf added at Stadium 2</div>
+          <div class="mt-2 text-sm text-slate-200/60">Improved grip and lighting for night games.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rounded-2xl border border-white/10 bg-white/5 p-6">
+      <h3 class="text-sm font-semibold">Leaderboard</h3>
+      <div class="mt-4 grid gap-2 text-sm">
+        <div class="flex items-center justify-between rounded-xl border border-white/10 bg-slate-950/40 px-4 py-3">
+          <div class="font-semibold">Atlas FC</div>
+          <div class="text-slate-200/60">42 pts</div>
+        </div>
+        <div class="flex items-center justify-between rounded-xl border border-white/10 bg-slate-950/40 px-4 py-3">
+          <div class="font-semibold">Rovers</div>
+          <div class="text-slate-200/60">38 pts</div>
+        </div>
+        <div class="flex items-center justify-between rounded-xl border border-white/10 bg-slate-950/40 px-4 py-3">
+          <div class="font-semibold">Falcons</div>
+          <div class="text-slate-200/60">35 pts</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
