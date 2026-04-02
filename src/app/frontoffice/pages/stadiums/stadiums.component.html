@@ -1,1 +1,38 @@
-<div><h1>Stadiums</h1></div>
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="flex justify-between items-center">
+    <div>
+      <h1 class="text-3xl font-bold">Stadiums</h1>
+      <p class="text-gray-600 mt-2">Find and book the perfect stadium</p>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+    <input type="text" placeholder="Search stadiums..." class="px-4 py-2 border border-gray-300 rounded-lg">
+    <input type="text" placeholder="City/Location..." class="px-4 py-2 border border-gray-300 rounded-lg">
+    <select class="px-4 py-2 border border-gray-300 rounded-lg">
+      <option>All Types</option>
+      <option>Football</option>
+      <option>Basketball</option>
+    </select>
+    <button class="bg-blue-600 text-white rounded-lg hover:bg-blue-700">Search</button>
+  </div>
+
+  <!-- Stadiums Grid -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div *ngFor="let stadium of stadiums" class="rounded-lg border border-gray-200 overflow-hidden hover:shadow-lg transition">
+      <div class="bg-gradient-to-r from-purple-400 to-purple-600 h-32"></div>
+      <div class="p-6">
+        <h3 class="text-xl font-bold mb-1">{{ stadium.name }}</h3>
+        <p class="text-sm text-gray-600 mb-4">📍 {{ stadium.city }}</p>
+        <div class="space-y-2 text-sm mb-4">
+          <p>👥 Capacity: {{ stadium.capacity }} people</p>
+          <p>💰 Price: {{ stadium.price }}</p>
+          <p>⭐ Rating: {{ stadium.rating }}/5</p>
+        </div>
+        <button class="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700">Book Now</button>
+      </div>
+    </div>
+  </div>
+</div>

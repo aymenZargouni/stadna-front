@@ -1,1 +1,63 @@
-<div><h1>Login</h1></div>
+<div class="min-h-screen bg-slate-950 flex items-center justify-center px-4">
+  <div class="w-full max-w-md">
+    <!-- Logo -->
+    <div class="text-center mb-8">
+      <span class="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500/25 to-sky-500/20 text-base font-bold text-emerald-200 ring-1 ring-emerald-400/25">
+        ST
+      </span>
+      <h1 class="text-2xl font-bold text-white mt-4">Welcome to Stadna</h1>
+      <p class="text-slate-400 mt-2">Sign in to your account</p>
+    </div>
+
+    <!-- Form -->
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium text-slate-200 mb-2">Email</label>
+        <input
+          type="email"
+          formControlName="email"
+          placeholder="you@example.com"
+          class="w-full rounded-lg border border-white/20 bg-white/5 px-4 py-2 text-white placeholder:text-slate-500 focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400/30"
+        />
+        <span *ngIf="loginForm.get('email')?.invalid && loginForm.get('email')?.touched" class="text-sm text-rose-400">
+          Enter a valid email
+        </span>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-slate-200 mb-2">Password</label>
+        <input
+          type="password"
+          formControlName="password"
+          placeholder="••••••••"
+          class="w-full rounded-lg border border-white/20 bg-white/5 px-4 py-2 text-white placeholder:text-slate-500 focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400/30"
+        />
+        <span *ngIf="loginForm.get('password')?.invalid && loginForm.get('password')?.touched" class="text-sm text-rose-400">
+          Password must be at least 6 characters
+        </span>
+      </div>
+
+      <div class="flex items-center justify-between text-sm">
+        <label class="flex items-center gap-2">
+          <input type="checkbox" class="rounded border border-white/20"/>
+          <span class="text-slate-400">Remember me</span>
+        </label>
+        <a href="#" class="text-emerald-400 hover:text-emerald-300">Forgot password?</a>
+      </div>
+
+      <button
+        type="submit"
+        [disabled]="!loginForm.valid"
+        class="w-full rounded-lg bg-emerald-500 py-2 font-semibold text-slate-950 hover:bg-emerald-400 disabled:opacity-50"
+      >
+        Sign In
+      </button>
+    </form>
+
+    <!-- Sign Up Link -->
+    <p class="mt-6 text-center text-slate-400">
+      Don't have an account?
+      <a routerLink="/register" class="text-emerald-400 hover:text-emerald-300">Sign up</a>
+    </p>
+  </div>
+</div>

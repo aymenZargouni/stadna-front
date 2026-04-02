@@ -1,1 +1,42 @@
-<div><h1>Forum</h1></div>
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="flex justify-between items-center">
+    <div>
+      <h1 class="text-3xl font-bold">Community Forum</h1>
+      <p class="text-gray-600 mt-2">Discuss strategies, tips, and connect with other players</p>
+    </div>
+    <button class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700">+ New Post</button>
+  </div>
+
+  <!-- Search -->
+  <div class="flex gap-4">
+    <input type="text" placeholder="Search discussions..." class="flex-1 px-4 py-2 border border-gray-300 rounded-lg">
+    <select class="px-4 py-2 border border-gray-300 rounded-lg">
+      <option>Latest</option>
+      <option>Most Viewed</option>
+      <option>Most Replied</option>
+    </select>
+  </div>
+
+  <!-- Forum Threads -->
+  <div class="space-y-3">
+    <div *ngFor="let thread of threads" class="rounded-lg border border-gray-200 p-6 hover:shadow-lg transition">
+      <div class="flex justify-between items-start">
+        <div class="flex-1">
+          <h3 class="text-lg font-bold mb-2 hover:text-blue-600 cursor-pointer">{{ thread.title }}</h3>
+          <p class="text-sm text-gray-600">Started by Anonymous</p>
+        </div>
+        <div class="text-right space-y-1">
+          <div class="text-sm">
+            <span class="font-bold">{{ thread.replies }}</span>
+            <p class="text-gray-600">replies</p>
+          </div>
+          <div class="text-sm">
+            <span class="font-bold">{{ thread.views }}</span>
+            <p class="text-gray-600">views</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

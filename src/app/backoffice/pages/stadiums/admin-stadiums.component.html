@@ -1,1 +1,42 @@
-<div><h1>Stadiums Management</h1></div>
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="flex justify-between items-center">
+    <div>
+      <h1 class="text-3xl font-bold">Stadium Management</h1>
+      <p class="text-gray-600 mt-2">Manage registered stadiums</p>
+    </div>
+    <button class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700">+ Add Stadium</button>
+  </div>
+
+  <!-- Search -->
+  <input type="text" placeholder="Search stadiums..." class="w-full px-4 py-2 border border-gray-300 rounded-lg">
+
+  <!-- Stadiums Table -->
+  <div class="rounded-lg border border-gray-200 overflow-hidden">
+    <table class="w-full">
+      <thead class="bg-gray-50 border-b border-gray-200">
+        <tr>
+          <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Stadium Name</th>
+          <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">City</th>
+          <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Capacity</th>
+          <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Status</th>
+          <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Actions</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y">
+        <tr *ngFor="let stadium of stadiums" class="hover:bg-gray-50 transition">
+          <td class="px-6 py-4 text-sm font-semibold">{{ stadium.name }}</td>
+          <td class="px-6 py-4 text-sm">{{ stadium.city }}</td>
+          <td class="px-6 py-4 text-sm">{{ stadium.capacity }}</td>
+          <td class="px-6 py-4 text-sm">
+            <span class="px-2 py-1 rounded text-xs font-semibold" [ngClass]="{'bg-green-100 text-green-800': stadium.status === 'Active', 'bg-gray-100 text-gray-800': stadium.status === 'Inactive'}">{{ stadium.status }}</span>
+          </td>
+          <td class="px-6 py-4 text-sm">
+            <button class="text-blue-600 hover:text-blue-800 mr-4">Edit</button>
+            <button class="text-red-600 hover:text-red-800">Delete</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
