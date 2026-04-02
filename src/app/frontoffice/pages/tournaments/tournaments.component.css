@@ -1,52 +1,69 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
 :host {
   display: block;
-  padding: 2rem;
+  --color-primary: #a7f3d0;
+  --color-accent: #10b981;
 }
 
-.tournament-card {
-  border-radius: 0.5rem;
-  border: 1px solid #e5e7eb;
-  overflow: hidden;
-  transition: box-shadow 0.3s ease;
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-.tournament-card:hover {
-  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+@keyframes slideInDown {
+  from { opacity: 0; transform: translateY(-30px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-.tournament-header {
-  background: linear-gradient(to right, #facc15, #ca8a04);
-  color: white;
-  padding: 1.5rem;
+section:first-child {
+  animation: slideInDown 0.6s ease-out;
+  background: linear-gradient(180deg, rgba(16, 185, 129, 0.08) 0%, transparent 100%);
+  border-bottom: 1px solid rgba(16, 185, 129, 0.15);
 }
 
-.tournament-header h3 {
-  font-size: 1.5rem;
-  font-weight: bold;
-  margin: 0;
+h1 {
+  animation: fadeInUp 0.6s ease-out 0.1s both;
+  background: linear-gradient(135deg, #a7f3d0 0%, #6ee7b7 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-size: 2.25rem;
+  font-weight: 700;
 }
 
-.tournament-content {
-  padding: 1.5rem;
+.rounded-2xl {
+  animation: fadeInUp 0.6s ease-out;
+  animation-fill-mode: both;
+  background: linear-gradient(135deg, rgba(30, 41, 59, 0.5) 0%, rgba(15, 23, 42, 0.5) 100%);
+  border: 1px solid rgba(16, 185, 129, 0.2);
+  backdrop-filter: blur(10px);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.tournament-row {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 1rem;
+.rounded-2xl:nth-child(1) { animation-delay: 0.3s; }
+.rounded-2xl:nth-child(2) { animation-delay: 0.4s; }
+.rounded-2xl:nth-child(3) { animation-delay: 0.5s; }
+.rounded-2xl:nth-child(4) { animation-delay: 0.6s; }
+
+.rounded-2xl:hover {
+  transform: translateY(-8px);
+  border-color: rgba(16, 185, 129, 0.5);
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(16, 185, 129, 0.05) 100%);
+  box-shadow: 0 20px 50px rgba(16, 185, 129, 0.2);
 }
 
-.btn-primary {
-  background-color: #2563eb;
-  color: white;
-  width: 100%;
-  padding: 0.5rem;
-  border-radius: 0.5rem;
-  border: none;
-  cursor: pointer;
-  transition: background-color 0.3s ease;
+button {
+  animation: fadeInUp 0.6s ease-out;
+  animation-fill-mode: both;
+  transition: all 0.3s ease;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(16, 185, 129, 0.1) 100%);
+  border: 1px solid rgba(16, 185, 129, 0.3);
 }
 
-.btn-primary:hover {
-  background-color: #1d4ed8;
+button:hover {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.2) 0%, rgba(16, 185, 129, 0.15) 100%);
+  border-color: rgba(16, 185, 129, 0.6);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px rgba(16, 185, 129, 0.15);
 }

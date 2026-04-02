@@ -1,48 +1,53 @@
-<div class="space-y-6">
-  <!-- Header -->
-  <div class="flex justify-between items-center">
+<div class="mx-auto max-w-7xl space-y-6">
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
     <div>
-      <h1 class="text-3xl font-bold">Store Management</h1>
-      <p class="text-gray-600 mt-2">Manage products and inventory</p>
+      <p class="text-xs font-semibold uppercase tracking-widest text-amber-300/90">Commerce</p>
+      <h1 class="mt-1 text-2xl font-semibold text-slate-50">Store & orders</h1>
+      <p class="mt-1 text-sm text-slate-200/60">SKU catalog, fulfillment queue — warm amber accents differentiate commerce from pitch emerald.</p>
     </div>
-    <button class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700">+ Add Product</button>
+    <div class="flex gap-2">
+      <button type="button" class="rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm text-slate-100 hover:bg-white/10">Coupons</button>
+      <button type="button" class="rounded-xl bg-amber-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-400">Add product</button>
+    </div>
   </div>
 
-  <!-- Filters -->
-  <div class="flex gap-4">
-    <input type="text" placeholder="Search products..." class="flex-1 px-4 py-2 border border-gray-300 rounded-lg">
-    <select class="px-4 py-2 border border-gray-300 rounded-lg">
-      <option>All Status</option>
-      <option>In Stock</option>
-      <option>Out of Stock</option>
-    </select>
+  <div class="grid gap-4 sm:grid-cols-3">
+    <div class="rounded-2xl border border-amber-400/20 bg-amber-500/10 p-4 ring-1 ring-amber-400/15">
+      <p class="text-xs text-amber-100/70">Pending shipments</p>
+      <p class="mt-1 text-2xl font-semibold text-amber-50">11</p>
+    </div>
+    <div class="rounded-2xl border border-white/10 bg-white/5 p-4">
+      <p class="text-xs text-slate-200/55">Revenue (7d · stub)</p>
+      <p class="mt-1 text-2xl font-semibold text-slate-50">€4,280</p>
+    </div>
+    <div class="rounded-2xl border border-white/10 bg-white/5 p-4">
+      <p class="text-xs text-slate-200/55">Low stock SKUs</p>
+      <p class="mt-1 text-2xl font-semibold text-slate-50">4</p>
+    </div>
   </div>
 
-  <!-- Products Table -->
-  <div class="rounded-lg border border-gray-200 overflow-hidden">
-    <table class="w-full">
-      <thead class="bg-gray-50 border-b border-gray-200">
+  <div class="overflow-hidden rounded-2xl border border-white/10">
+    <table class="w-full text-left text-sm">
+      <thead class="border-b border-white/10 bg-white/5 text-xs text-slate-200/50">
         <tr>
-          <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Product Name</th>
-          <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Price</th>
-          <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Stock</th>
-          <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Status</th>
-          <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Actions</th>
+          <th class="px-5 py-3 font-medium">Order</th>
+          <th class="px-5 py-3 font-medium">Customer</th>
+          <th class="px-5 py-3 font-medium">Total</th>
+          <th class="px-5 py-3 font-medium">Status</th>
         </tr>
       </thead>
-      <tbody class="divide-y">
-        <tr *ngFor="let product of products" class="hover:bg-gray-50 transition">
-          <td class="px-6 py-4 text-sm font-semibold">{{ product.name }}</td>
-          <td class="px-6 py-4 text-sm">{{ product.price }}</td>
-          <td class="px-6 py-4 text-sm">{{ product.stock }}</td>
-          <td class="px-6 py-4 text-sm">
-            <span class="px-2 py-1 rounded text-xs font-semibold" [ngClass]="{'bg-green-100 text-green-800': product.status === 'In Stock', 'bg-red-100 text-red-800': product.status === 'Out of Stock'}">{{ product.status }}</span>
-          </td>
-          <td class="px-6 py-4 text-sm">
-            <button class="text-blue-600 hover:text-blue-800 mr-4">Edit</button>
-            <button class="text-red-600 hover:text-red-800">Delete</button>
-          </td>
-        </tr>
+      <tbody class="divide-y divide-white/5">
+        @for (o of [
+          { id: '#1042', who: 'Guest', amount: '€64', st: 'Packing' },
+          { id: '#1041', who: 'm.benali', amount: '€112', st: 'Shipped' }
+        ]; track o.id) {
+          <tr class="hover:bg-white/[0.03]">
+            <td class="px-5 py-4 font-mono text-slate-200/80">{{ o.id }}</td>
+            <td class="px-5 py-4 text-slate-200/70">{{ o.who }}</td>
+            <td class="px-5 py-4 text-slate-100">{{ o.amount }}</td>
+            <td class="px-5 py-4"><span class="rounded-full bg-amber-500/15 px-2 py-0.5 text-xs text-amber-200">{{ o.st }}</span></td>
+          </tr>
+        }
       </tbody>
     </table>
   </div>

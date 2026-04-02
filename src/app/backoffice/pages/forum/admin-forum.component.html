@@ -1,48 +1,35 @@
-<div class="space-y-6">
-  <!-- Header -->
-  <div class="flex justify-between items-center">
+<div class="mx-auto max-w-7xl space-y-6">
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
     <div>
-      <h1 class="text-3xl font-bold">Forum Moderation</h1>
-      <p class="text-gray-600 mt-2">Moderate forum discussions</p>
+      <p class="text-xs font-semibold uppercase tracking-widest text-indigo-300/90">Community safety</p>
+      <h1 class="mt-1 text-2xl font-semibold text-slate-50">Forum moderation</h1>
+      <p class="mt-1 text-sm text-slate-200/60">Reports queue, banned phrases, moderator notes — indigo lane for trust & safety.</p>
     </div>
+    <button type="button" class="rounded-xl border border-indigo-400/30 bg-indigo-500/15 px-4 py-2 text-sm font-semibold text-indigo-100 hover:bg-indigo-500/25">Mod guidelines</button>
   </div>
 
-  <!-- Filters -->
-  <div class="flex gap-4">
-    <input type="text" placeholder="Search threads..." class="flex-1 px-4 py-2 border border-gray-300 rounded-lg">
-    <select class="px-4 py-2 border border-gray-300 rounded-lg">
-      <option>All Status</option>
-      <option>Active</option>
-      <option>Flagged</option>
-    </select>
-  </div>
-
-  <!-- Threads Table -->
-  <div class="rounded-lg border border-gray-200 overflow-hidden">
-    <table class="w-full">
-      <thead class="bg-gray-50 border-b border-gray-200">
-        <tr>
-          <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Thread Title</th>
-          <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Author</th>
-          <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Replies</th>
-          <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Status</th>
-          <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Actions</th>
-        </tr>
-      </thead>
-      <tbody class="divide-y">
-        <tr *ngFor="let thread of threads" class="hover:bg-gray-50 transition">
-          <td class="px-6 py-4 text-sm">{{ thread.title }}</td>
-          <td class="px-6 py-4 text-sm">{{ thread.author }}</td>
-          <td class="px-6 py-4 text-sm">{{ thread.replies }}</td>
-          <td class="px-6 py-4 text-sm">
-            <span class="px-2 py-1 rounded text-xs font-semibold" [ngClass]="{'bg-green-100 text-green-800': thread.status === 'Active', 'bg-red-100 text-red-800': thread.status === 'Flagged'}">{{ thread.status }}</span>
-          </td>
-          <td class="px-6 py-4 text-sm">
-            <button class="text-blue-600 hover:text-blue-800 mr-4">View</button>
-            <button class="text-red-600 hover:text-red-800">Delete</button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+  <div class="grid gap-6 lg:grid-cols-3">
+    <div class="rounded-2xl border border-white/10 bg-white/5 p-5 lg:col-span-2">
+      <h2 class="text-sm font-semibold text-slate-100">Open reports</h2>
+      <div class="mt-4 divide-y divide-white/5">
+        @for (r of [
+          { thread: 'Match thread #44 · abusive language', sev: 'High' },
+          { thread: 'Spam link in transfers forum', sev: 'Medium' }
+        ]; track r.thread) {
+          <div class="flex items-center justify-between gap-4 py-4 first:pt-0">
+            <p class="text-sm text-slate-200/80">{{ r.thread }}</p>
+            <span class="shrink-0 rounded-full bg-rose-500/15 px-2 py-0.5 text-xs text-rose-200">{{ r.sev }}</span>
+          </div>
+        }
+      </div>
+    </div>
+    <div class="rounded-2xl border border-indigo-400/20 bg-indigo-500/5 p-5 ring-1 ring-indigo-400/15">
+      <h2 class="text-sm font-semibold text-slate-100">Auto-mod</h2>
+      <p class="mt-2 text-xs text-slate-200/55">Keyword list · 12 blocked patterns</p>
+      <label class="mt-4 flex cursor-pointer items-center justify-between gap-2 rounded-xl border border-white/10 bg-slate-950/40 px-4 py-3 text-sm">
+        <span class="text-slate-200/80">Shadow-hide new users</span>
+        <input type="checkbox" class="h-4 w-4 rounded border-white/20 bg-slate-900 text-indigo-500" />
+      </label>
+    </div>
   </div>
 </div>

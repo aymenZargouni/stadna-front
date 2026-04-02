@@ -1,41 +1,55 @@
-<div class="space-y-6">
-  <!-- Header -->
-  <div class="flex justify-between items-center">
+<div class="mx-auto max-w-7xl space-y-6">
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
     <div>
-      <h1 class="text-3xl font-bold">Stadium Management</h1>
-      <p class="text-gray-600 mt-2">Manage registered stadiums</p>
+      <p class="text-xs font-semibold uppercase tracking-widest text-emerald-300/90">Stadium ops</p>
+      <h1 class="mt-1 text-2xl font-semibold text-slate-50">Venues & pitches</h1>
+      <p class="mt-1 text-sm text-slate-200/60">Capacity, surfaces, pricing blocks — admin view mirrors your public discovery layer.</p>
     </div>
-    <button class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700">+ Add Stadium</button>
+    <button type="button" class="rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400">Add venue</button>
   </div>
 
-  <!-- Search -->
-  <input type="text" placeholder="Search stadiums..." class="w-full px-4 py-2 border border-gray-300 rounded-lg">
+  <div class="flex flex-wrap gap-2">
+    <input type="search" placeholder="Filter venues…" class="min-w-[200px] flex-1 rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm text-slate-100 placeholder:text-slate-200/35 focus:border-emerald-400/40 focus:outline-none focus:ring-1 focus:ring-emerald-400/30 md:max-w-xs" />
+    <select class="rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm text-slate-100 focus:border-emerald-400/40 focus:outline-none">
+      <option>All surfaces</option>
+      <option>Artificial</option>
+      <option>Natural</option>
+    </select>
+  </div>
 
-  <!-- Stadiums Table -->
-  <div class="rounded-lg border border-gray-200 overflow-hidden">
-    <table class="w-full">
-      <thead class="bg-gray-50 border-b border-gray-200">
+  <div class="overflow-hidden rounded-2xl border border-white/10">
+    <table class="w-full text-left text-sm">
+      <thead class="border-b border-white/10 bg-white/5 text-xs uppercase tracking-wide text-slate-200/50">
         <tr>
-          <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Stadium Name</th>
-          <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">City</th>
-          <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Capacity</th>
-          <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Status</th>
-          <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Actions</th>
+          <th class="px-5 py-3 font-medium">Venue</th>
+          <th class="hidden px-5 py-3 font-medium md:table-cell">Pitches</th>
+          <th class="hidden px-5 py-3 font-medium lg:table-cell">Tonight</th>
+          <th class="px-5 py-3 font-medium">Status</th>
+          <th class="px-5 py-3 font-medium text-right">Actions</th>
         </tr>
       </thead>
-      <tbody class="divide-y">
-        <tr *ngFor="let stadium of stadiums" class="hover:bg-gray-50 transition">
-          <td class="px-6 py-4 text-sm font-semibold">{{ stadium.name }}</td>
-          <td class="px-6 py-4 text-sm">{{ stadium.city }}</td>
-          <td class="px-6 py-4 text-sm">{{ stadium.capacity }}</td>
-          <td class="px-6 py-4 text-sm">
-            <span class="px-2 py-1 rounded text-xs font-semibold" [ngClass]="{'bg-green-100 text-green-800': stadium.status === 'Active', 'bg-gray-100 text-gray-800': stadium.status === 'Inactive'}">{{ stadium.status }}</span>
-          </td>
-          <td class="px-6 py-4 text-sm">
-            <button class="text-blue-600 hover:text-blue-800 mr-4">Edit</button>
-            <button class="text-red-600 hover:text-red-800">Delete</button>
-          </td>
-        </tr>
+      <tbody class="divide-y divide-white/5">
+        @for (r of [
+          { name: 'Arena North', pitches: 3, tonight: '87% booked', status: 'Live', ok: true },
+          { name: 'City Sports Park', pitches: 5, tonight: '62%', status: 'Live', ok: true },
+          { name: 'Riverside Ground', pitches: 2, tonight: 'Closed maint.', status: 'Paused', ok: false }
+        ]; track r.name) {
+          <tr class="hover:bg-white/[0.03]">
+            <td class="px-5 py-4 font-medium text-slate-100">{{ r.name }}</td>
+            <td class="hidden px-5 py-4 text-slate-200/65 md:table-cell">{{ r.pitches }}</td>
+            <td class="hidden px-5 py-4 text-slate-200/65 lg:table-cell">{{ r.tonight }}</td>
+            <td class="px-5 py-4">
+              @if (r.ok) {
+                <span class="rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs text-emerald-200 ring-1 ring-emerald-400/25">{{ r.status }}</span>
+              } @else {
+                <span class="rounded-full bg-amber-500/15 px-2 py-0.5 text-xs text-amber-200 ring-1 ring-amber-400/25">{{ r.status }}</span>
+              }
+            </td>
+            <td class="px-5 py-4 text-right">
+              <button type="button" class="text-xs font-medium text-emerald-300 hover:text-emerald-200">Edit</button>
+            </td>
+          </tr>
+        }
       </tbody>
     </table>
   </div>

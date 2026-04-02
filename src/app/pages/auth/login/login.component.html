@@ -1,0 +1,74 @@
+<div class="relative min-h-[calc(100dvh-4rem)] border-b border-white/10 bg-[radial-gradient(circle_at_50%_-10%,rgba(16,185,129,0.18),transparent_55%)]">
+  <div class="mx-auto flex max-w-6xl flex-col items-center px-4 py-12 sm:py-16">
+    <a routerLink="/" class="mb-8 text-xs text-slate-200/60 hover:text-emerald-300">← Back to home</a>
+
+    <div class="w-full max-w-md rounded-2xl border border-white/10 bg-white/5 p-8 shadow-2xl shadow-black/40">
+      <div class="text-center">
+        <span class="inline-grid h-12 w-12 place-items-center rounded-2xl bg-emerald-500/15 text-lg font-bold text-emerald-300 ring-1 ring-emerald-400/20">FH</span>
+        <h1 class="mt-4 text-2xl font-semibold tracking-tight text-slate-100">Sign in</h1>
+        <p class="mt-1 text-sm text-slate-200/60">Welcome back — use your FootHub account.</p>
+      </div>
+
+      @if (demoMessage) {
+        <p class="mt-6 rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-100/90">{{ demoMessage }}</p>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="mt-6 space-y-4">
+        <div>
+          <label for="login-email" class="block text-xs font-medium text-slate-200/80">Email</label>
+          <input
+            id="login-email"
+            type="email"
+            autocomplete="email"
+            formControlName="email"
+            class="mt-1 w-full rounded-xl border border-white/10 bg-slate-950/50 px-4 py-2.5 text-sm text-slate-100 placeholder:text-slate-200/40 focus:border-emerald-400/50 focus:outline-none focus:ring-1 focus:ring-emerald-400/30"
+            placeholder="you@example.com"
+          />
+          @if (submitted || form.controls.email.touched) {
+            @if (form.controls.email.errors?.['required']) {
+              <p class="mt-1 text-xs text-rose-300">Email is required.</p>
+            } @else if (form.controls.email.errors?.['email']) {
+              <p class="mt-1 text-xs text-rose-300">Enter a valid email.</p>
+            }
+          }
+        </div>
+
+        <div>
+          <label for="login-password" class="block text-xs font-medium text-slate-200/80">Password</label>
+          <input
+            id="login-password"
+            type="password"
+            autocomplete="current-password"
+            formControlName="password"
+            class="mt-1 w-full rounded-xl border border-white/10 bg-slate-950/50 px-4 py-2.5 text-sm text-slate-100 placeholder:text-slate-200/40 focus:border-emerald-400/50 focus:outline-none focus:ring-1 focus:ring-emerald-400/30"
+            placeholder="••••••••"
+          />
+          @if (submitted || form.controls.password.touched) {
+            @if (form.controls.password.errors?.['required']) {
+              <p class="mt-1 text-xs text-rose-300">Password is required.</p>
+            } @else if (form.controls.password.errors?.['minlength']) {
+              <p class="mt-1 text-xs text-rose-300">At least 6 characters.</p>
+            }
+          }
+        </div>
+
+        <label class="flex cursor-pointer items-center gap-2 text-sm text-slate-200/70">
+          <input type="checkbox" formControlName="remember" class="h-4 w-4 rounded border-white/20 bg-slate-900 text-emerald-500 focus:ring-emerald-400/30" />
+          Remember me
+        </label>
+
+        <button
+          type="submit"
+          class="w-full rounded-xl bg-emerald-500 py-2.5 text-sm font-semibold text-slate-950 hover:bg-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/40"
+        >
+          Sign in
+        </button>
+      </form>
+
+      <p class="mt-6 text-center text-sm text-slate-200/60">
+        No account?
+        <a routerLink="/register" class="font-medium text-emerald-300 hover:text-emerald-200">Create one</a>
+      </p>
+    </div>
+  </div>
+</div>
