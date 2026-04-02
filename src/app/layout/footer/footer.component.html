@@ -1,0 +1,43 @@
+<footer class="border-t border-white/10 bg-slate-950">
+  <div class="mx-auto max-w-6xl px-4 py-10">
+    <div class="grid gap-8 md:grid-cols-3">
+      <div class="space-y-2">
+        <div class="flex items-center gap-2 font-semibold tracking-tight">
+          <span class="grid h-9 w-9 place-items-center rounded-xl bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-400/20">ST</span>
+          <span>Stadna</span>
+        </div>
+        <p class="text-sm text-slate-200/70">
+          Find stadiums, build teams, join tournaments, shop gear, and stay in the loop.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-6">
+        <div class="space-y-2">
+          <div class="text-sm font-semibold text-slate-100">Explore</div>
+          <div class="grid gap-1 text-sm text-slate-200/70">
+            <a routerLink="/stadiums" class="hover:text-slate-100">Stadiums</a>
+            <a routerLink="/teams" class="hover:text-slate-100">Teams</a>
+            <a routerLink="/tournaments" class="hover:text-slate-100">Tournaments</a>
+            <a routerLink="/store" class="hover:text-slate-100">Store</a>
+          </div>
+        </div>
+        <div class="space-y-2">
+          <div class="text-sm font-semibold text-slate-100">Community</div>
+          <div class="grid gap-1 text-sm text-slate-200/70">
+            <a routerLink="/news" class="hover:text-slate-100">News</a>
+            <a routerLink="/forum" class="hover:text-slate-100">Forum</a>
+            <a routerLink="/admin" class="hover:text-slate-100">Staff · Control room</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-10 flex flex-col gap-2 border-t border-white/10 pt-6 text-xs text-slate-200/60 md:flex-row md:items-center md:justify-between">
+      <div>© {{ year }} Stadna</div>
+      <div class="flex gap-4">
+        <a class="hover:text-slate-100" routerLink="/">Privacy</a>
+        <a class="hover:text-slate-100" routerLink="/">Terms</a>
+      </div>
+    </div>
+  </div>
+</footer>

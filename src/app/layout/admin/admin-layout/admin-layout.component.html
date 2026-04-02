@@ -1,0 +1,205 @@
+<div class="relative flex min-h-dvh bg-slate-950 text-slate-100">
+  <!-- Field-line grid (subtle) -->
+  <div
+    class="pointer-events-none fixed inset-0 opacity-[0.12]"
+    style="background-image: linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px); background-size: 48px 48px;"
+    aria-hidden="true"
+  ></div>
+
+  @if (sidebarOpen) {
+    <button
+      type="button"
+      class="fixed inset-0 z-40 bg-slate-950/70 backdrop-blur-sm md:hidden"
+      (click)="closeSidebar()"
+      aria-label="Close menu"
+    ></button>
+  }
+
+  <aside
+    class="fixed bottom-0 left-0 top-0 z-50 flex w-72 flex-col border-r border-white/10 bg-slate-950/95 backdrop-blur-xl transition-transform duration-200 md:static md:translate-x-0"
+    [class.-translate-x-full]="!sidebarOpen"
+    [class.translate-x-0]="sidebarOpen"
+  >
+    <div class="flex h-16 items-center gap-3 border-b border-white/10 px-5">
+      <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-emerald-500/25 to-sky-500/20 text-sm font-bold text-emerald-200 ring-1 ring-emerald-400/25">
+        ST
+      </span>
+      <div class="min-w-0">
+        <div class="truncate text-sm font-semibold tracking-tight">STADNA</div>
+        <div class="truncate text-[10px] font-medium uppercase tracking-widest text-emerald-300/80">Control room</div>
+      </div>
+    </div>
+
+    <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-4">
+      <p class="mb-2 px-2 text-[10px] font-semibold uppercase tracking-wider text-slate-200/45">Overview</p>
+      <a
+        routerLink="/admin/dashboard"
+        routerLinkActive="bg-white/10 text-white ring-1 ring-white/10"
+        [routerLinkActiveOptions]="{ exact: true }"
+        (click)="closeSidebar()"
+        class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-200/75 transition hover:bg-white/5 hover:text-slate-100"
+      >
+        <span class="text-lg" aria-hidden="true">📊</span>
+        Dashboard
+      </a>
+
+      <p class="mb-2 mt-6 px-2 text-[10px] font-semibold uppercase tracking-wider text-slate-200/45">Operations</p>
+      <a
+        routerLink="/admin/stadiums"
+        routerLinkActive="bg-emerald-500/15 text-emerald-100 ring-1 ring-emerald-400/25"
+        (click)="closeSidebar()"
+        class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-200/75 transition hover:bg-white/5 hover:text-slate-100"
+      >
+        <span class="text-lg" aria-hidden="true">🏟️</span>
+        Stadiums
+      </a>
+      <a
+        routerLink="/admin/matches"
+        routerLinkActive="bg-sky-500/15 text-sky-100 ring-1 ring-sky-400/25"
+        (click)="closeSidebar()"
+        class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-200/75 transition hover:bg-white/5 hover:text-slate-100"
+      >
+        <span class="text-lg" aria-hidden="true">📅</span>
+        Match schedule
+      </a>
+      <a
+        routerLink="/admin/teams"
+        routerLinkActive="bg-violet-500/15 text-violet-100 ring-1 ring-violet-400/25"
+        (click)="closeSidebar()"
+        class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-200/75 transition hover:bg-white/5 hover:text-slate-100"
+      >
+        <span class="text-lg" aria-hidden="true">👥</span>
+        Teams
+      </a>
+      <a
+        routerLink="/admin/tournaments"
+        routerLinkActive="bg-rose-500/15 text-rose-100 ring-1 ring-rose-400/25"
+        (click)="closeSidebar()"
+        class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-200/75 transition hover:bg-white/5 hover:text-slate-100"
+      >
+        <span class="text-lg" aria-hidden="true">🏆</span>
+        Tournaments
+      </a>
+
+      <p class="mb-2 mt-6 px-2 text-[10px] font-semibold uppercase tracking-wider text-slate-200/45">Content & commerce</p>
+      <a
+        routerLink="/admin/store"
+        routerLinkActive="bg-amber-500/15 text-amber-100 ring-1 ring-amber-400/25"
+        (click)="closeSidebar()"
+        class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-200/75 transition hover:bg-white/5 hover:text-slate-100"
+      >
+        <span class="text-lg" aria-hidden="true">🛒</span>
+        Store & orders
+      </a>
+      <a
+        routerLink="/admin/news"
+        routerLinkActive="bg-cyan-500/15 text-cyan-100 ring-1 ring-cyan-400/25"
+        (click)="closeSidebar()"
+        class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-200/75 transition hover:bg-white/5 hover:text-slate-100"
+      >
+        <span class="text-lg" aria-hidden="true">📰</span>
+        News & CMS
+      </a>
+      <a
+        routerLink="/admin/forum"
+        routerLinkActive="bg-indigo-500/15 text-indigo-100 ring-1 ring-indigo-400/25"
+        (click)="closeSidebar()"
+        class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-200/75 transition hover:bg-white/5 hover:text-slate-100"
+      >
+        <span class="text-lg" aria-hidden="true">💬</span>
+        Forum moderation
+      </a>
+
+      <p class="mb-2 mt-6 px-2 text-[10px] font-semibold uppercase tracking-wider text-slate-200/45">Access</p>
+      <a
+        routerLink="/admin/users"
+        routerLinkActive="bg-white/10 text-white ring-1 ring-white/10"
+        (click)="closeSidebar()"
+        class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-200/75 transition hover:bg-white/5 hover:text-slate-100"
+      >
+        <span class="text-lg" aria-hidden="true">🔐</span>
+        Users & roles
+      </a>
+      <a
+        routerLink="/admin/settings"
+        routerLinkActive="bg-white/10 text-white ring-1 ring-white/10"
+        (click)="closeSidebar()"
+        class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-200/75 transition hover:bg-white/5 hover:text-slate-100"
+      >
+        <span class="text-lg" aria-hidden="true">⚙️</span>
+        Settings
+      </a>
+    </nav>
+
+    <div class="border-t border-white/10 p-4">
+      <a
+        routerLink="/"
+        (click)="closeSidebar()"
+        class="flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 py-2.5 text-sm font-medium text-slate-200 hover:bg-white/10"
+      >
+        ← Exit to site
+      </a>
+    </div>
+  </aside>
+
+  <div class="flex min-w-0 flex-1 flex-col">
+    <header
+      class="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-3 border-b border-white/10 bg-slate-950/80 px-4 backdrop-blur-md md:px-6"
+    >
+      <button
+        type="button"
+        class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-slate-200 hover:bg-white/10 md:hidden"
+        (click)="toggleSidebar()"
+        aria-label="Open menu"
+      >
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+
+      <div class="hidden min-w-0 flex-1 items-center gap-3 md:flex">
+        <div class="relative w-full max-w-md">
+          <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-200/40">⌕</span>
+          <input
+            type="search"
+            placeholder="Search reservations, teams, SKUs…"
+            class="w-full rounded-xl border border-white/10 bg-white/5 py-2 pl-9 pr-4 text-sm text-slate-100 placeholder:text-slate-200/35 focus:border-emerald-400/40 focus:outline-none focus:ring-1 focus:ring-emerald-400/30"
+          />
+        </div>
+      </div>
+
+      <div class="ml-auto flex items-center gap-2">
+        <span class="hidden items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-200 sm:inline-flex">
+          <span class="relative flex h-2 w-2">
+            <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-40"></span>
+            <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-400"></span>
+          </span>
+          Live ops
+        </span>
+        <button
+          type="button"
+          class="relative rounded-xl border border-white/10 bg-white/5 p-2 text-slate-200 hover:bg-white/10"
+          aria-label="Notifications"
+        >
+          <span class="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-rose-400 ring-2 ring-slate-950"></span>
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 0 0-5-5.9V5a1 1 0 0 0-2 0v.1A6 6 0 0 0 6 11v3.2c0 .5-.2 1-.5 1.4L4 17h5m6 0a3 3 0 1 1-6 0h6z"/></svg>
+        </button>
+        <div class="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 py-1 pl-1 pr-3">
+          <span class="grid h-9 w-9 place-items-center rounded-lg bg-gradient-to-br from-slate-600 to-slate-800 text-xs font-bold text-white">AD</span>
+          <div class="hidden leading-tight sm:block">
+            <div class="text-xs font-medium text-slate-100">Admin</div>
+            <div class="text-[10px] text-slate-200/50">Stadna staff</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="relative flex-1 overflow-auto">
+      <div
+        class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_80%_0%,rgba(16,185,129,0.08),transparent_45%)]"
+        aria-hidden="true"
+      ></div>
+      <div class="relative p-4 md:p-6 lg:p-8">
+        <router-outlet />
+      </div>
+    </main>
+  </div>
+</div>

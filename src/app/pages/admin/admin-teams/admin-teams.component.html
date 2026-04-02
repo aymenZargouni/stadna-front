@@ -1,0 +1,30 @@
+<div class="mx-auto max-w-7xl space-y-6">
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-widest text-violet-300/90">Squads</p>
+      <h1 class="mt-1 text-2xl font-semibold text-slate-50">Teams & rosters</h1>
+      <p class="mt-1 text-sm text-slate-200/60">Captain contacts, divisions, and ranking hooks — back office stays emerald-slate, accents shift per section.</p>
+    </div>
+    <button type="button" class="rounded-xl border border-violet-400/30 bg-violet-500/15 px-4 py-2 text-sm font-semibold text-violet-100 hover:bg-violet-500/25">Import roster CSV</button>
+  </div>
+
+  <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+    @for (t of [
+      { name: 'Atlas FC', div: 'Sunday A', players: 18, pts: 42 },
+      { name: 'Rovers', div: 'Sunday A', players: 16, pts: 38 },
+      { name: 'Falcons', div: 'Sunday B', players: 15, pts: 35 }
+    ]; track t.name) {
+      <div class="rounded-2xl border border-white/10 bg-white/5 p-5 ring-1 ring-violet-400/10">
+        <div class="flex items-start justify-between">
+          <h2 class="font-semibold text-slate-100">{{ t.name }}</h2>
+          <span class="text-sm font-semibold text-violet-300">{{ t.pts }} pts</span>
+        </div>
+        <p class="mt-1 text-xs text-slate-200/50">{{ t.div }} · {{ t.players }} players</p>
+        <div class="mt-4 flex gap-2">
+          <button type="button" class="flex-1 rounded-lg bg-white/5 py-2 text-xs font-medium text-slate-200 hover:bg-white/10">Roster</button>
+          <button type="button" class="flex-1 rounded-lg bg-white/5 py-2 text-xs font-medium text-slate-200 hover:bg-white/10">Ban list</button>
+        </div>
+      </div>
+    }
+  </div>
+</div>
