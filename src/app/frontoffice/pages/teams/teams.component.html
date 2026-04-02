@@ -1,1 +1,36 @@
-<div><h1>Teams</h1></div>
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="flex justify-between items-center">
+    <div>
+      <h1 class="text-3xl font-bold">Teams</h1>
+      <p class="text-gray-600 mt-2">Explore and join amazing teams</p>
+    </div>
+    <button class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700">+ Create Team</button>
+  </div>
+
+  <!-- Filters -->
+  <div class="flex gap-4">
+    <input type="text" placeholder="Search teams..." class="flex-1 px-4 py-2 border border-gray-300 rounded-lg">
+    <select class="px-4 py-2 border border-gray-300 rounded-lg">
+      <option>All Categories</option>
+      <option>Football</option>
+      <option>Basketball</option>
+    </select>
+  </div>
+
+  <!-- Teams Grid -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div *ngFor="let team of teams" class="rounded-lg border border-gray-200 overflow-hidden hover:shadow-lg transition">
+      <div class="bg-gradient-to-r from-blue-400 to-blue-600 h-32"></div>
+      <div class="p-6">
+        <h3 class="text-xl font-bold mb-2">{{ team.name }}</h3>
+        <div class="space-y-2 text-sm text-gray-600 mb-4">
+          <p>👥 Members: {{ team.members }}</p>
+          <p>🏆 Wins: {{ team.wins }}</p>
+          <p>⭐ Rating: {{ team.rating }}/5</p>
+        </div>
+        <button class="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700">View Team</button>
+      </div>
+    </div>
+  </div>
+</div>

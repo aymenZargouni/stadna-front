@@ -1,1 +1,34 @@
-<div><h1>Dashboard</h1></div>
+<div class="space-y-8">
+  <!-- Header -->
+  <div>
+    <h1 class="text-3xl font-bold">Dashboard</h1>
+    <p class="text-gray-600">Welcome back! Here's your platform overview.</p>
+  </div>
+
+  <!-- Stats Grid -->
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+    <div *ngFor="let stat of stats" class="rounded-lg border border-gray-200 bg-white p-6 hover:shadow-lg transition">
+      <div class="flex items-start justify-between">
+        <div>
+          <p class="text-sm text-gray-600 font-semibold">{{ stat.label }}</p>
+          <p class="text-3xl font-bold text-gray-900 mt-2">{{ stat.value }}</p>
+          <p class="text-xs text-green-600 mt-2">{{ stat.trend }}</p>
+        </div>
+        <span class="text-3xl">{{ stat.icon }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Activities -->
+  <div class="rounded-lg border border-gray-200 bg-white overflow-hidden">
+    <div class="bg-gray-50 p-6 border-b border-gray-200">
+      <h3 class="text-lg font-bold">Recent Activities</h3>
+    </div>
+    <div class="divide-y">
+      <div *ngFor="let activity of recentActivities" class="flex items-center justify-between p-4 hover:bg-gray-50 transition">
+        <p class="text-gray-700">{{ activity.action }}</p>
+        <span class="text-xs text-gray-500">{{ activity.time }}</span>
+      </div>
+    </div>
+  </div>
+</div>

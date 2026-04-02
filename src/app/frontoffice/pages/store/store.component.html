@@ -1,1 +1,38 @@
-<div><h1>Store</h1></div>
+<div class="space-y-6">
+  <!-- Header -->
+  <div>
+    <h1 class="text-3xl font-bold">Sports Store</h1>
+    <p class="text-gray-600 mt-2">Shop for quality sports equipment and apparel</p>
+  </div>
+
+  <!-- Filters -->
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+    <input type="text" placeholder="Search products..." class="px-4 py-2 border border-gray-300 rounded-lg">
+    <select class="px-4 py-2 border border-gray-300 rounded-lg">
+      <option>All Categories</option>
+      <option>Balls</option>
+      <option>Apparel</option>
+      <option>Shoes</option>
+    </select>
+    <select class="px-4 py-2 border border-gray-300 rounded-lg">
+      <option>Price: Low to High</option>
+      <option>Price: High to Low</option>
+      <option>Best Sellers</option>
+    </select>
+    <button class="bg-blue-600 text-white rounded-lg hover:bg-blue-700">Search</button>
+  </div>
+
+  <!-- Products Grid -->
+  <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6">
+    <div *ngFor="let product of products" class="rounded-lg border border-gray-200 overflow-hidden hover:shadow-lg transition">
+      <div class="bg-gradient-to-br from-green-400 to-green-600 h-40 flex items-center justify-center">
+        <span class="text-5xl">{{ product.img }}</span>
+      </div>
+      <div class="p-4">
+        <h3 class="font-bold mb-2">{{ product.name }}</h3>
+        <p class="text-2xl font-bold text-blue-600 mb-4">{{ product.price }}</p>
+        <button class="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700">Add to Cart</button>
+      </div>
+    </div>
+  </div>
+</div>
