@@ -1,51 +1,75 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
 :host {
   display: block;
-  padding: 2rem;
+  --color-primary: #a7f3d0;
+  --color-accent: #10b981;
 }
 
-.forum-thread {
-  border-radius: 0.5rem;
-  border: 1px solid #e5e7eb;
-  padding: 1.5rem;
-  transition: box-shadow 0.3s ease;
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-.forum-thread:hover {
-  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+@keyframes slideInDown {
+  from { opacity: 0; transform: translateY(-30px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-.thread-title {
-  font-size: 1.125rem;
-  font-weight: bold;
-  color: #1f2937;
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.8; }
+}
+
+section:first-child {
+  animation: slideInDown 0.6s ease-out;
+  background: linear-gradient(180deg, rgba(16, 185, 129, 0.08) 0%, transparent 100%);
+  border-bottom: 1px solid rgba(16, 185, 129, 0.15);
+}
+
+h1 {
+  animation: fadeInUp 0.6s ease-out 0.1s both;
+  background: linear-gradient(135deg, #a7f3d0 0%, #6ee7b7 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-size: 2.25rem;
+  font-weight: 700;
+}
+
+.rounded-2xl {
+  animation: fadeInUp 0.6s ease-out;
+  animation-fill-mode: both;
+  background: linear-gradient(135deg, rgba(30, 41, 59, 0.5) 0%, rgba(15, 23, 42, 0.5) 100%);
+  border: 1px solid rgba(16, 185, 129, 0.2);
+  backdrop-filter: blur(10px);
   cursor: pointer;
-  transition: color 0.3s ease;
+  transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.thread-title:hover {
-  color: #2563eb;
+.rounded-2xl:nth-child(1) { animation-delay: 0.3s; }
+.rounded-2xl:nth-child(2) { animation-delay: 0.4s; }
+.rounded-2xl:nth-child(3) { animation-delay: 0.5s; }
+.rounded-2xl:nth-child(4) { animation-delay: 0.6s; }
+.rounded-2xl:nth-child(5) { animation-delay: 0.7s; }
+
+.rounded-2xl:hover {
+  transform: translateY(-8px);
+  border-color: rgba(16, 185, 129, 0.5);
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(16, 185, 129, 0.05) 100%);
+  box-shadow: 0 25px 50px rgba(16, 185, 129, 0.2);
 }
 
-.thread-stats {
-  display: flex;
-  gap: 2rem;
-  text-align: right;
+.rounded-2xl:hover .text-sm.font-semibold {
+  color: #86efac;
+  transform: translateY(-2px);
 }
 
-.stat-item {
-  font-size: 0.875rem;
+.gap-2 {
+  transition: all 0.3s ease;
 }
 
-.btn-primary {
-  background-color: #2563eb;
-  color: white;
-  padding: 0.5rem 1.5rem;
-  border-radius: 0.5rem;
-  border: none;
-  cursor: pointer;
-  transition: background-color 0.3s ease;
-}
-
-.btn-primary:hover {
-  background-color: #1d4ed8;
+.gap-2 > span {
+  animation: fadeInUp 0.6s ease-out;
+  animation-fill-mode: both;
 }

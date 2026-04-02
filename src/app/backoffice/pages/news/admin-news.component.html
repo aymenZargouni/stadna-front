@@ -1,40 +1,38 @@
-<div class="space-y-6">
-  <!-- Header -->
-  <div class="flex justify-between items-center">
+<div class="mx-auto max-w-7xl space-y-6">
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
     <div>
-      <h1 class="text-3xl font-bold">News Management</h1>
-      <p class="text-gray-600 mt-2">Create and manage news articles</p>
+      <p class="text-xs font-semibold uppercase tracking-widest text-cyan-300/90">Editorial</p>
+      <h1 class="mt-1 text-2xl font-semibold text-slate-50">News & announcements</h1>
+      <p class="mt-1 text-sm text-slate-200/60">Drafts, scheduling, SEO stubs — cyan accent channel for “signal” content.</p>
     </div>
-    <button class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700">+ New Article</button>
+    <button type="button" class="rounded-xl bg-cyan-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-cyan-400">New article</button>
   </div>
 
-  <!-- Search -->
-  <input type="text" placeholder="Search articles..." class="w-full px-4 py-2 border border-gray-300 rounded-lg">
-
-  <!-- Articles Table -->
-  <div class="rounded-lg border border-gray-200 overflow-hidden">
-    <table class="w-full">
-      <thead class="bg-gray-50 border-b border-gray-200">
-        <tr>
-          <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Article Title</th>
-          <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Date</th>
-          <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Status</th>
-          <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Actions</th>
-        </tr>
-      </thead>
-      <tbody class="divide-y">
-        <tr *ngFor="let article of articles" class="hover:bg-gray-50 transition">
-          <td class="px-6 py-4 text-sm">{{ article.title }}</td>
-          <td class="px-6 py-4 text-sm">{{ article.date }}</td>
-          <td class="px-6 py-4 text-sm">
-            <span class="px-2 py-1 rounded text-xs font-semibold" [ngClass]="{'bg-green-100 text-green-800': article.status === 'Published', 'bg-yellow-100 text-yellow-800': article.status === 'Draft'}">{{ article.status }}</span>
-          </td>
-          <td class="px-6 py-4 text-sm">
-            <button class="text-blue-600 hover:text-blue-800 mr-4">Edit</button>
-            <button class="text-red-600 hover:text-red-800">Delete</button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+  <div class="grid gap-4 lg:grid-cols-2">
+    @for (a of [
+      { title: 'Weekend league registrations open', status: 'Published', date: 'Apr 1' },
+      { title: 'Turf maintenance at Stadium 2', status: 'Scheduled', date: 'Apr 3' },
+      { title: 'Interview: captain of Atlas FC', status: 'Draft', date: '—' }
+    ]; track a.title) {
+      <div class="rounded-2xl border border-white/10 bg-white/5 p-5 ring-1 ring-cyan-400/10">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="font-medium text-slate-100">{{ a.title }}</h2>
+          <span class="shrink-0 text-xs text-slate-200/45">{{ a.date }}</span>
+        </div>
+        <p class="mt-2">
+          @if (a.status === 'Draft') {
+            <span class="rounded-full bg-slate-500/20 px-2 py-0.5 text-xs text-slate-300">{{ a.status }}</span>
+          } @else if (a.status === 'Scheduled') {
+            <span class="rounded-full bg-cyan-500/15 px-2 py-0.5 text-xs text-cyan-200 ring-1 ring-cyan-400/25">{{ a.status }}</span>
+          } @else {
+            <span class="rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs text-emerald-200">{{ a.status }}</span>
+          }
+        </p>
+        <div class="mt-4 flex gap-2">
+          <button type="button" class="text-xs font-medium text-cyan-300 hover:text-cyan-200">Edit</button>
+          <button type="button" class="text-xs text-slate-200/50 hover:text-slate-200/80">Preview</button>
+        </div>
+      </div>
+    }
   </div>
 </div>

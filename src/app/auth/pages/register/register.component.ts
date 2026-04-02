@@ -1,5 +1,12 @@
-import { Component } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { Component, inject } from '@angular/core';
+import { AbstractControl, FormBuilder, ValidationErrors, Validators } from '@angular/forms';
+
+function passwordMatchGroupValidator(g: AbstractControl): ValidationErrors | null {
+  const password = g.get('password')?.value;
+  const confirmPassword = g.get('confirmPassword')?.value;
+  if (confirmPassword === '' || confirmPassword == null) return null;
+  return password === confirmPassword ? null : { passwordMismatch: true };
+}
 
 @Component({
   selector: 'app-register',
@@ -7,21 +14,30 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
   styleUrl: './register.component.css'
 })
 export class RegisterComponent {
-  registerForm: FormGroup;
+  private readonly fb = inject(FormBuilder);
 
-  constructor(private fb: FormBuilder) {
-    this.registerForm = this.fb.group({
-      name: ['', [Validators.required]],
+  submitted = false;
+  demoMessage: string | null = null;
+
+  readonly form = this.fb.nonNullable.group(
+    {
+      displayName: ['', [Validators.maxLength(80)]],
       email: ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required, Validators.minLength(6)]],
-      confirmPassword: ['', [Validators.required]],
-      agree: [false, [Validators.requiredTrue]]
-    });
-  }
+      password: ['', [Validators.required, Validators.minLength(8)]],
+      confirmPassword: ['', Validators.required],
+      acceptTerms: [false, Validators.requiredTrue]
+    },
+    { validators: passwordMatchGroupValidator }
+  );
 
   onSubmit(): void {
-    if (this.registerForm.valid) {
-      console.log('Register:', this.registerForm.value);
+    this.submitted = true;
+    this.demoMessage = null;
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
     }
+    this.demoMessage =
+      'Demo: registration payload would POST to your API. Add HttpClient + Spring endpoint next.';
   }
 }
