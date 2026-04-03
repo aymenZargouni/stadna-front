@@ -2,12 +2,17 @@ import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { LoginComponent } from './auth/pages/login/login.component';
 import { RegisterComponent } from './auth/pages/register/register.component';
+import { ProfileComponent } from './auth/pages/profile/profile.component';
+import { AdminGuard } from './auth/guards/admin.guard';
+import { AuthGuard } from './auth/guards/auth.guard';
 
 const routes: Routes = [
   { path: 'login', component: LoginComponent },
   { path: 'register', component: RegisterComponent },
+  { path: 'profile', canMatch: [AuthGuard], component: ProfileComponent },
   {
     path: 'admin',
+    canMatch: [AdminGuard],
     loadChildren: () => import('./backoffice/backoffice.module').then(m => m.BackofficeModule)
   },
   {

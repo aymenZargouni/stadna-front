@@ -1,7 +1,7 @@
 <header class="sticky top-0 z-40 border-b border-white/10 bg-slate-950/80 backdrop-blur">
   <div class="mx-auto max-w-6xl px-4">
     <div class="flex h-16 items-center justify-between gap-3">
-      <a routerLink="/" class="flex items-center gap-2 font-semibold tracking-tight">
+      <a routerLink="/" class="flex shrink-0 items-center gap-2 font-semibold tracking-tight">
         <span
           class="grid h-9 w-9 place-items-center rounded-xl bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-400/20"
           aria-hidden="true"
@@ -11,51 +11,124 @@
         <span class="hidden sm:block">STADNA</span>
       </a>
 
-      <nav class="hidden items-center gap-1 md:flex">
-        <a routerLink="/stadiums" routerLinkActive="text-white" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:text-slate-100 hover:bg-white/5">Stadiums</a>
-        <a routerLink="/teams" routerLinkActive="text-white" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:text-slate-100 hover:bg-white/5">Teams</a>
-        <a routerLink="/tournaments" routerLinkActive="text-white" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:text-slate-100 hover:bg-white/5">Tournaments</a>
-        <a routerLink="/store" routerLinkActive="text-white" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:text-slate-100 hover:bg-white/5">Store</a>
-        <a routerLink="/news" routerLinkActive="text-white" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:text-slate-100 hover:bg-white/5">News</a>
-        <a routerLink="/forum" routerLinkActive="text-white" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:text-slate-100 hover:bg-white/5">Forum</a>
-        <a
-          routerLink="/admin"
-          routerLinkActive="text-emerald-300"
-          [routerLinkActiveOptions]="{ exact: false }"
-          class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:text-slate-100 hover:bg-white/5"
-        >
-          Control room
-        </a>
+      <nav class="hidden flex-1 items-center justify-center gap-1 md:flex">
+        <a routerLink="/stadiums" routerLinkActive="text-white" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100">Stadiums</a>
+        <a routerLink="/teams" routerLinkActive="text-white" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100">Teams</a>
+        <a routerLink="/tournaments" routerLinkActive="text-white" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100">Tournaments</a>
+        <a routerLink="/store" routerLinkActive="text-white" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100">Store</a>
+        <a routerLink="/news" routerLinkActive="text-white" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100">News</a>
+        <a routerLink="/forum" routerLinkActive="text-white" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100">Forum</a>
       </nav>
 
-      <div class="flex items-center gap-2">
-        <a
-          routerLink="/login"
-          routerLinkActive="text-white"
-          [routerLinkActiveOptions]="{ exact: true }"
-          class="hidden rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100 md:inline-flex"
-        >
-          Log in
-        </a>
-        <a
-          routerLink="/register"
-          routerLinkActive="text-white"
-          [routerLinkActiveOptions]="{ exact: true }"
-          class="hidden rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm font-medium text-slate-100 hover:bg-white/10 md:inline-flex"
-        >
-          Register
-        </a>
-        <a
-          routerLink="/"
-          fragment="get-started"
-          class="hidden rounded-lg bg-emerald-500 px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400 lg:inline-flex"
-        >
-          Book a stadium
-        </a>
+      <div class="flex shrink-0 items-center gap-2">
+        @if (session$ | async; as session) {
+          <a
+            routerLink="/"
+            fragment="get-started"
+            class="hidden rounded-lg bg-emerald-500 px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400 lg:inline-flex"
+          >
+            Book a stadium
+          </a>
+
+          <div #userMenuRoot class="relative">
+            <button
+              type="button"
+              (click)="toggleUserMenu($event)"
+              class="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 py-1 pl-1 pr-2 text-left transition hover:bg-white/10 sm:pr-3"
+              [attr.aria-expanded]="userMenuOpen"
+              aria-haspopup="true"
+            >
+              <span
+                class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-emerald-500/30 to-sky-500/20 text-xs font-bold text-emerald-100"
+                aria-hidden="true"
+              >
+                {{ initials(session.username) }}
+              </span>
+              <div class="hidden min-w-0 leading-tight sm:block">
+                <div class="truncate text-xs font-medium text-slate-100">{{ session.username }}</div>
+                <div class="truncate text-[10px] text-slate-200/50">{{ roleSubtitle(session.role) }}</div>
+              </div>
+              <svg class="hidden h-4 w-4 shrink-0 text-slate-200/60 sm:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+
+            @if (userMenuOpen) {
+              <div
+                class="absolute right-0 top-[calc(100%+0.5rem)] z-50 w-56 origin-top-right rounded-xl border border-white/10 bg-slate-950/95 py-1 shadow-2xl shadow-black/50 ring-1 ring-white/5 backdrop-blur-md"
+                role="menu"
+              >
+                <button
+                  type="button"
+                  role="menuitem"
+                  (click)="modifyProfile()"
+                  class="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm text-slate-200/90 hover:bg-white/10"
+                >
+                  <span class="text-base opacity-80" aria-hidden="true">✎</span>
+                  Modify profile
+                </button>
+                <a
+                  routerLink="/forum"
+                  role="menuitem"
+                  (click)="closeUserMenu()"
+                  class="flex items-center gap-2 px-3 py-2.5 text-sm text-slate-200/90 hover:bg-white/10"
+                >
+                  <span class="text-base opacity-80" aria-hidden="true">💬</span>
+                  Forum
+                </a>
+                @if (session.role === 'ADMIN') {
+                  <a
+                    routerLink="/admin"
+                    role="menuitem"
+                    (click)="closeUserMenu()"
+                    class="flex items-center gap-2 px-3 py-2.5 text-sm text-emerald-200/90 hover:bg-emerald-500/10"
+                  >
+                    <span class="text-base opacity-80" aria-hidden="true">⬡</span>
+                    Control room
+                  </a>
+                }
+                <div class="my-1 h-px bg-white/10" role="separator"></div>
+                <button
+                  type="button"
+                  role="menuitem"
+                  (click)="logout()"
+                  class="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm text-rose-200/90 hover:bg-rose-500/10"
+                >
+                  <span class="text-base opacity-80" aria-hidden="true">⎋</span>
+                  Log out
+                </button>
+              </div>
+            }
+          </div>
+        } @else {
+          <a
+            routerLink="/login"
+            routerLinkActive="text-white"
+            [routerLinkActiveOptions]="{ exact: true }"
+            class="hidden rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100 md:inline-flex"
+          >
+            Log in
+          </a>
+          <a
+            routerLink="/register"
+            routerLinkActive="text-white"
+            [routerLinkActiveOptions]="{ exact: true }"
+            class="hidden rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm font-medium text-slate-100 hover:bg-white/10 md:inline-flex"
+          >
+            Register
+          </a>
+          <a
+            routerLink="/"
+            fragment="get-started"
+            class="hidden rounded-lg bg-emerald-500 px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400 lg:inline-flex"
+          >
+            Book a stadium
+          </a>
+        }
 
         <button
           type="button"
-          class="inline-flex items-center justify-center rounded-lg p-2 text-slate-200/80 hover:text-slate-100 hover:bg-white/5 md:hidden"
+          class="inline-flex items-center justify-center rounded-lg p-2 text-slate-200/80 hover:bg-white/5 hover:text-slate-100 md:hidden"
           (click)="toggle()"
           [attr.aria-expanded]="isOpen"
           aria-label="Toggle menu"
@@ -70,15 +143,46 @@
     @if (isOpen) {
       <nav class="pb-4 md:hidden">
         <div class="grid gap-1 rounded-xl border border-white/10 bg-white/5 p-2">
-          <a (click)="toggle()" routerLink="/stadiums" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:text-slate-100 hover:bg-white/5">Stadiums</a>
-          <a (click)="toggle()" routerLink="/teams" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:text-slate-100 hover:bg-white/5">Teams</a>
-          <a (click)="toggle()" routerLink="/tournaments" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:text-slate-100 hover:bg-white/5">Tournaments</a>
-          <a (click)="toggle()" routerLink="/store" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:text-slate-100 hover:bg-white/5">Store</a>
-          <a (click)="toggle()" routerLink="/news" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:text-slate-100 hover:bg-white/5">News</a>
-          <a (click)="toggle()" routerLink="/forum" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:text-slate-100 hover:bg-white/5">Forum</a>
-          <a (click)="toggle()" routerLink="/admin" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:text-slate-100 hover:bg-white/5">Control room</a>
-          <a (click)="toggle()" routerLink="/login" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:text-slate-100 hover:bg-white/5">Log in</a>
-          <a (click)="toggle()" routerLink="/register" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:text-slate-100 hover:bg-white/5">Register</a>
+          <a (click)="toggle()" routerLink="/stadiums" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100">Stadiums</a>
+          <a (click)="toggle()" routerLink="/teams" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100">Teams</a>
+          <a (click)="toggle()" routerLink="/tournaments" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100">Tournaments</a>
+          <a (click)="toggle()" routerLink="/store" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100">Store</a>
+          <a (click)="toggle()" routerLink="/news" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100">News</a>
+          <a (click)="toggle()" routerLink="/forum" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100">Forum</a>
+
+          @if (session$ | async; as mSession) {
+            <div class="mt-2 border-t border-white/10 pt-2">
+              <div class="flex items-center gap-2 rounded-lg bg-white/5 px-3 py-2">
+                <span class="grid h-9 w-9 place-items-center rounded-lg bg-gradient-to-br from-emerald-500/30 to-sky-500/20 text-xs font-bold text-emerald-100">
+                  {{ initials(mSession.username) }}
+                </span>
+                <div class="min-w-0 leading-tight">
+                  <div class="truncate text-sm font-medium text-slate-100">{{ mSession.username }}</div>
+                  <div class="truncate text-[10px] text-slate-200/50">{{ roleSubtitle(mSession.role) }}</div>
+                </div>
+              </div>
+              <button
+                type="button"
+                (click)="modifyProfile(); toggle()"
+                class="mt-1 w-full rounded-lg px-3 py-2 text-left text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100"
+              >
+                Modify profile
+              </button>
+              @if (mSession.role === 'ADMIN') {
+                <a (click)="toggle()" routerLink="/admin" class="block rounded-lg px-3 py-2 text-sm text-emerald-200/90 hover:bg-emerald-500/10">Control room</a>
+              }
+              <button
+                type="button"
+                (click)="logout()"
+                class="w-full rounded-lg px-3 py-2 text-left text-sm text-rose-200/90 hover:bg-rose-500/10"
+              >
+                Log out
+              </button>
+            </div>
+          } @else {
+            <a (click)="toggle()" routerLink="/login" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100">Log in</a>
+            <a (click)="toggle()" routerLink="/register" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100">Register</a>
+          }
         </div>
       </nav>
     }

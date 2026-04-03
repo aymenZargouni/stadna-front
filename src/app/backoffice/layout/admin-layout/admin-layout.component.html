@@ -131,7 +131,7 @@
       </a>
     </nav>
 
-    <div class="border-t border-white/10 p-4">
+    <div class="border-t border-white/10 p-4 space-y-2">
       <a
         routerLink="/"
         (click)="closeSidebar()"
@@ -139,6 +139,13 @@
       >
         ← Exit to site
       </a>
+      <button
+        type="button"
+        (click)="logout()"
+        class="flex w-full items-center justify-center gap-2 rounded-xl border border-rose-400/20 bg-rose-500/10 py-2.5 text-sm font-medium text-rose-200/90 hover:bg-rose-500/15"
+      >
+        Log out
+      </button>
     </div>
   </aside>
 
@@ -182,13 +189,84 @@
           <span class="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-rose-400 ring-2 ring-slate-950"></span>
           <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 0 0-5-5.9V5a1 1 0 0 0-2 0v.1A6 6 0 0 0 6 11v3.2c0 .5-.2 1-.5 1.4L4 17h5m6 0a3 3 0 1 1-6 0h6z"/></svg>
         </button>
-        <div class="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 py-1 pl-1 pr-3">
-          <span class="grid h-9 w-9 place-items-center rounded-lg bg-gradient-to-br from-slate-600 to-slate-800 text-xs font-bold text-white">AD</span>
-          <div class="hidden leading-tight sm:block">
-            <div class="text-xs font-medium text-slate-100">Admin</div>
-            <div class="text-[10px] text-slate-200/50">Stadna staff</div>
+
+        @if (session$ | async; as session) {
+          <div #userMenuRoot class="relative">
+            <button
+              type="button"
+              (click)="toggleUserMenu($event)"
+              class="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 py-1 pl-1 pr-2 text-left transition hover:bg-white/10 sm:pr-3"
+              [attr.aria-expanded]="userMenuOpen"
+              aria-haspopup="true"
+            >
+              <span
+                class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-emerald-500/30 to-sky-500/20 text-xs font-bold text-emerald-100"
+                aria-hidden="true"
+              >
+                {{ initials(session.username) }}
+              </span>
+              <div class="hidden min-w-0 max-w-[10rem] leading-tight sm:block">
+                <div class="truncate text-xs font-medium text-slate-100">{{ session.username }}</div>
+                <div class="truncate text-[10px] text-slate-200/50">{{ roleSubtitle(session.role) }}</div>
+              </div>
+              <svg class="hidden h-4 w-4 shrink-0 text-slate-200/60 sm:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+
+            @if (userMenuOpen) {
+              <div
+                class="absolute right-0 top-[calc(100%+0.5rem)] z-50 w-56 origin-top-right rounded-xl border border-white/10 bg-slate-950/95 py-1 shadow-2xl shadow-black/50 ring-1 ring-white/5 backdrop-blur-md"
+                role="menu"
+              >
+                <button
+                  type="button"
+                  role="menuitem"
+                  (click)="modifyProfile()"
+                  class="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm text-slate-200/90 hover:bg-white/10"
+                >
+                  <span class="text-base opacity-80" aria-hidden="true">✎</span>
+                  Modify profile
+                </button>
+                <a
+                  routerLink="/forum"
+                  role="menuitem"
+                  (click)="closeUserMenu()"
+                  class="flex items-center gap-2 px-3 py-2.5 text-sm text-slate-200/90 hover:bg-white/10"
+                >
+                  <span class="text-base opacity-80" aria-hidden="true">💬</span>
+                  Forum
+                </a>
+                <a
+                  routerLink="/"
+                  role="menuitem"
+                  (click)="closeUserMenu()"
+                  class="flex items-center gap-2 px-3 py-2.5 text-sm text-slate-200/90 hover:bg-white/10"
+                >
+                  <span class="text-base opacity-80" aria-hidden="true">⌂</span>
+                  View site
+                </a>
+                <div class="my-1 h-px bg-white/10" role="separator"></div>
+                <button
+                  type="button"
+                  role="menuitem"
+                  (click)="logout()"
+                  class="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm text-rose-200/90 hover:bg-rose-500/10"
+                >
+                  <span class="text-base opacity-80" aria-hidden="true">⎋</span>
+                  Log out
+                </button>
+              </div>
+            }
           </div>
-        </div>
+        } @else {
+          <a
+            routerLink="/login"
+            class="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10"
+          >
+            Log in
+          </a>
+        }
       </div>
     </header>
 
