@@ -11,6 +11,8 @@ import { AdminTournamentsComponent } from './pages/tournaments/admin-tournaments
 import { AdminStoreComponent } from './pages/store/admin-store.component';
 import { AdminForumComponent } from './pages/forum/admin-forum.component';
 import { AdminUsersComponent } from './pages/users/admin-users.component';
+import { FantasyGameComponent } from './pages/games/fantasy-game/fantasy-game.component';
+import { AddFantasyGameComponent } from './pages/games/fantasy-game/add-fantasy-game/add-fantasy-game.component';
 
 const routes: Routes = [
   {
@@ -27,7 +29,15 @@ const routes: Routes = [
       { path: 'news', component: AdminNewsComponent },
       { path: 'forum', component: AdminForumComponent },
       { path: 'users', component: AdminUsersComponent },
-      { path: 'settings', component: AdminSettingsComponent }
+      { path: 'settings', component: AdminSettingsComponent },
+      {
+        path: 'games',
+        children: [
+          { path: '', pathMatch: 'full', redirectTo: 'fantasy' },
+          { path: 'fantasy', component: FantasyGameComponent },
+          { path: 'fantasy/add', component: AddFantasyGameComponent }
+        ]
+      }
     ]
   }
 ];

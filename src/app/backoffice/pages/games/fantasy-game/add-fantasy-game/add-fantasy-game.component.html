@@ -1,0 +1,171 @@
+<div class="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 p-4 md:p-8">
+  <!-- Success Message -->
+  <div *ngIf="success" class="fixed inset-0 flex items-center justify-center z-50 p-4">
+    <div class="bg-slate-900 rounded-lg border border-emerald-500/30 p-8 max-w-md w-full text-center animate-fadeIn">
+      <div class="inline-block mb-4">
+        <svg class="h-16 w-16 text-emerald-400" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <path d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+      </div>
+      <h2 class="text-xl font-bold text-white mb-2">Fantasy Game Created!</h2>
+      <p class="text-slate-400 text-sm">Redirecting you back to the games list...</p>
+    </div>
+  </div>
+
+  <!-- Error Modal -->
+  <div *ngIf="showErrorModal" class="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+    <div class="bg-gradient-to-br from-slate-900 to-slate-950 rounded-lg border border-red-500/30 max-w-md w-full p-6 shadow-2xl animate-slideIn">
+      <div class="flex items-start gap-4">
+        <div class="flex-shrink-0">
+          <svg class="h-6 w-6 text-red-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M12 8v4m0 4v.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+        </div>
+        <div class="flex-1">
+          <h3 class="text-lg font-semibold text-white">{{ errorTitle }}</h3>
+          <p class="text-slate-300 text-sm mt-2">{{ error }}</p>
+        </div>
+        <button 
+          (click)="closeErrorModal()"
+          class="text-slate-400 hover:text-slate-200 transition-colors">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="mt-6 flex gap-3">
+        <button 
+          (click)="closeErrorModal()"
+          class="flex-1 rounded-lg bg-red-500/20 border border-red-500/30 px-4 py-2 text-red-300 hover:bg-red-500/30 transition-colors font-medium text-sm">
+          Dismiss
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-2xl mx-auto">
+    <!-- Header -->
+    <div class="mb-8">
+      <button 
+        (click)="cancel()"
+        class="inline-flex items-center gap-2 text-emerald-400 hover:text-emerald-300 transition-colors mb-6 text-sm font-medium">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M15 19l-7-7 7-7"/>
+        </svg>
+        Back to Games
+      </button>
+      
+      <div>
+        <h1 class="text-4xl font-bold mb-2">
+          <span class="bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-transparent">
+            Create Fantasy Game
+          </span>
+        </h1>
+        <p class="text-slate-400">Set up a new fantasy game linked to a tournament</p>
+      </div>
+    </div>
+
+    <!-- Form -->
+    <div class="rounded-xl border border-white/10 bg-slate-900/50 backdrop-blur-xl shadow-2xl shadow-black/50 overflow-hidden">
+      <div class="p-8 space-y-6">
+        <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-6">
+          <!-- Tournament ID Field -->
+          <div>
+            <label class="block text-sm font-semibold text-slate-100 mb-3">
+              Tournament ID
+              <span class="text-red-400 ml-1">*</span>
+            </label>
+            <div class="relative">
+              <input 
+                type="number" 
+                formControlName="tournamentId"
+                placeholder="Enter the tournament ID"
+                class="w-full rounded-lg bg-slate-800/50 border border-white/10 px-4 py-3 text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500/50 transition"
+              />
+              <div *ngIf="tournamentIdControl?.invalid && (tournamentIdControl?.dirty || tournamentIdControl?.touched)" class="absolute right-3 top-1/2 -translate-y-1/2">
+                <svg class="h-5 w-5 text-red-400" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                </svg>
+              </div>
+            </div>
+            <div *ngIf="tournamentIdControl?.invalid && (tournamentIdControl?.dirty || tournamentIdControl?.touched)" class="mt-2 text-sm text-red-400">
+              <p *ngIf="tournamentIdControl?.errors?.['required']">Tournament ID is required</p>
+              <p *ngIf="tournamentIdControl?.errors?.['min']">Tournament ID must be greater than 0</p>
+            </div>
+            <p class="text-xs text-slate-500 mt-2">Enter the ID of the tournament this fantasy game is linked to</p>
+          </div>
+
+          <!-- Budget Field -->
+          <div>
+            <label class="block text-sm font-semibold text-slate-100 mb-3">
+              Budget
+              <span class="text-red-400 ml-1">*</span>
+            </label>
+            <div class="relative">
+              <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 text-lg">$</span>
+              <input 
+                type="number" 
+                step="0.01"
+                min="0"
+                formControlName="budget"
+                placeholder="0.00"
+                class="w-full rounded-lg bg-slate-800/50 border border-white/10 pl-8 pr-4 py-3 text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500/50 transition"
+              />
+              <div *ngIf="budgetControl?.invalid && (budgetControl?.dirty || budgetControl?.touched)" class="absolute right-3 top-1/2 -translate-y-1/2">
+                <svg class="h-5 w-5 text-red-400" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                </svg>
+              </div>
+            </div>
+            <div *ngIf="budgetControl?.invalid && (budgetControl?.dirty || budgetControl?.touched)" class="mt-2 text-sm text-red-400">
+              <p *ngIf="budgetControl?.errors?.['required']">Budget is required</p>
+              <p *ngIf="budgetControl?.errors?.['min']">Budget must be greater than or equal to 0</p>
+            </div>
+            <p class="text-xs text-slate-500 mt-2">The total budget available for fantasy teams in this game</p>
+          </div>
+
+          <!-- Status Field -->
+          <div>
+            <label class="block text-sm font-semibold text-slate-100 mb-3">
+              Status
+              <span class="text-red-400 ml-1">*</span>
+            </label>
+            <select 
+              formControlName="status"
+              class="w-full rounded-lg bg-slate-800/50 border border-white/10 px-4 py-3 text-white focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500/50 transition appearance-none"
+              style="background-image: url('data:image/svg+xml;charset=UTF-8,%3csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22rgb(148 163 184)%22 stroke-width=%222%22%3e%3cpath d=%22M6 9l6 6 6-6%22%3e%3c/path%3e%3c/svg%3e'); background-repeat: no-repeat; background-position: right 1rem center; background-size: 1.25rem; padding-right: 2.5rem;">
+              <option *ngFor="let status of statuses" [value]="status">{{ status }}</option>
+            </select>
+            <p class="text-xs text-slate-500 mt-2">
+              <span *ngIf="statusControl?.value === 'UPCOMING'" class="text-blue-400">● Upcoming - Game has not started yet</span>
+              <span *ngIf="statusControl?.value === 'ACTIVE'" class="text-emerald-400">● Active - Game is currently running</span>
+              <span *ngIf="statusControl?.value === 'FINISHED'" class="text-slate-400">● Finished - Game has ended</span>
+            </p>
+          </div>
+
+          <!-- Form Actions -->
+          <div class="flex gap-3 pt-6">
+            <button 
+              type="button"
+              (click)="cancel()"
+              class="flex-1 rounded-lg border border-white/10 px-6 py-3 text-white font-medium hover:bg-white/5 transition-colors">
+              Cancel
+            </button>
+            <button 
+              type="submit"
+              [disabled]="form.invalid || loading"
+              class="flex-1 rounded-lg bg-emerald-500 px-6 py-3 text-slate-950 font-semibold hover:bg-emerald-400 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2">
+              <span *ngIf="!loading">Create Game</span>
+              <span *ngIf="loading" class="flex gap-2 items-center">
+                <svg class="h-4 w-4 animate-spin" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" fill="none" stroke-dasharray="15.7" stroke-dashoffset="0"></circle>
+                </svg>
+                Creating...
+              </span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

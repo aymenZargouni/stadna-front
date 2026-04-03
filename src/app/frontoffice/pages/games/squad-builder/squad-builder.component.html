@@ -1,0 +1,264 @@
+<div class="squad-page">
+
+  <div class="squad-bg" aria-hidden="true">
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+    <div class="bg-glow bg-glow-3"></div>
+    <svg class="bg-lines" viewBox="0 0 1200 800" preserveAspectRatio="none" fill="none">
+      <ellipse cx="600" cy="900" rx="700" ry="500" stroke="rgba(255,255,255,0.04)" stroke-width="1.5"/>
+      <ellipse cx="600" cy="900" rx="520" ry="380" stroke="rgba(255,255,255,0.03)" stroke-width="1"/>
+      <line x1="600" y1="200" x2="600" y2="800" stroke="rgba(255,255,255,0.03)" stroke-width="1"/>
+      <rect x="350" y="100" width="500" height="680" rx="2" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+    </svg>
+  </div>
+
+  <!-- Top bar -->
+  <div class="squad-topbar">
+    <div class="squad-topbar-inner">
+      <button (click)="goBack()" class="back-btn">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M19 12H5m7-7-7 7 7 7"/>
+        </svg>
+        Dashboard
+      </button>
+      <span class="topbar-sep">|</span>
+      <span class="topbar-title">My Team</span>
+      <span class="topbar-badge">3-1-2-1</span>
+      <div class="view-toggle">
+        <button class="toggle-btn" [class.active]="!showPlayerList" (click)="showPlayerList = false">
+          <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+            <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+          </svg>
+          Pitch
+        </button>
+        <button class="toggle-btn" [class.active]="showPlayerList" (click)="showPlayerList = true">
+          <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>
+          </svg>
+          Players
+        </button>
+      </div>
+      <span class="topbar-meta">7 starters · 4 subs</span>
+    </div>
+  </div>
+
+  <div class="squad-content">
+
+    <!-- ===== PITCH VIEW ===== -->
+    <div class="main-layout" *ngIf="!showPlayerList">
+
+      <!-- SELECTED PLAYER SHOWCASE PANEL -->
+      <div class="gk-panel">
+
+        <!-- CHIP BUTTONS -->
+        <div class="chip-buttons">
+          <button class="chip-btn" [class.chip-active]="activeChip === 'bench-boost'" (click)="toggleChip('bench-boost')">
+            <span class="chip-icon">⚡</span>
+            <span class="chip-label">Bench Boost</span>
+          </button>
+          <button class="chip-btn" [class.chip-active]="activeChip === 'triple-captain'" (click)="toggleChip('triple-captain')">
+            <span class="chip-icon">©</span>
+            <span class="chip-label">Triple Captain</span>
+          </button>
+          <button class="chip-btn" [class.chip-active]="activeChip === 'wildcard'" (click)="toggleChip('wildcard')">
+            <span class="chip-icon">🃏</span>
+            <span class="chip-label">Wildcard</span>
+          </button>
+          <button class="chip-btn" [class.chip-active]="activeChip === 'free-hit'" (click)="toggleChip('free-hit')">
+            <span class="chip-icon">🎯</span>
+            <span class="chip-label">Free Hit</span>
+          </button>
+        </div>
+
+        <div class="gk-showcase-card">
+          <div class="card-crystal"></div>
+          <div class="card-gold-flare"></div>
+
+          <div class="card-top-bar">
+            <div class="card-toty-shield">
+              <span class="shield-text">TOTY</span>
+              <span class="shield-stars">★★★</span>
+            </div>
+            <div class="card-top-icon">❐</div>
+          </div>
+
+          <div class="card-body">
+            <div class="card-left-col">
+              <span class="card-rating">{{ selectedCard.rating }}</span>
+              <span class="card-pos">{{ selectedCard.position }}</span>
+              <div class="card-mini-stars">★★★</div>
+              <div class="card-b-rect"></div>
+              <div class="card-b-rect"></div>
+              <div class="card-b-circ"></div>
+            </div>
+            <div class="card-player-zone">
+              <div class="card-avatar">{{ initials(selectedCard.name) }}</div>
+            </div>
+          </div>
+
+          <div class="card-foot">
+            <div class="card-name">{{ selectedCard.lastName }}</div>
+            <div class="card-stats-row">
+              <div class="card-col">
+                <div class="sr"><span class="sv">{{ selectedCard.pac }}</span><span class="sl">PAC</span></div>
+                <div class="sr"><span class="sv">{{ selectedCard.sho }}</span><span class="sl">SHO</span></div>
+                <div class="sr"><span class="sv">{{ selectedCard.pas }}</span><span class="sl">PAS</span></div>
+              </div>
+              <div class="card-vsep"></div>
+              <div class="card-col">
+                <div class="sr"><span class="sv">{{ selectedCard.dri }}</span><span class="sl">DRI</span></div>
+                <div class="sr"><span class="sv">{{ selectedCard.def }}</span><span class="sl">DEF</span></div>
+                <div class="sr"><span class="sv">{{ selectedCard.phy }}</span><span class="sl">PHY</span></div>
+              </div>
+            </div>
+            <div class="card-ult-label">ULTIMATE</div>
+          </div>
+        </div>
+        <div class="gk-panel-hint">Click any card to preview</div>
+      </div>
+
+      <div class="pitch-wrapper">
+        <div class="formation">
+
+          <div class="row">
+            <ng-container *ngFor="let p of forwards; let i = index">
+              <ng-container *ngTemplateOutlet="cardTpl; context:{ $implicit: p, sub: false, loc: 'forward', idx: i }"></ng-container>
+            </ng-container>
+          </div>
+
+          <div class="row">
+            <ng-container *ngTemplateOutlet="cardTpl; context:{ $implicit: cm, sub: false, loc: 'cm', idx: 0 }"></ng-container>
+          </div>
+
+          <div class="row">
+            <ng-container *ngFor="let p of defenders; let i = index">
+              <ng-container *ngTemplateOutlet="cardTpl; context:{ $implicit: p, sub: false, loc: 'defender', idx: i }"></ng-container>
+            </ng-container>
+          </div>
+
+          <div class="row">
+            <ng-container *ngTemplateOutlet="cardTpl; context:{ $implicit: gk, sub: false, loc: 'gk', idx: 0 }"></ng-container>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="subs-panel">
+        <div class="subs-label">
+          <span>Substitutes</span>
+          <div class="subs-line"></div>
+        </div>
+        <div class="subs-stack">
+          <ng-container *ngFor="let p of subs; let i = index">
+            <ng-container *ngTemplateOutlet="cardTpl; context:{ $implicit: p, sub: true, loc: 'sub', idx: i }"></ng-container>
+          </ng-container>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ===== PLAYER LIST VIEW ===== -->
+    <div class="player-list" *ngIf="showPlayerList">
+      <div class="pl-group" *ngFor="let group of playersByPosition">
+        <div class="pl-group-header">
+          <span class="pl-group-dot" [style.background]="group.color"></span>
+          <span class="pl-group-label">{{ group.label }}</span>
+          <span class="pl-group-count">{{ group.players.length }}</span>
+          <div class="pl-group-line"></div>
+        </div>
+        <div class="pl-rows">
+          <div class="pl-row" *ngFor="let p of group.players">
+            <div class="pl-avatar" [style.border-color]="group.color + '55'">{{ initials(p.name) }}</div>
+            <div class="pl-info">
+              <span class="pl-name">{{ p.name }}</span>
+              <span class="pl-club">{{ p.club }}</span>
+            </div>
+            <span class="pl-pos-badge" [ngClass]="''" [style.background]="group.color + '22'" [style.color]="group.color">{{ p.position }}</span>
+            <span class="pl-rating">{{ p.rating }}</span>
+            <div class="pl-stats">
+              <div class="pl-stat"><span class="pls-val">{{ p.pac }}</span><span class="pls-lbl">PAC</span></div>
+              <div class="pl-stat"><span class="pls-val">{{ p.sho }}</span><span class="pls-lbl">SHO</span></div>
+              <div class="pl-stat"><span class="pls-val">{{ p.pas }}</span><span class="pls-lbl">PAS</span></div>
+              <div class="pl-stat"><span class="pls-val">{{ p.dri }}</span><span class="pls-lbl">DRI</span></div>
+              <div class="pl-stat"><span class="pls-val">{{ p.def }}</span><span class="pls-lbl">DEF</span></div>
+              <div class="pl-stat"><span class="pls-val">{{ p.phy }}</span><span class="pls-lbl">PHY</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== CARD TEMPLATE ===== -->
+<ng-template #cardTpl let-p let-sub="sub" let-loc="loc" let-idx="idx">
+  <div
+    class="card-wrap"
+    [class.sub-wrap]="sub"
+    [class.is-dragging]="isDragging(loc, idx)"
+    [class.is-drag-over]="isDragOver(loc, idx)"
+    [class.is-selected]="isSelected(p)"
+    [class.is-captain]="isCaptain(p)"
+    draggable="true"
+    (click)="onCardClick(p, loc, idx)"
+    (dragstart)="onDragStart($event, { player: p, location: loc, index: idx })"
+    (dragover)="onDragOver($event, loc, idx)"
+    (dragleave)="onDragLeave()"
+    (drop)="onDrop($event, { player: p, location: loc, index: idx })"
+    (dragend)="onDragEnd()"
+  >
+    <div class="card" [class.sub]="sub">
+      <!-- Captain badge -->
+      <div class="captain-badge" *ngIf="isCaptain(p)">C</div>
+
+      <!-- Captain toggle button (starters only) -->
+      <button class="captain-btn" *ngIf="!sub" (click)="setCaptain(p, loc, $event)"
+        [class.captain-btn-active]="isCaptain(p)" [title]="isCaptain(p) ? 'Remove captain' : 'Set as captain'">C</button>
+
+      <div class="card-crystal"></div>
+      <div class="card-gold-flare"></div>
+
+      <div class="card-top-bar">
+        <div class="card-toty-shield">
+          <span class="shield-text">TOTY</span>
+          <span class="shield-stars">★★★</span>
+        </div>
+        <div class="card-top-icon">❐</div>
+      </div>
+
+      <div class="card-body">
+        <div class="card-left-col">
+          <span class="card-rating">{{ p.rating }}</span>
+          <span class="card-pos">{{ p.position }}</span>
+          <div class="card-mini-stars">★★★</div>
+          <div class="card-b-rect"></div>
+          <div class="card-b-rect"></div>
+          <div class="card-b-circ"></div>
+        </div>
+        <div class="card-player-zone">
+          <div class="card-avatar">{{ initials(p.name) }}</div>
+        </div>
+      </div>
+
+      <div class="card-foot">
+        <div class="card-name">{{ p.lastName }}</div>
+        <div class="card-stats-row">
+          <div class="card-col">
+            <div class="sr"><span class="sv">{{ p.pac }}</span><span class="sl">PAC</span></div>
+            <div class="sr"><span class="sv">{{ p.sho }}</span><span class="sl">SHO</span></div>
+            <div class="sr"><span class="sv">{{ p.pas }}</span><span class="sl">PAS</span></div>
+          </div>
+          <div class="card-vsep"></div>
+          <div class="card-col">
+            <div class="sr"><span class="sv">{{ p.dri }}</span><span class="sl">DRI</span></div>
+            <div class="sr"><span class="sv">{{ p.def }}</span><span class="sl">DEF</span></div>
+            <div class="sr"><span class="sv">{{ p.phy }}</span><span class="sl">PHY</span></div>
+          </div>
+        </div>
+        <div class="card-ult-label">ULTIMATE</div>
+      </div>
+    </div>
+  </div>
+</ng-template>
