@@ -34,7 +34,6 @@ import { SharedModule } from '../shared/shared.module';
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
-    RouterModule,
     FrontofficeRoutingModule,
     SharedModule
   ]
