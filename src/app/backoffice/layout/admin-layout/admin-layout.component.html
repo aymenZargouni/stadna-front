@@ -110,6 +110,17 @@
         Forum moderation
       </a>
 
+      <p class="mb-2 mt-6 px-2 text-[10px] font-semibold uppercase tracking-wider text-slate-200/45">Games</p>
+      <a
+        routerLink="/admin/games/fantasy"
+        routerLinkActive="bg-fuchsia-500/15 text-fuchsia-100 ring-1 ring-fuchsia-400/25"
+        (click)="closeSidebar()"
+        class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-200/75 transition hover:bg-white/5 hover:text-slate-100"
+      >
+        <span class="text-lg" aria-hidden="true">🎮</span>
+        Fantasy Game
+      </a>
+
       <p class="mb-2 mt-6 px-2 text-[10px] font-semibold uppercase tracking-wider text-slate-200/45">Access</p>
       <a
         routerLink="/admin/users"

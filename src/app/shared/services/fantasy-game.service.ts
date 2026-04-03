@@ -7,7 +7,7 @@ import { API_CONFIG } from './api.config';
   providedIn: 'root'
 })
 export class FantasyGameService {
-  private apiUrl = `${API_CONFIG.baseUrl}/fantasy-games`;
+  private apiUrl = `${API_CONFIG.baseUrl}/fantasy-game`;
 
   constructor(private http: HttpClient) {}
 

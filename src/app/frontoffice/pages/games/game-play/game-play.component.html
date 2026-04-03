@@ -1,0 +1,253 @@
+<div class="relative min-h-screen bg-slate-950 text-slate-100">
+
+  <!-- Ambient glows -->
+  <div class="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
+    <div class="absolute -top-40 left-1/2 h-[600px] w-[900px] -translate-x-1/2 rounded-full bg-emerald-500/7 blur-3xl"></div>
+    <div class="absolute top-1/2 right-0 h-[400px] w-[500px] rounded-full bg-fuchsia-500/5 blur-3xl"></div>
+  </div>
+
+  <!-- Top nav -->
+  <div class="relative border-b border-white/10 bg-slate-950/80 backdrop-blur-md">
+    <div class="mx-auto flex h-14 max-w-5xl items-center gap-3 px-4">
+      <button (click)="goBack()" class="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm text-slate-400 hover:bg-white/5 hover:text-slate-200 transition-colors">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 12H5m7-7-7 7 7 7"/></svg>
+        All Games
+      </button>
+      <span class="text-white/15">|</span>
+      <span class="truncate text-sm font-semibold text-white">{{ game.tournamentName }}</span>
+      <span class="ml-auto flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-300 ring-1 ring-emerald-400/25">
+        <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+        GW{{ game.gameweekCurrent }} Live
+      </span>
+    </div>
+  </div>
+
+  <div class="relative mx-auto max-w-5xl px-4 py-8 space-y-6">
+
+    <!-- ===== ROW 1 – User card + Deadline ===== -->
+    <div class="grid gap-4 sm:grid-cols-2">
+
+      <!-- User + Budget card -->
+      <div class="relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-slate-900 to-slate-950 p-6">
+        <div class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/30 to-transparent"></div>
+        <div class="flex items-center gap-4">
+          <!-- Avatar -->
+          <div class="relative shrink-0">
+            <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500/30 to-sky-500/20 text-lg font-bold text-emerald-200 ring-1 ring-emerald-400/30">
+              {{ user.avatar }}
+            </div>
+            <span class="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-emerald-500 text-[8px] font-bold text-slate-950 ring-2 ring-slate-950">
+              {{ lastGameweek.yourRank }}
+            </span>
+          </div>
+          <!-- Info -->
+          <div class="min-w-0 flex-1">
+            <p class="truncate text-base font-bold text-white">{{ user.name }}</p>
+            <p class="truncate text-sm text-slate-400">{{ user.teamName }}</p>
+            <p class="mt-0.5 text-xs text-slate-600">Rank #{{ lastGameweek.yourRank }} of {{ lastGameweek.totalPlayers }}</p>
+          </div>
+        </div>
+
+        <!-- Budget -->
+        <div class="mt-5">
+          <div class="mb-1.5 flex items-center justify-between text-xs">
+            <span class="text-slate-500">Budget used</span>
+            <span class="font-semibold" [class.text-rose-300]="budgetRemaining < 10" [class.text-emerald-300]="budgetRemaining >= 10">
+              ${{ budgetRemaining.toFixed(1) }}M remaining
+            </span>
+          </div>
+          <div class="h-2 w-full overflow-hidden rounded-full bg-white/8">
+            <div
+              class="h-full rounded-full transition-all duration-700"
+              [style.width.%]="budgetPct"
+              [class.bg-emerald-400]="budgetPct <= 60"
+              [class.bg-amber-400]="budgetPct > 60 && budgetPct <= 85"
+              [class.bg-rose-400]="budgetPct > 85"
+            ></div>
+          </div>
+          <div class="mt-1 flex justify-between text-[10px] text-slate-600">
+            <span>$0</span>
+            <span>${{ game.budget }}M total</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Deadline card -->
+      <div class="relative overflow-hidden rounded-2xl border border-amber-400/20 bg-gradient-to-br from-amber-950/30 to-slate-950 p-6">
+        <div class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-amber-400/30 to-transparent"></div>
+        <div class="flex items-start justify-between gap-3 mb-4">
+          <div>
+            <p class="text-[10px] font-semibold uppercase tracking-widest text-amber-400/70">Next Gameweek</p>
+            <p class="mt-1 text-2xl font-bold text-white">GW{{ game.gameweekNext }}</p>
+            <p class="text-sm text-slate-400">Deadline</p>
+          </div>
+          <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-400/10 ring-1 ring-amber-400/25">
+            <svg class="h-6 w-6 text-amber-400" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+              <path d="M12 6v6l4 2m6-2a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z"/>
+            </svg>
+          </div>
+        </div>
+        <div class="rounded-xl bg-amber-400/8 border border-amber-400/15 px-4 py-3 mb-4">
+          <p class="text-sm font-semibold text-amber-200">{{ game.deadlineDate }}</p>
+          <p class="text-xs text-amber-400/70">at {{ game.deadlineTime }}</p>
+        </div>
+        <div>
+          <div class="mb-1 flex items-center justify-between text-xs">
+            <span class="text-slate-500">Time remaining</span>
+            <span class="font-semibold text-amber-300">{{ game.hoursLeft }}h left</span>
+          </div>
+          <div class="h-1.5 w-full overflow-hidden rounded-full bg-white/8">
+            <div class="h-full rounded-full bg-amber-400 transition-all" [style.width.%]="deadlineProgress"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== ROW 2 – Actions ===== -->
+    <div class="grid gap-4 sm:grid-cols-2">
+
+      <!-- Pick a Team -->
+      <button
+        (click)="goToSquadBuilder()"
+        class="group relative overflow-hidden rounded-2xl border border-emerald-400/20 bg-gradient-to-br from-emerald-950/40 to-slate-950 p-6 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-400/40 hover:shadow-lg hover:shadow-emerald-900/20"
+      >
+        <div class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/30 to-transparent"></div>
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-500/15 ring-1 ring-emerald-400/25 transition-colors group-hover:bg-emerald-500/25">
+            <svg class="h-6 w-6 text-emerald-400" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+              <path d="M17 20h5v-2a3 3 0 0 0-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 0 1 5.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 0 1 9.288 0M15 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/>
+            </svg>
+          </div>
+          <svg class="h-5 w-5 text-slate-600 transition group-hover:translate-x-0.5 group-hover:text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M9 18l6-6-6-6"/>
+          </svg>
+        </div>
+        <div class="mt-4">
+          <p class="text-base font-bold text-white">Pick Your Team</p>
+          <p class="mt-1 text-sm text-slate-400">Build your 11-player squad, set your formation and choose your captain.</p>
+        </div>
+        <div class="mt-4 inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-300">
+          <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+          GW{{ game.gameweekNext }} squad open
+        </div>
+      </button>
+
+      <!-- Make a Transfer -->
+      <button
+        (click)="goToTransfers()"
+        class="group relative overflow-hidden rounded-2xl border border-sky-400/20 bg-gradient-to-br from-sky-950/30 to-slate-950 p-6 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-sky-400/40 hover:shadow-lg hover:shadow-sky-900/20"
+      >
+        <div class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-sky-400/30 to-transparent"></div>
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-sky-500/15 ring-1 ring-sky-400/25 transition-colors group-hover:bg-sky-500/25">
+            <svg class="h-6 w-6 text-sky-400" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+              <path d="M7.5 21 3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"/>
+            </svg>
+          </div>
+          <svg class="h-5 w-5 text-slate-600 transition group-hover:translate-x-0.5 group-hover:text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M9 18l6-6-6-6"/>
+          </svg>
+        </div>
+        <div class="mt-4">
+          <p class="text-base font-bold text-white">Make a Transfer</p>
+          <p class="mt-1 text-sm text-slate-400">Swap players in and out to optimise your squad before the deadline.</p>
+        </div>
+        <div class="mt-4 inline-flex items-center gap-1.5 rounded-full bg-sky-500/10 px-3 py-1 text-xs font-semibold text-sky-300">
+          <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 8v4m0 4h.01"/></svg>
+          Free transfers available
+        </div>
+      </button>
+    </div>
+
+    <!-- ===== ROW 3 – Stats ===== -->
+    <div>
+      <h2 class="mb-3 text-xs font-semibold uppercase tracking-widest text-slate-500">Gameweek {{ game.gameweekCurrent }} Stats</h2>
+      <div class="grid gap-4 sm:grid-cols-3">
+
+        <!-- Your GW score -->
+        <div class="relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-slate-900 to-slate-950 p-5">
+          <div class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
+          <p class="text-[10px] font-semibold uppercase tracking-widest text-slate-500">Your GW Score</p>
+          <div class="mt-3 flex items-end gap-2">
+            <span class="text-4xl font-bold text-white">{{ lastGameweek.yourScore }}</span>
+            <span class="mb-1 text-sm text-slate-500">pts</span>
+          </div>
+          <div class="mt-3 flex items-center gap-2">
+            <span
+              class="flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold"
+              [ngClass]="scoreVsAvgDiff >= 0 ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300'"
+            >
+              <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path [attr.d]="scoreVsAvgDiff >= 0 ? 'M5 15l7-7 7 7' : 'M19 9l-7 7-7-7'"/>
+              </svg>
+              {{ scoreVsAvgDiff >= 0 ? '+' : '' }}{{ scoreVsAvgDiff }} vs avg
+            </span>
+          </div>
+          <div class="mt-3 border-t border-white/5 pt-3 text-xs text-slate-500">
+            Rank <span class="font-semibold text-slate-300">#{{ lastGameweek.yourRank }}</span> this week
+          </div>
+        </div>
+
+        <!-- Highest score -->
+        <div class="relative overflow-hidden rounded-2xl border border-fuchsia-400/20 bg-gradient-to-br from-fuchsia-950/30 to-slate-950 p-5">
+          <div class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-fuchsia-400/30 to-transparent"></div>
+          <p class="text-[10px] font-semibold uppercase tracking-widest text-fuchsia-400/70">GW{{ game.gameweekCurrent }} High Score</p>
+          <div class="mt-3 flex items-end gap-2">
+            <span class="text-4xl font-bold text-white">{{ leaderboard.topScore }}</span>
+            <span class="mb-1 text-sm text-slate-500">pts</span>
+          </div>
+          <div class="mt-3 flex items-center gap-2">
+            <div class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-fuchsia-500/20 text-[9px] font-bold text-fuchsia-200">
+              {{ leaderboard.topScorer.charAt(0) }}
+            </div>
+            <div class="min-w-0">
+              <p class="truncate text-xs font-semibold text-white">{{ leaderboard.topScorer }}</p>
+              <p class="truncate text-[10px] text-slate-500">{{ leaderboard.topScorerTeam }}</p>
+            </div>
+          </div>
+          <div class="mt-3 border-t border-white/5 pt-3 flex items-center gap-1.5 text-xs text-fuchsia-300/70">
+            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8.288 15.038a5.25 5.25 0 0 1 7.424 0M5.106 11.856c3.807-3.808 9.98-3.808 13.788 0M1.924 8.674c5.565-5.565 14.587-5.565 20.152 0M12.53 18.22l-.53.53-.53-.53a.75.75 0 0 1 1.06 0Z"/></svg>
+            Top manager this week
+          </div>
+        </div>
+
+        <!-- Average score -->
+        <div class="relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-slate-900 to-slate-950 p-5">
+          <div class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
+          <p class="text-[10px] font-semibold uppercase tracking-widest text-slate-500">Average Score</p>
+          <div class="mt-3 flex items-end gap-2">
+            <span class="text-4xl font-bold text-white">{{ leaderboard.averageScore }}</span>
+            <span class="mb-1 text-sm text-slate-500">pts avg</span>
+          </div>
+          <div class="mt-3 flex items-center gap-3 text-xs">
+            <div>
+              <p class="text-slate-500">Your avg</p>
+              <p class="mt-0.5 text-base font-bold text-emerald-300">{{ leaderboard.yourAverage }}</p>
+            </div>
+            <div class="h-8 w-px bg-white/10"></div>
+            <div>
+              <p class="text-slate-500">GW avg</p>
+              <p class="mt-0.5 text-base font-bold text-slate-300">{{ leaderboard.averageScore }}</p>
+            </div>
+            <div class="h-8 w-px bg-white/10"></div>
+            <div>
+              <p class="text-slate-500">Your rank</p>
+              <p class="mt-0.5 text-base font-bold text-slate-300">#{{ leaderboard.yourAllTimeRank }}</p>
+            </div>
+          </div>
+          <div class="mt-3 border-t border-white/5 pt-3">
+            <div class="h-1.5 w-full overflow-hidden rounded-full bg-white/8">
+              <div
+                class="h-full rounded-full bg-emerald-400"
+                [style.width.%]="(leaderboard.yourAverage / leaderboard.topScore) * 100"
+              ></div>
+            </div>
+            <p class="mt-1 text-[10px] text-slate-600">Your avg vs top score</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>

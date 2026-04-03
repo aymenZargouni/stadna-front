@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router';
 
 import { FrontofficeRoutingModule } from './frontoffice-routing.module';
 import { HomeComponent } from './pages/home/home.component';
@@ -10,6 +11,10 @@ import { TournamentsComponent } from './pages/tournaments/tournaments.component'
 import { StoreComponent } from './pages/store/store.component';
 import { NewsComponent } from './pages/news/news.component';
 import { ForumComponent } from './pages/forum/forum.component';
+import { GamesComponent } from './pages/games/games.component';
+import { GamePlayComponent } from './pages/games/game-play/game-play.component';
+import { FantasyListComponent } from './pages/games/fantasy-list/fantasy-list.component';
+import { SquadBuilderComponent } from './pages/games/squad-builder/squad-builder.component';
 import { SharedModule } from '../shared/shared.module';
 
 @NgModule({
@@ -20,11 +25,17 @@ import { SharedModule } from '../shared/shared.module';
     TournamentsComponent,
     StoreComponent,
     NewsComponent,
-    ForumComponent
+    ForumComponent,
+    GamesComponent,
+    GamePlayComponent,
+    FantasyListComponent,
+    SquadBuilderComponent
   ],
   imports: [
     CommonModule,
+    FormsModule,
     ReactiveFormsModule,
+    RouterModule,
     FrontofficeRoutingModule,
     SharedModule
   ]

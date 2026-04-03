@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router';
 
 import { BackofficeRoutingModule } from './backoffice-routing.module';
 import { AdminLayoutComponent } from './layout/admin-layout/admin-layout.component';
@@ -33,6 +34,7 @@ import { SharedModule } from '../shared/shared.module';
   imports: [
     CommonModule,
     ReactiveFormsModule,
+    RouterModule,
     BackofficeRoutingModule,
     SharedModule
   ]
