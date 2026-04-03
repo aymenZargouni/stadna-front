@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
-import { HttpClientModule } from '@angular/common/http';
+import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 
@@ -8,17 +8,15 @@ import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { NavbarComponent } from './frontoffice/layout/navbar/navbar.component';
 import { FooterComponent } from './frontoffice/layout/footer/footer.component';
-import { LoginComponent } from './auth/pages/login/login.component';
-import { RegisterComponent } from './auth/pages/register/register.component';
 import { SharedModule } from './shared/shared.module';
+import { AuthTokenInterceptor } from './auth/interceptors/auth-token.interceptor';
+import { AuthModule } from './auth/auth.module';
 
 @NgModule({
   declarations: [
     AppComponent,
     NavbarComponent,
-    FooterComponent,
-    LoginComponent,
-    RegisterComponent
+    FooterComponent
   ],
   imports: [
     BrowserModule,
@@ -26,9 +24,12 @@ import { SharedModule } from './shared/shared.module';
     ReactiveFormsModule,
     RouterModule,
     AppRoutingModule,
-    SharedModule
+    SharedModule,
+    AuthModule
   ],
-  providers: [],
+  providers: [
+    { provide: HTTP_INTERCEPTORS, useClass: AuthTokenInterceptor, multi: true }
+  ],
   bootstrap: [AppComponent]
 })
 export class AppModule { }

@@ -15,20 +15,18 @@
 
       <form [formGroup]="form" (ngSubmit)="onSubmit()" class="mt-6 space-y-4">
         <div>
-          <label for="login-email" class="block text-xs font-medium text-slate-200/80">Email</label>
+          <label for="login-username" class="block text-xs font-medium text-slate-200/80">Username</label>
           <input
-            id="login-email"
-            type="email"
-            autocomplete="email"
-            formControlName="email"
+            id="login-username"
+            type="text"
+            autocomplete="username"
+            formControlName="username"
             class="mt-1 w-full rounded-xl border border-white/10 bg-slate-950/50 px-4 py-2.5 text-sm text-slate-100 placeholder:text-slate-200/40 focus:border-emerald-400/50 focus:outline-none focus:ring-1 focus:ring-emerald-400/30"
-            placeholder="you@example.com"
+            placeholder="your username"
           />
-          @if (submitted || form.controls.email.touched) {
-            @if (form.controls.email.errors?.['required']) {
-              <p class="mt-1 text-xs text-rose-300">Email is required.</p>
-            } @else if (form.controls.email.errors?.['email']) {
-              <p class="mt-1 text-xs text-rose-300">Enter a valid email.</p>
+          @if (submitted || form.controls.username.touched) {
+            @if (form.controls.username.errors?.['required']) {
+              <p class="mt-1 text-xs text-rose-300">Username is required.</p>
             }
           }
         </div>
@@ -59,9 +57,10 @@
 
         <button
           type="submit"
+          [disabled]="loading"
           class="w-full rounded-xl bg-emerald-500 py-2.5 text-sm font-semibold text-slate-950 hover:bg-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/40"
         >
-          Sign in
+          @if (loading) { Signing in... } @else { Sign in }
         </button>
       </form>
 
