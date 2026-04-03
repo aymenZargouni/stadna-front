@@ -3,35 +3,57 @@
     <div>
       <p class="text-xs font-semibold uppercase tracking-widest text-slate-200/55">Identity</p>
       <h1 class="mt-1 text-2xl font-semibold text-slate-50">Users & roles</h1>
-      <p class="mt-1 text-sm text-slate-200/60">Staff, stadium owners, players — RBAC placeholders until Spring Security is wired.</p>
+      <p class="mt-1 text-sm text-slate-200/60">All accounts registered in Stadna (from the API).</p>
     </div>
-    <button type="button" class="rounded-xl bg-white/10 px-4 py-2 text-sm font-semibold text-slate-100 hover:bg-white/15">Invite admin</button>
+    <button
+      type="button"
+      (click)="load()"
+      [disabled]="loading"
+      class="rounded-xl bg-white/10 px-4 py-2 text-sm font-semibold text-slate-100 hover:bg-white/15 disabled:opacity-50"
+    >
+      {{ loading ? 'Loading…' : 'Refresh' }}
+    </button>
   </div>
 
+  @if (error) {
+    <div class="rounded-2xl border border-rose-400/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-100/90">
+      {{ error }}
+    </div>
+  }
+
   <div class="overflow-hidden rounded-2xl border border-white/10">
-    <table class="w-full text-left text-sm">
-      <thead class="border-b border-white/10 bg-white/5 text-xs text-slate-200/50">
-        <tr>
-          <th class="px-5 py-3 font-medium">User</th>
-          <th class="hidden px-5 py-3 font-medium sm:table-cell">Email</th>
-          <th class="px-5 py-3 font-medium">Role</th>
-          <th class="px-5 py-3 font-medium text-right">Actions</th>
-        </tr>
-      </thead>
-      <tbody class="divide-y divide-white/5">
-        @for (u of [
-          { name: 'You (Admin)', email: 'admin@foothub.demo', role: 'Super admin' },
-          { name: 'Stadium Owner · Arena North', email: 'owner@arena.demo', role: 'Venue' },
-          { name: 'League mod', email: 'mod@league.demo', role: 'Moderator' }
-        ]; track u.email) {
-          <tr class="hover:bg-white/[0.03]">
-            <td class="px-5 py-4 font-medium text-slate-100">{{ u.name }}</td>
-            <td class="hidden px-5 py-4 text-slate-200/60 sm:table-cell">{{ u.email }}</td>
-            <td class="px-5 py-4"><span class="rounded-full bg-white/10 px-2 py-0.5 text-xs text-slate-200">{{ u.role }}</span></td>
-            <td class="px-5 py-4 text-right"><button type="button" class="text-xs text-emerald-300 hover:text-emerald-200">Edit</button></td>
+    @if (loading && users.length === 0) {
+      <div class="px-5 py-12 text-center text-sm text-slate-200/50">Loading users…</div>
+    } @else if (!loading && users.length === 0 && !error) {
+      <div class="px-5 py-12 text-center text-sm text-slate-200/50">No registered users yet.</div>
+    } @else {
+      <table class="w-full text-left text-sm">
+        <thead class="border-b border-white/10 bg-white/5 text-xs text-slate-200/50">
+          <tr>
+            <th class="px-5 py-3 font-medium">ID</th>
+            <th class="px-5 py-3 font-medium">Username</th>
+            <th class="hidden px-5 py-3 font-medium sm:table-cell">Email</th>
+            <th class="px-5 py-3 font-medium">Role</th>
           </tr>
-        }
-      </tbody>
-    </table>
+        </thead>
+        <tbody class="divide-y divide-white/5">
+          @for (u of users; track u.id) {
+            <tr class="hover:bg-white/[0.03]">
+              <td class="px-5 py-4 font-mono text-xs text-slate-200/60">{{ u.id }}</td>
+              <td class="px-5 py-4 font-medium text-slate-100">{{ u.username }}</td>
+              <td class="hidden px-5 py-4 text-slate-200/60 sm:table-cell">{{ u.email }}</td>
+              <td class="px-5 py-4">
+                <span
+                  class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ring-1"
+                  [ngClass]="roleBadgeClass(u.role)"
+                >
+                  {{ roleLabel(u.role) }}
+                </span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
   </div>
 </div>

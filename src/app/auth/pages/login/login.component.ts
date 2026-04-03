@@ -1,5 +1,8 @@
 import { Component, inject } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { finalize } from 'rxjs';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-login',
@@ -8,12 +11,16 @@ import { FormBuilder, Validators } from '@angular/forms';
 })
 export class LoginComponent {
   private readonly fb = inject(FormBuilder);
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   submitted = false;
-  demoMessage: string | null = null;
+  loading = false;
+  demoMessage: string | null = null; // reused as server message
 
   readonly form = this.fb.nonNullable.group({
-    email: ['', [Validators.required, Validators.email]],
+    username: ['', [Validators.required]],
     password: ['', [Validators.required, Validators.minLength(6)]],
     remember: [true]
   });
@@ -25,8 +32,29 @@ export class LoginComponent {
       this.form.markAllAsTouched();
       return;
     }
-    // Replace with HttpClient POST to your Spring Security endpoint
-    this.demoMessage =
-      'Demo: credentials would be sent to your backend. Check the network tab after wiring the API.';
+
+    const { username, password, remember } = this.form.getRawValue();
+    this.loading = true;
+    this.auth
+      .login({ username, password }, remember)
+      .pipe(finalize(() => (this.loading = false)))
+      .subscribe({
+        next: (session) => {
+          const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+          if (returnUrl?.startsWith('/') && !returnUrl.startsWith('//')) {
+            void this.router.navigateByUrl(returnUrl);
+            return;
+          }
+          const target = session.role === 'ADMIN' ? '/admin' : '/';
+          void this.router.navigateByUrl(target);
+        },
+        error: (err) => {
+          const msg =
+            err?.error?.message ||
+            err?.statusText ||
+            'Login failed';
+          this.demoMessage = String(msg);
+        }
+      });
   }
 }
