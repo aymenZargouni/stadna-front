@@ -128,5 +128,8 @@ export class AuthService {
       return null;
     }
   }
+  getAllUsers(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiBase}/users`);
+  }
 }
 

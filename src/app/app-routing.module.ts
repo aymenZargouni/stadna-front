@@ -5,11 +5,13 @@ import { RegisterComponent } from './auth/pages/register/register.component';
 import { ProfileComponent } from './auth/pages/profile/profile.component';
 import { AdminGuard } from './auth/guards/admin.guard';
 import { AuthGuard } from './auth/guards/auth.guard';
+import {TeamsComponent} from './frontoffice/pages/teams/teams.component';
 
 const routes: Routes = [
   { path: 'login', component: LoginComponent },
   { path: 'register', component: RegisterComponent },
   { path: 'profile', canMatch: [AuthGuard], component: ProfileComponent },
+  { path: 'teams/:id/members', component: TeamsComponent },
   {
     path: 'admin',
     canMatch: [AdminGuard],
