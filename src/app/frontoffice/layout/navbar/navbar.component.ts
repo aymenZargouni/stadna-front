@@ -63,8 +63,8 @@ export class NavbarComponent {
     switch (role) {
       case 'ADMIN':
         return 'Administrator';
-      case 'MODERATOR':
-        return 'Moderator';
+      case 'STADIUM_OWNER':
+        return 'Stadium Owner';
       default:
         return 'Member';
     }

@@ -1,4 +1,4 @@
-export type UserRole = 'USER' | 'ADMIN' | 'MODERATOR';
+export type UserRole = 'USER' | 'ADMIN' | 'STADIUM_OWNER';
 
 export interface AuthResponse {
   accessToken: string;

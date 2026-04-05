@@ -1,0 +1,38 @@
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { Tournament } from '../models/tournament.model';
+import { API_CONFIG } from './api.config';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class TournamentService {
+  private readonly apiUrl = `${API_CONFIG.baseUrl}/tournaments`;
+
+  constructor(private http: HttpClient) {}
+
+  // GET operations (available to all authenticated users)
+  getAll(): Observable<Tournament[]> {
+    return this.http.get<Tournament[]>(this.apiUrl);
+  }
+
+  getById(id: number): Observable<Tournament> {
+    return this.http.get<Tournament>(`${this.apiUrl}/${id}`);
+  }
+
+  // POST operations (ADMIN only)
+  create(tournament: Tournament): Observable<Tournament> {
+    return this.http.post<Tournament>(this.apiUrl, tournament);
+  }
+
+  // PUT operations (ADMIN only)
+  update(id: number, tournament: Tournament): Observable<Tournament> {
+    return this.http.put<Tournament>(`${this.apiUrl}/${id}`, tournament);
+  }
+
+  // DELETE operations (ADMIN only)
+  delete(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`);
+  }
+}
