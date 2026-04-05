@@ -13,7 +13,5 @@ export interface Team {
 
   creationDate?: string;
 
- // relations
-  //members?: TeamMember[];
- // rankings?: TeamRanking[];
+
 }
