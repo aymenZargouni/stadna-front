@@ -1,6 +1,6 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, AbstractControl } from '@angular/forms';
 import { Tournament, TournamentStatus } from '../../../shared/models/tournament.model';
 import { Match } from '../../../shared/models/match.model';
 import { Team } from '../../../shared/models/team.model';
@@ -25,11 +25,11 @@ export class TournamentFormComponent {
   constructor(private fb: FormBuilder, private teamService: TeamService) {
     this.tournamentForm = this.fb.group({
       name: ['', [Validators.required, Validators.maxLength(100)]],
-      startDate: ['', Validators.required],
-      endDate: ['', Validators.required],
+      startDate: ['', [Validators.required, this.createDateValidator('startDate')]],
+      endDate: ['', [Validators.required, this.createDateValidator('endDate')]],
       status: [TournamentStatus.UPCOMING, Validators.required],
       selectedMatchIds: [[]]
-    });
+    }, { validators: this.dateRangeValidator() });
 
     // Set initial values if editing
     if (this.tournament) {
@@ -144,5 +144,73 @@ export class TournamentFormComponent {
     if (!teamId) return 'Unknown Team';
     const team = this.teams.find(t => t.id === teamId);
     return team ? team.name : `Team ${teamId}`;
+  }
+
+  // Date validation methods
+  createDateValidator(fieldName: string): Validators {
+    return (control: AbstractControl): { [key: string]: any } | null => {
+      if (!control.value) return null;
+      
+      const selectedDate = new Date(control.value);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0); // Set to start of day for comparison
+      
+      if (selectedDate < today) {
+        return { dateInPast: true };
+      }
+      
+      return null;
+    };
+  }
+
+  dateRangeValidator(): Validators {
+    return (group: AbstractControl): { [key: string]: any } | null => {
+      const startDate = group.get('startDate')?.value;
+      const endDate = group.get('endDate')?.value;
+      
+      if (!startDate || !endDate) return null;
+      
+      const start = new Date(startDate);
+      const end = new Date(endDate);
+      
+      if (start >= end) {
+        return { dateRangeInvalid: true };
+      }
+      
+      return null;
+    };
+  }
+
+  hasDateValidationError(fieldName: string): boolean {
+    const field = this.tournamentForm.get(fieldName);
+    if (!field) return false;
+    
+    // Check for individual field errors
+    if (field.hasError('dateInPast')) {
+      return true;
+    }
+    
+    // Check for date range error on end date field
+    if (fieldName === 'endDate' && this.tournamentForm.hasError('dateRangeInvalid')) {
+      return true;
+    }
+    
+    return false;
+  }
+
+  getDateValidationError(fieldName: string): string {
+    const field = this.tournamentForm.get(fieldName);
+    
+    // Check for individual field errors
+    if (field && field.hasError('dateInPast')) {
+      return `${fieldName === 'startDate' ? 'Start date' : 'End date'} must be today or a future date`;
+    }
+    
+    // Check for date range error on end date field
+    if (fieldName === 'endDate' && this.tournamentForm.hasError('dateRangeInvalid')) {
+      return 'End date must be after start date';
+    }
+    
+    return '';
   }
 }
