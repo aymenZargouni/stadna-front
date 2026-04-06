@@ -13,7 +13,7 @@ export class StoreComponent  implements OnInit {
   loading = false;
   error = '';
 
-  categories = ['All', 'Kits', 'Boots', 'Balls', 'Accessories'];
+  categories: string[] = [];
 
   constructor(private productService: ProductService) {}
 
@@ -27,6 +27,7 @@ export class StoreComponent  implements OnInit {
       next: (data) => {
         this.products = data;
         this.filteredProducts = data;
+        this.updateCategories();
         this.loading = false;
       },
       error: () => {
@@ -34,6 +35,11 @@ export class StoreComponent  implements OnInit {
         this.loading = false;
       }
     });
+  }
+
+  updateCategories(): void {
+    const uniqueCategories = [...new Set(this.products.map(p => p.category))];
+    this.categories = ['All', ...uniqueCategories];
   }
 
   filterBy(category: string): void {
