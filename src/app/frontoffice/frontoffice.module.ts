@@ -15,6 +15,8 @@ import { GamePlayComponent } from './pages/games/game-play/game-play.component';
 import { FantasyListComponent } from './pages/games/fantasy-list/fantasy-list.component';
 import { SquadBuilderComponent } from './pages/games/squad-builder/squad-builder.component';
 import { SharedModule } from '../shared/shared.module';
+import { ArbitrageComponent } from './pages/arbitrage/arbitrage/arbitrage.component';
+import { SponsorComponent } from './pages/sponsor/sponsor.component';
 
 @NgModule({
   declarations: [
@@ -28,7 +30,9 @@ import { SharedModule } from '../shared/shared.module';
     GamesComponent,
     GamePlayComponent,
     FantasyListComponent,
-    SquadBuilderComponent
+    SquadBuilderComponent,
+    ArbitrageComponent,
+    SponsorComponent
   ],
   imports: [
     CommonModule,

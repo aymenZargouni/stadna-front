@@ -1,8 +1,7 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule } from '@angular/forms';
+import { ReactiveFormsModule, FormsModule } from '@angular/forms'; // 👈 ajoute FormsModule ici
 import { RouterModule } from '@angular/router';
-
 import { BackofficeRoutingModule } from './backoffice-routing.module';
 import { AdminLayoutComponent } from './layout/admin-layout/admin-layout.component';
 import { DashboardComponent } from './pages/dashboard/dashboard.component';
@@ -16,6 +15,8 @@ import { AdminForumComponent } from './pages/forum/admin-forum.component';
 import { AdminUsersComponent } from './pages/users/admin-users.component';
 import { AdminSettingsComponent } from './pages/settings/admin-settings.component';
 import { SharedModule } from '../shared/shared.module';
+import { ArbitrageComponent } from './pages/arbitrage/arbitrage.component';
+import { SponsorComponent } from './pages/sponsor/sponsor.component';
 
 @NgModule({
   declarations: [
@@ -29,11 +30,14 @@ import { SharedModule } from '../shared/shared.module';
     AdminNewsComponent,
     AdminForumComponent,
     AdminUsersComponent,
-    AdminSettingsComponent
+    AdminSettingsComponent,
+    ArbitrageComponent,
+    SponsorComponent
   ],
   imports: [
     CommonModule,
     ReactiveFormsModule,
+    FormsModule,          // 👈 ajoute ici
     RouterModule,
     BackofficeRoutingModule,
     SharedModule

@@ -1,0 +1,141 @@
+<div class="mx-auto max-w-7xl space-y-8">
+
+  <!-- Header -->
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-widest text-emerald-300/90">Gestion</p>
+      <h1 class="mt-1 text-2xl font-semibold tracking-tight text-slate-50 sm:text-3xl">Sponsors</h1>
+      <p class="mt-1 max-w-xl text-sm text-slate-200/60">
+        Back office — gestion des sponsors et partenariats.
+      </p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <button type="button" (click)="openCreate()"
+        class="rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400">
+        + Nouveau sponsor
+      </button>
+    </div>
+  </div>
+
+  <!-- Stats cards -->
+  <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div class="rounded-2xl border border-white/10 bg-white/5 p-5 shadow-lg shadow-black/20 ring-1 ring-emerald-400/15">
+      <p class="text-xs font-medium text-slate-200/55">Total sponsors</p>
+      <p class="mt-2 text-3xl font-semibold tabular-nums text-slate-50">{{ sponsors.length }}</p>
+      <p class="mt-1 text-xs text-slate-200/50">Tous les partenaires</p>
+    </div>
+    <div class="rounded-2xl border border-white/10 bg-white/5 p-5 shadow-lg shadow-black/20 ring-1 ring-sky-400/15">
+      <p class="text-xs font-medium text-slate-200/55">Sociétés uniques</p>
+      <p class="mt-2 text-3xl font-semibold tabular-nums text-slate-50">{{ sponsors.length }}</p>
+      <p class="mt-1 text-xs text-slate-200/50">Entreprises partenaires</p>
+    </div>
+    <div class="rounded-2xl border border-white/10 bg-white/5 p-5 shadow-lg shadow-black/20 ring-1 ring-amber-400/15">
+      <p class="text-xs font-medium text-slate-200/55">Ajoutés ce mois</p>
+      <p class="mt-2 text-3xl font-semibold tabular-nums text-slate-50">—</p>
+      <p class="mt-1 text-xs text-slate-200/50">Données en direct</p>
+    </div>
+    <div class="rounded-2xl border border-white/10 bg-white/5 p-5 shadow-lg shadow-black/20 ring-1 ring-rose-400/15">
+      <p class="text-xs font-medium text-slate-200/55">Contacts actifs</p>
+      <p class="mt-2 text-3xl font-semibold tabular-nums text-slate-50">{{ sponsors.length }}</p>
+      <p class="mt-1 text-xs text-slate-200/50">Emails enregistrés</p>
+    </div>
+  </div>
+
+  <!-- Error -->
+  @if (error) {
+    <div class="rounded-xl border border-rose-400/20 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
+      {{ error }}
+    </div>
+  }
+
+  <!-- Form -->
+  @if (showForm) {
+    <div class="rounded-2xl border border-white/10 bg-white/5 p-6 ring-1 ring-emerald-400/20">
+      <h2 class="mb-4 text-sm font-semibold text-slate-100">
+        {{ editMode ? 'Modifier le sponsor' : 'Nouveau sponsor' }}
+      </h2>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label class="mb-1 block text-xs text-slate-200/60">Nom</label>
+          <input [(ngModel)]="form.name" type="text" placeholder="Nom du sponsor"
+            class="w-full rounded-xl border border-white/10 bg-slate-950/60 px-3 py-2 text-sm text-slate-100 placeholder-slate-200/30 focus:outline-none focus:ring-1 focus:ring-emerald-400/50" />
+        </div>
+        <div>
+          <label class="mb-1 block text-xs text-slate-200/60">Société</label>
+          <input [(ngModel)]="form.companyName" type="text" placeholder="Nom de la société"
+            class="w-full rounded-xl border border-white/10 bg-slate-950/60 px-3 py-2 text-sm text-slate-100 placeholder-slate-200/30 focus:outline-none focus:ring-1 focus:ring-emerald-400/50" />
+        </div>
+        <div>
+          <label class="mb-1 block text-xs text-slate-200/60">Email</label>
+          <input [(ngModel)]="form.contactEmail" type="email" placeholder="contact@société.com"
+            class="w-full rounded-xl border border-white/10 bg-slate-950/60 px-3 py-2 text-sm text-slate-100 placeholder-slate-200/30 focus:outline-none focus:ring-1 focus:ring-emerald-400/50" />
+        </div>
+        <div>
+          <label class="mb-1 block text-xs text-slate-200/60">Téléphone</label>
+          <input [(ngModel)]="form.phone" type="text" placeholder="+216 XX XXX XXX"
+            class="w-full rounded-xl border border-white/10 bg-slate-950/60 px-3 py-2 text-sm text-slate-100 placeholder-slate-200/30 focus:outline-none focus:ring-1 focus:ring-emerald-400/50" />
+        </div>
+      </div>
+      <div class="mt-4 flex gap-2">
+        <button type="button" (click)="save()"
+          class="rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400">
+          {{ editMode ? 'Mettre à jour' : 'Créer' }}
+        </button>
+        <button type="button" (click)="cancel()"
+          class="rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-sm font-medium text-slate-100 hover:bg-white/10">
+          Annuler
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- Table -->
+  <div class="overflow-hidden rounded-2xl border border-white/10 bg-white/5">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-5 py-4">
+      <h2 class="text-sm font-semibold text-slate-100">Liste des sponsors</h2>
+      <span class="rounded-full bg-white/5 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-slate-200/50">
+        {{ sponsors.length }} entrées
+      </span>
+    </div>
+
+    <!-- Loading -->
+    @if (loading) {
+      <div class="px-5 py-8 text-center text-sm text-slate-200/40">Chargement...</div>
+    }
+
+    <!-- Rows -->
+    @if (!loading) {
+      <div class="divide-y divide-white/5">
+        @for (sponsor of sponsors; track sponsor.id) {
+          <div class="flex items-center gap-4 px-5 py-4 hover:bg-white/[0.03]">
+            <span class="text-xl" aria-hidden="true">🏢</span>
+            <div class="min-w-0 flex-1 grid sm:grid-cols-2 gap-1">
+              <div>
+                <p class="truncate text-sm font-medium text-slate-100">{{ sponsor.name }}</p>
+                <p class="text-xs text-slate-200/45">{{ sponsor.companyName }}</p>
+              </div>
+              <div>
+                <p class="text-xs text-slate-200/60">{{ sponsor.contactEmail }}</p>
+                <p class="text-xs text-slate-200/45">{{ sponsor.phone }}</p>
+              </div>
+            </div>
+            <div class="flex shrink-0 gap-2">
+              <button type="button" (click)="openEdit(sponsor)"
+                class="rounded-lg border border-white/10 px-3 py-1 text-xs text-slate-200 hover:bg-white/10">
+                Modifier
+              </button>
+              <button type="button" (click)="delete(sponsor.id!)"
+                class="rounded-lg border border-rose-400/20 bg-rose-500/10 px-3 py-1 text-xs text-rose-300 hover:bg-rose-500/20">
+                Supprimer
+              </button>
+            </div>
+          </div>
+        }
+        @empty {
+          <div class="px-5 py-8 text-center text-sm text-slate-200/40">Aucun sponsor trouvé.</div>
+        }
+      </div>
+    }
+  </div>
+
+</div>

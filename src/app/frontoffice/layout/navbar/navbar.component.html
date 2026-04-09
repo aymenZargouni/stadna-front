@@ -16,7 +16,8 @@
         <a routerLink="/teams" routerLinkActive="text-white" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100">Teams</a>
         <a routerLink="/tournaments" routerLinkActive="text-white" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100">Tournaments</a>
         <a routerLink="/store" routerLinkActive="text-white" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100">Store</a>
-        <a routerLink="/news" routerLinkActive="text-white" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100">News</a>
+        <a routerLink="/arbitrage" routerLinkActive="text-white" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100">Arbitrage</a>
+         <a routerLink="/sponsor" routerLinkActive="text-white" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100">Sponsor</a>
         <a routerLink="/forum" routerLinkActive="text-white" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100">Forum</a>
         <a
           routerLink="/games"
@@ -155,9 +156,9 @@
           <a (click)="toggle()" routerLink="/tournaments" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100">Tournaments</a>
           <a (click)="toggle()" routerLink="/store" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100">Store</a>
           <a (click)="toggle()" routerLink="/games" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:text-slate-100 hover:bg-white/5">Games</a>
-          <a (click)="toggle()" routerLink="/news" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100">News</a>
+          <a (click)="toggle()" routerLink="/arbitrage" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100">News</a>
           <a (click)="toggle()" routerLink="/forum" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100">Forum</a>
-
+          <a (click)="toggle()" routerLink="/sponsor" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100">sponsor</a>
           @if (session$ | async; as mSession) {
             <div class="mt-2 border-t border-white/10 pt-2">
               <div class="flex items-center gap-2 rounded-lg bg-white/5 px-3 py-2">

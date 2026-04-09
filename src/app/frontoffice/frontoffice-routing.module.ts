@@ -11,6 +11,8 @@ import { GamesComponent } from './pages/games/games.component';
 import { GamePlayComponent } from './pages/games/game-play/game-play.component';
 import { FantasyListComponent } from './pages/games/fantasy-list/fantasy-list.component';
 import { SquadBuilderComponent } from './pages/games/squad-builder/squad-builder.component';
+import { ArbitrageComponent } from './pages/arbitrage/arbitrage/arbitrage.component'; 
+import { SponsorComponent } from './pages/sponsor/sponsor.component'; 
 
 const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -20,10 +22,11 @@ const routes: Routes = [
   { path: 'store', component: StoreComponent },
   { path: 'news', component: NewsComponent },
   { path: 'forum', component: ForumComponent },
-  { path: 'games', component: GamesComponent },
   { path: 'games/fantasy', component: FantasyListComponent },
   { path: 'games/:id/play', component: GamePlayComponent },
-  { path: 'games/:id/squad', component: SquadBuilderComponent }
+  { path: 'games/:id/squad', component: SquadBuilderComponent },
+  { path: 'arbitrage', component: ArbitrageComponent },
+  { path: 'sponsor', component: SponsorComponent }
 ];
 
 @NgModule({
