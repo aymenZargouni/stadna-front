@@ -1,0 +1,7 @@
+.league-table {
+  overflow-x: auto;
+}
+.league-table th,
+.league-table td {
+  white-space: nowrap;
+}

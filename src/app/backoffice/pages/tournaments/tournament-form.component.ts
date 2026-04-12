@@ -1,10 +1,11 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, AbstractControl } from '@angular/forms';
-import { Tournament, TournamentStatus } from '../../../shared/models/tournament.model';
+import { Tournament, TournamentStatus, TournamentType } from '../../../shared/models/tournament.model';
 import { Match } from '../../../shared/models/match.model';
 import { Team } from '../../../shared/models/team.model';
 import { TeamService } from '../../../shared/services/team.service';
+import { TournamentService } from '../../../shared/services/tournament.service';
 
 @Component({
   selector: 'app-tournament-form',
@@ -17,17 +18,53 @@ export class TournamentFormComponent {
   @Input() tournament: Tournament | null = null;
   @Input() availableMatches: Match[] = [];
   @Input() teams: Team[] = [];
+  @Input() mode: 'manual' | 'smart' = 'manual';
   @Output() save = new EventEmitter<Tournament>();
   @Output() cancel = new EventEmitter<void>();
+  @Output() generate = new EventEmitter<{ tournament: Tournament, config: any }>();
 
   tournamentForm: FormGroup;
+  tournamentType = TournamentType;
+  isGenerated = false;
+  selectedTeamIds: number[] = [];
 
-  constructor(private fb: FormBuilder, private teamService: TeamService) {
+  get isSmartMode(): boolean {
+    return this.mode === 'smart';
+  }
+
+  get selectedTeamsCount(): number {
+    return this.selectedTeamIds.length;
+  }
+
+  isTeamSelected(teamId: number): boolean {
+    return this.selectedTeamIds.includes(teamId);
+  }
+
+  toggleTeamSelection(teamId: number): void {
+    const index = this.selectedTeamIds.indexOf(teamId);
+    if (index === -1) {
+      this.selectedTeamIds.push(teamId);
+    } else {
+      this.selectedTeamIds.splice(index, 1);
+    }
+  }
+
+  selectAllTeams(): void {
+    this.selectedTeamIds = this.teams.map(t => t.id).filter((id): id is number => id !== undefined);
+  }
+
+  clearTeamSelection(): void {
+    this.selectedTeamIds = [];
+  }
+
+  constructor(private fb: FormBuilder, private teamService: TeamService, private tournamentService: TournamentService) {
     this.tournamentForm = this.fb.group({
       name: ['', [Validators.required, Validators.maxLength(100)]],
       startDate: ['', [Validators.required, this.createDateValidator('startDate')]],
       endDate: ['', [Validators.required, this.createDateValidator('endDate')]],
       status: [TournamentStatus.UPCOMING, Validators.required],
+      type: [TournamentType.KNOCKOUT, Validators.required],
+      numberOfTeams: [4, [Validators.required, Validators.min(2), Validators.max(32)]],
       selectedMatchIds: [[]]
     }, { validators: this.dateRangeValidator() });
 
@@ -50,8 +87,11 @@ export class TournamentFormComponent {
         startDate: this.formatDateForInput(this.tournament.startDate),
         endDate: this.formatDateForInput(this.tournament.endDate),
         status: this.tournament.status,
-        selectedMatchIds: this.tournament.matches?.map(m => m.id) || []
+        selectedMatchIds: this.tournament.matches?.map(m => m.id) || [],
+        type: this.tournament.type || TournamentType.KNOCKOUT,
+        numberOfTeams: this.tournament.numberOfTeams || 4
       });
+      this.isGenerated = this.tournament.generated || false;
     }
   }
 
@@ -69,6 +109,8 @@ export class TournamentFormComponent {
       startDate: new Date(formValue.startDate).toISOString().split('T')[0],
       endDate: new Date(formValue.endDate).toISOString().split('T')[0],
       status: formValue.status,
+      type: formValue.type,
+      numberOfTeams: formValue.numberOfTeams,
       matchIds: formValue.selectedMatchIds // Send only the IDs, not full match objects
     };
 
@@ -80,7 +122,43 @@ export class TournamentFormComponent {
     this.cancel.emit();
   }
 
+  generateTournament(): void {
+    if (this.tournamentForm.invalid) {
+      this.tournamentForm.markAllAsTouched();
+      return;
+    }
+
+    if (this.selectedTeamIds.length < 2) {
+      alert('Please select at least 2 teams to generate the tournament.');
+      return;
+    }
+
+    const teamCount = this.selectedTeamIds.length;
+    if (!confirm(`This will generate a ${this.tournamentForm.value.type} tournament with ${teamCount} teams. Continue?`)) {
+      return;
+    }
+
+    const formValue = this.tournamentForm.value;
+    const tournamentData: any = {
+      name: formValue.name,
+      startDate: new Date(formValue.startDate).toISOString().split('T')[0],
+      endDate: new Date(formValue.endDate).toISOString().split('T')[0],
+      status: formValue.status,
+      type: formValue.type,
+      numberOfTeams: this.selectedTeamIds.length
+    };
+
+    this.generate.emit({ 
+      tournament: tournamentData, 
+      config: { 
+        type: formValue.type, 
+        teamIds: this.selectedTeamIds
+      } 
+    });
+  }
+
   formatDateForInput(dateString: string): string {
+    if (!dateString) return '';
     const date = new Date(dateString);
     return date.toISOString().slice(0, 10); // Format: YYYY-MM-DD
   }
@@ -164,17 +242,17 @@ export class TournamentFormComponent {
   }
 
   dateRangeValidator(): Validators {
-    return (group: AbstractControl): { [key: string]: any } | null => {
-      const startDate = group.get('startDate')?.value;
-      const endDate = group.get('endDate')?.value;
+    return (formGroup: AbstractControl): { [key: string]: any } | null => {
+      const startDate = formGroup.get('startDate')?.value;
+      const endDate = formGroup.get('endDate')?.value;
       
-      if (!startDate || !endDate) return null;
-      
-      const start = new Date(startDate);
-      const end = new Date(endDate);
-      
-      if (start >= end) {
-        return { dateRangeInvalid: true };
+      if (startDate && endDate) {
+        const start = new Date(startDate);
+        const end = new Date(endDate);
+        
+        if (end < start) {
+          return { dateRangeInvalid: true };
+        }
       }
       
       return null;

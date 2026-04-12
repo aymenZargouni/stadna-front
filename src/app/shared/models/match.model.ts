@@ -18,6 +18,10 @@ export interface Match {
   homeScore?: number;
   awayScore?: number;
   status: MatchStatus;
+  // Player spot tracking fields
+  maxPlayersPerTeam?: number;
+  homeTeamParticipants?: number;
+  awayTeamParticipants?: number;
 }
 
 export enum MatchStatus {

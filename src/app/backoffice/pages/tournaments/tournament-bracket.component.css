@@ -1,0 +1,11 @@
+.tournament-bracket {
+  background: rgba(15, 23, 42, 0.5);
+  border-radius: 0.75rem;
+}
+.bracket-match {
+  transition: all 0.2s ease;
+}
+.bracket-match:hover {
+  border-color: rgba(59, 130, 246, 0.5);
+  transform: translateY(-2px);
+}

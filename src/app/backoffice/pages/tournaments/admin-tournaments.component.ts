@@ -4,15 +4,17 @@ import { RouterLink } from '@angular/router';
 import { TournamentService } from '../../../shared/services/tournament.service';
 import { MatchService } from '../../../shared/services/match.service';
 import { TeamService } from '../../../shared/services/team.service';
-import { Tournament } from '../../../shared/models/tournament.model';
+import { Tournament, TournamentType } from '../../../shared/models/tournament.model';
 import { Match } from '../../../shared/models/match.model';
 import { Team } from '../../../shared/models/team.model';
 import { TournamentFormComponent } from './tournament-form.component';
+import { TournamentBracketComponent } from './tournament-bracket.component';
+import { TournamentLeagueTableComponent } from './tournament-league-table.component';
 
 @Component({
   selector: 'app-admin-tournaments',
   standalone: true,
-  imports: [CommonModule, RouterLink, TournamentFormComponent],
+  imports: [CommonModule, RouterLink, TournamentFormComponent, TournamentBracketComponent, TournamentLeagueTableComponent],
   templateUrl: './admin-tournaments.component.html',
   styleUrl: './admin-tournaments.component.css'
 })
@@ -23,7 +25,10 @@ export class AdminTournamentsComponent implements OnInit {
   loading = false;
   error: string | null = null;
   showCreateForm = false;
+  showSmartGenerator = false;
   editingTournament: Tournament | null = null;
+  viewingTournament: Tournament | null = null;
+  tournamentType = TournamentType;
 
   constructor(
     private tournamentService: TournamentService,
@@ -59,11 +64,39 @@ export class AdminTournamentsComponent implements OnInit {
   createTournament(): void {
     this.editingTournament = null;
     this.showCreateForm = true;
+    this.showSmartGenerator = false;
+  }
+
+  openSmartGenerator(): void {
+    this.editingTournament = null;
+    this.showSmartGenerator = true;
+    this.showCreateForm = false;
   }
 
   editTournament(tournament: Tournament): void {
     this.editingTournament = tournament;
     this.showCreateForm = true;
+    this.showSmartGenerator = false;
+  }
+
+  closeForms(): void {
+    this.showCreateForm = false;
+    this.showSmartGenerator = false;
+    this.editingTournament = null;
+  }
+
+  viewTournamentDetails(tournament: Tournament): void {
+    this.viewingTournament = tournament;
+  }
+
+  closeTournamentDetails(): void {
+    this.viewingTournament = null;
+  }
+
+  getTeamName(teamId: number | null | undefined): string {
+    if (!teamId) return 'TBD';
+    const team = this.teams.find(t => t.id === teamId);
+    return team?.name || `Team ${teamId}`;
   }
 
   deleteTournament(tournament: Tournament): void {
@@ -112,6 +145,56 @@ export class AdminTournamentsComponent implements OnInit {
         }
       });
     }
+  }
+
+  onGenerateTournament(event: { tournament: Tournament, config: any }): void {
+    console.log('Generating tournament:', event);
+    
+    // First save the tournament, then generate the structure
+    if (this.editingTournament) {
+      // Update existing and then generate
+      this.tournamentService.update(this.editingTournament.id!, event.tournament).subscribe({
+        next: (updatedTournament) => {
+          this.generateTournamentStructure(updatedTournament.id!, event.config);
+        },
+        error: (err) => {
+          alert('Failed to update tournament before generation');
+          console.error('Error:', err);
+        }
+      });
+    } else {
+      // Create new and then generate
+      this.tournamentService.create(event.tournament).subscribe({
+        next: (newTournament) => {
+          this.tournaments.push(newTournament);
+          this.generateTournamentStructure(newTournament.id!, event.config);
+        },
+        error: (err) => {
+          alert('Failed to create tournament before generation');
+          console.error('Error:', err);
+        }
+      });
+    }
+  }
+
+  private generateTournamentStructure(tournamentId: number, config: any): void {
+    // Call the backend endpoint to generate matches
+    this.tournamentService.generate(tournamentId, config).subscribe({
+      next: (generatedTournament) => {
+        // Update the tournament in the list
+        this.tournaments = this.tournaments.map(t => 
+          t.id === generatedTournament.id ? generatedTournament : t
+        );
+        alert(`Tournament generated successfully! ${config.type === 'KNOCKOUT' ? 'Knockout bracket' : 'League schedule'} created with ${config.teamIds?.length || 0} teams.`);
+        this.showCreateForm = false;
+        this.editingTournament = null;
+        this.loadData();
+      },
+      error: (err) => {
+        alert('Failed to generate tournament structure');
+        console.error('Error generating tournament:', err);
+      }
+    });
   }
 
   getTournamentStatusClass(status: string): string {

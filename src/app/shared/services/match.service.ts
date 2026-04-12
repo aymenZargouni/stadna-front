@@ -26,6 +26,46 @@ export class MatchService {
     return this.http.get<Match[]>(`${this.apiUrl}/tournament/${tournamentId}`);
   }
 
+  // Search and Filter operations
+  searchByTeamName(teamName: string): Observable<Match[]> {
+    return this.http.get<Match[]>(`${this.apiUrl}/search`, { params: { teamName } });
+  }
+
+  filterByStatus(status: string): Observable<Match[]> {
+    return this.http.get<Match[]>(`${this.apiUrl}/filter/status/${status}`);
+  }
+
+  filterByDateRange(startDate: string, endDate: string): Observable<Match[]> {
+    return this.http.get<Match[]>(`${this.apiUrl}/filter/dates`, { 
+      params: { startDate, endDate } 
+    });
+  }
+
+  getMatchesWithAvailableSpots(): Observable<Match[]> {
+    return this.http.get<Match[]>(`${this.apiUrl}/filter/available-spots`);
+  }
+
+  // Combined filter with all parameters
+  getMatchesWithFilters(filters: {
+    teamSearch?: string,
+    status?: string,
+    tournamentId?: number,
+    startDate?: string,
+    endDate?: string,
+    availability?: string  // 'available' or 'full'
+  }): Observable<Match[]> {
+    let params: any = {};
+    
+    if (filters.teamSearch) params.teamSearch = filters.teamSearch;
+    if (filters.status) params.status = filters.status;
+    if (filters.tournamentId) params.tournamentId = filters.tournamentId.toString();
+    if (filters.startDate) params.startDate = filters.startDate;
+    if (filters.endDate) params.endDate = filters.endDate;
+    if (filters.availability) params.availability = filters.availability;
+    
+    return this.http.get<Match[]>(this.apiUrl, { params });
+  }
+
   // POST operations (ADMIN only)
   create(match: Match): Observable<Match> {
     return this.http.post<Match>(this.apiUrl, match);
@@ -46,23 +86,37 @@ export class MatchService {
   }
 
   // User participation operations
-  joinMatch(matchId: number): Observable<Match> {
+  joinMatch(matchId: number, teamId: number): Observable<Match> {
     // Get current user ID from auth service
     const currentUserId = this.authService.session?.userId;
     
     console.log('AuthService session:', this.authService.session);
     console.log('Current user ID from AuthService:', currentUserId);
+    console.log('Team ID to join:', teamId);
     console.log('Is authenticated:', this.authService.isAuthenticated);
     
     if (!currentUserId) {
       throw new Error('User not authenticated');
     }
     
-    console.log('Sending userId to backend:', currentUserId);
-    return this.http.post<Match>(`${this.apiUrl}/${matchId}/join`, { userId: currentUserId });
+    console.log('Sending userId and teamId to backend:', { userId: currentUserId, teamId });
+    return this.http.post<Match>(`${this.apiUrl}/${matchId}/join`, { userId: currentUserId, teamId });
   }
 
   leaveMatch(matchId: number): Observable<Match> {
-    return this.http.post<Match>(`${this.apiUrl}/${matchId}/leave`, {});
+    // Get current user ID from auth service
+    const currentUserId = this.authService.session?.userId;
+    
+    if (!currentUserId) {
+      throw new Error('User not authenticated');
+    }
+    
+    console.log('Sending userId to leave match:', currentUserId);
+    return this.http.post<Match>(`${this.apiUrl}/${matchId}/leave`, { userId: currentUserId });
+  }
+
+  // Get user's joined matches with team info
+  getUserJoinedMatches(userId: number): Observable<{matchId: number, teamId: number}[]> {
+    return this.http.get<{matchId: number, teamId: number}[]>(`${this.apiUrl}/user/${userId}/joined`);
   }
 }

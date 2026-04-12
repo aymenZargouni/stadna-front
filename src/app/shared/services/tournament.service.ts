@@ -21,6 +21,38 @@ export class TournamentService {
     return this.http.get<Tournament>(`${this.apiUrl}/${id}`);
   }
 
+  // Search and Filter operations
+  searchByName(name: string): Observable<Tournament[]> {
+    return this.http.get<Tournament[]>(`${this.apiUrl}/search`, { params: { name } });
+  }
+
+  filterByStatus(status: string): Observable<Tournament[]> {
+    return this.http.get<Tournament[]>(`${this.apiUrl}/filter/status/${status}`);
+  }
+
+  filterByDateRange(startDate: string, endDate: string): Observable<Tournament[]> {
+    return this.http.get<Tournament[]>(`${this.apiUrl}/filter/dates`, { 
+      params: { startDate, endDate } 
+    });
+  }
+
+  // Combined filter with all parameters
+  getTournamentsWithFilters(filters: {
+    search?: string,
+    status?: string,
+    startDate?: string,
+    endDate?: string
+  }): Observable<Tournament[]> {
+    let params: any = {};
+    
+    if (filters.search) params.search = filters.search;
+    if (filters.status) params.status = filters.status;
+    if (filters.startDate) params.startDate = filters.startDate;
+    if (filters.endDate) params.endDate = filters.endDate;
+    
+    return this.http.get<Tournament[]>(this.apiUrl, { params });
+  }
+
   // POST operations (ADMIN only)
   create(tournament: Tournament): Observable<Tournament> {
     return this.http.post<Tournament>(this.apiUrl, tournament);
@@ -34,5 +66,10 @@ export class TournamentService {
   // DELETE operations (ADMIN only)
   delete(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
+  }
+
+  // Smart Tournament Generator (ADMIN only)
+  generate(id: number, config: { type: string, numberOfTeams: number }): Observable<Tournament> {
+    return this.http.post<Tournament>(`${this.apiUrl}/${id}/generate`, config);
   }
 }
