@@ -26,6 +26,35 @@ export class MatchService {
     return this.http.get<Match[]>(`${this.apiUrl}/tournament/${tournamentId}`);
   }
 
+  // Get casual matches
+  getCasualMatches(): Observable<Match[]> {
+    return this.http.get<Match[]>(`${this.apiUrl}/casual`);
+  }
+
+  // Create casual match
+  createCasualMatch(matchData: {
+    matchDate: string;
+    skillLevel?: string;
+    isPrivate?: boolean;
+    matchCode?: string;
+    description?: string;
+    teamName?: string;
+    creatorUserId: number;
+  }): Observable<Match> {
+    return this.http.post<Match>(`${this.apiUrl}/casual`, matchData);
+  }
+
+  // Join casual match
+  joinCasualMatch(matchId: number, side: 'home' | 'away', matchCode?: string, teamName?: string): Observable<Match> {
+    const currentUserId = this.authService.session?.userId;
+    
+    if (!currentUserId) {
+      throw new Error('User not authenticated');
+    }
+    
+    return this.http.post<Match>(`${this.apiUrl}/${matchId}/join-casual`, { userId: currentUserId, side, matchCode, teamName });
+  }
+
   // Search and Filter operations
   searchByTeamName(teamName: string): Observable<Match[]> {
     return this.http.get<Match[]>(`${this.apiUrl}/search`, { params: { teamName } });

@@ -22,10 +22,29 @@ export interface Match {
   maxPlayersPerTeam?: number;
   homeTeamParticipants?: number;
   awayTeamParticipants?: number;
+  // Casual match fields
+  matchType?: MatchType;
+  creatorUserId?: number;
+  skillLevel?: SkillLevel;
+  isPrivate?: boolean;
+  matchCode?: string;
+  description?: string;
 }
 
 export enum MatchStatus {
   SCHEDULED = 'SCHEDULED',
   PLAYED = 'PLAYED',
   CANCELLED = 'CANCELLED'
+}
+
+export enum MatchType {
+  TOURNAMENT = 'TOURNAMENT',
+  CASUAL = 'CASUAL'
+}
+
+export enum SkillLevel {
+  BEGINNER = 'BEGINNER',
+  INTERMEDIATE = 'INTERMEDIATE',
+  ADVANCED = 'ADVANCED',
+  ANY = 'ANY'
 }
