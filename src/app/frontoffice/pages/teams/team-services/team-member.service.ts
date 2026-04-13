@@ -45,4 +45,22 @@ export class TeamMemberService {
       headers: this.getAuthHeaders()
     });
   }
+  requestJoin(payload: Partial<TeamMember>): Observable<TeamMember> {
+    return this.http.post<TeamMember>(`${this.api}/join`, payload);
+  }
+
+  getPending(teamId: number): Observable<TeamMember[]> {
+    return this.http.get<TeamMember[]>(`${this.api}/pending/${teamId}`);
+  }
+
+  accept(id: number): Observable<TeamMember> {
+    return this.http.put<TeamMember>(`${this.api}/accept/${id}`, {});
+  }
+
+  reject(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.api}/reject/${id}`);
+  }
+  getMyStatus(userId: number): Observable<any> {
+    return this.http.get<any>(`${this.api}/my-status/${userId}`);
+  }
 }

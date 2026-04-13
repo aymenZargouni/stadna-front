@@ -1,400 +1,812 @@
-<div class="relative min-h-screen bg-slate-950 text-white overflow-hidden">
-  <!-- Ambient glows -->
-  <div class="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
-    <div class="absolute -top-40 left-1/2 h-[400px] w-[700px] -translate-x-1/2 rounded-full bg-emerald-500/10 blur-3xl"></div>
-    <div class="absolute top-1/3 right-20 h-[300px] w-[300px] rounded-full bg-fuchsia-500/8 blur-3xl"></div>
-    <div class="absolute bottom-10 left-1/4 h-[250px] w-[500px] rounded-full bg-indigo-500/8 blur-3xl"></div>
-  </div>
+<div class="relative min-h-screen bg-slate-950 text-white">
 
-  <div class="relative max-w-7xl mx-auto p-4">
-    <!-- HEADER -->
-    <div class="mb-10">
-      <a href="#" class="inline-flex items-center gap-1.5 text-slate-400 hover:text-white transition mb-4 text-sm">
-        ← Home
-      </a>
-
-      <div class="flex justify-between items-start">
+  <!-- ── HERO HEADER ── -->
+  <div class="relative border-b border-white/10 bg-[radial-gradient(circle_at_20%_0%,rgba(16,185,129,0.15),transparent_50%)]">
+    <div class="mx-auto max-w-6xl px-4 py-10 sm:py-12">
+      <a href="#" class="text-xs text-slate-200/60 hover:text-emerald-300 transition">← Home</a>
+      <div class="mt-3 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 class="text-4xl font-black tracking-tighter">Teams</h1>
-          <p class="text-slate-400 mt-1">Manage your squads and STADNA League teams.</p>
+          <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">Teams</h1>
+          <p class="mt-2 max-w-2xl text-sm text-slate-200/70 sm:text-base">
+            Manage your squads, explore open teams, and track rankings across the STADNA League.
+          </p>
+          <div class="mt-4 flex flex-wrap gap-2">
+            <span class="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-slate-200/80">Max 7 members per team</span>
+            <span class="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-slate-200/80">Captain approval required</span>
+            <span class="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-slate-200/80">One team per player</span>
+          </div>
         </div>
+        <div class="flex shrink-0 flex-wrap gap-2 sm:flex-col sm:items-end">
+          <button (click)="toggleExplore()"
+                  class="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-slate-100 hover:bg-white/10 transition">
+            🔍 Explore Teams
+          </button>
 
-        <button (click)="toggleCreateForm()"
-                class="flex items-center gap-2 px-7 py-3.5 bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 hover:brightness-110 active:scale-95 transition-all rounded-3xl font-semibold text-sm shadow-xl shadow-emerald-500/30">
-          <span class="text-2xl leading-none">+</span>
-          <span>New Team</span>
-        </button>
-      </div>
+          <a routerLink="/teams/calendar"
+             class="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-slate-100 hover:bg-white/10 transition">
+            📅 Calendar
+          </a>
 
-      <div class="flex gap-3 mt-8">
-        <button class="px-6 py-2.5 bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded-3xl text-xs font-medium transition-all active:scale-95">All</button>
-        <button class="px-6 py-2.5 bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded-3xl text-xs font-medium transition-all active:scale-95">My Teams</button>
-        <button class="px-6 py-2.5 bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded-3xl text-xs font-medium transition-all active:scale-95">By League</button>
+          <button (click)="toggleCreateForm()"
+                  class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400 transition">
+            + New Team
+          </button>
+        </div>
       </div>
     </div>
+  </div>
 
-    <!-- CREATE / EDIT TEAM FORM -->
-    <div *ngIf="showForm" class="mb-12 bg-slate-900/95 backdrop-blur-2xl border border-slate-700/80 rounded-3xl p-8 shadow-2xl max-w-md mx-auto animate-fadeInUp">
-      <div class="flex items-center gap-3 mb-6">
-        <span class="text-3xl">{{ editTeamId ? '✏️' : '🏆' }}</span>
-        <h2 class="text-2xl font-bold tracking-tight">{{ editTeamId ? 'Edit Team' : 'Create New Team' }}</h2>
-      </div>
+  <div class="mx-auto max-w-6xl px-4 py-10">
 
-      <div class="space-y-6">
+    <!-- ── CREATE / EDIT FORM ── -->
+    <div *ngIf="showForm"
+         class="mb-8 rounded-2xl border border-white/10 bg-white/5 p-6 max-w-md">
+      <h2 class="text-base font-semibold text-slate-100 mb-5">
+        {{ editTeamId ? '✏️ Edit Team' : '🏆 Create New Team' }}
+      </h2>
+      <div class="space-y-4">
         <div>
-          <label class="block text-xs font-medium text-slate-400 mb-2 tracking-widest">TEAM NAME</label>
+          <label class="block text-xs font-medium uppercase tracking-wide text-slate-200/60 mb-1.5">Team Name</label>
           <input [(ngModel)]="newTeam.name" placeholder="Enter team name"
-                 class="w-full px-5 py-4 text-base bg-slate-950 border border-slate-600 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/30 rounded-2xl outline-none transition-all placeholder:text-slate-500" />
+                 class="w-full rounded-lg border border-white/10 bg-slate-950/60 px-4 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 outline-none focus:border-emerald-400/50 focus:ring-1 focus:ring-emerald-400/20 transition" />
         </div>
       </div>
-
-      <div class="flex gap-3 mt-8">
+      <div class="mt-5 flex gap-2">
         <button *ngIf="!editTeamId" (click)="addTeam()"
-                class="flex-1 py-4 bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-110 font-semibold rounded-2xl transition-all active:scale-[0.97]">
+                class="flex-1 rounded-lg bg-emerald-500 py-2.5 text-sm font-semibold text-slate-950 hover:bg-emerald-400 transition">
           Create Team
         </button>
         <button *ngIf="editTeamId" (click)="updateTeam()"
-                class="flex-1 py-4 bg-gradient-to-r from-blue-500 to-indigo-500 hover:brightness-110 font-semibold rounded-2xl transition-all active:scale-[0.97]">
+                class="flex-1 rounded-lg bg-blue-500 py-2.5 text-sm font-semibold text-white hover:bg-blue-400 transition">
           Update Team
         </button>
         <button (click)="cancelEdit()"
-                class="flex-1 py-4 bg-slate-800 hover:bg-slate-700 font-semibold rounded-2xl transition-all">
+                class="flex-1 rounded-lg border border-white/10 bg-white/5 py-2.5 text-sm font-medium text-slate-200 hover:bg-white/10 transition">
           Cancel
         </button>
       </div>
     </div>
 
-    <!-- TEAMS GRID -->
-    <div *ngIf="!selectedTeam" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-      <div *ngFor="let t of teams"
-           class="group relative bg-gradient-to-br from-slate-900 to-slate-950 border border-slate-700/70 rounded-3xl p-6 hover:border-emerald-400/60 hover:shadow-2xl hover:shadow-emerald-500/10 transition-all duration-300 hover:-translate-y-2 overflow-hidden">
-
-        <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400 rounded-t-3xl"></div>
-
-        <h2 class="text-2xl font-bold tracking-tight mb-5 line-clamp-2 min-h-[3.2rem]">{{ t.name }}</h2>
-
-        <div class="flex items-center gap-3 mb-8">
-          <div class="w-10 h-10 bg-emerald-500/10 rounded-2xl flex items-center justify-center text-2xl flex-shrink-0">👑</div>
-          <div>
-            <p class="text-slate-300 font-medium">{{ t.captain?.username || 'No captain' }}</p>
-            <p class="text-xs text-emerald-400">Captain</p>
-          </div>
+    <!-- ── EXPLORE TEAMS ── -->
+    <div *ngIf="showExplore && !selectedTeam" class="mb-10">
+      <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p class="text-xs font-medium uppercase tracking-wide text-emerald-300/90">Explore</p>
+          <p class="text-sm text-slate-200/60">Choose your position and send a join request to any open team.</p>
         </div>
-
-        <div class="grid grid-cols-3 gap-3">
-          <button (click)="selectTeam(t)"
-                  class="flex flex-col items-center justify-center gap-1.5 py-4 bg-emerald-600/90 hover:bg-emerald-500 rounded-2xl text-xs font-medium transition-all active:scale-95">
-            👥 Members
-          </button>
-          <button (click)="openRanking(t)"
-                  class="flex flex-col items-center justify-center gap-1.5 py-4 bg-indigo-600/90 hover:bg-indigo-500 rounded-2xl text-xs font-medium transition-all active:scale-95">
-            🏆 Rankings
-          </button>
-          <button (click)="openTeamDetails(t)"
-                  class="flex flex-col items-center justify-center gap-1.5 py-4 bg-amber-500/90 hover:bg-amber-600 rounded-2xl text-xs font-medium transition-all active:scale-95">
-            ℹ️ Details
-          </button>
-        </div>
-
-        <div class="flex gap-3 mt-8 pt-6 border-t border-slate-700/50">
-          <button (click)="startEdit(t)"
-                  class="flex-1 flex items-center justify-center gap-2 py-3 bg-slate-800 hover:bg-slate-700 rounded-2xl text-xs font-medium transition-all">
-            ✏️ Edit
-          </button>
-          <button (click)="deleteTeam(t.id!)"
-                  class="flex-1 flex items-center justify-center gap-2 py-3 bg-red-500/10 hover:bg-red-500/20 text-red-400 rounded-2xl text-xs font-medium transition-all">
-            🗑️ Delete
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- MEMBERS SECTION -->
-    <div *ngIf="selectedTeam && !showRanking" class="space-y-6">
-      <div class="flex justify-between items-center">
-        <h2 class="text-3xl font-black tracking-tighter">Members • <span class="text-emerald-400">{{ selectedTeam.name }}</span></h2>
-        <button (click)="back()" class="flex items-center gap-2 px-5 py-2.5 bg-slate-800 hover:bg-slate-700 rounded-3xl transition text-sm">
-          ⬅ Back
+        <button (click)="toggleExplore()"
+                class="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 transition self-start sm:self-auto">
+          ✕ Close
         </button>
       </div>
 
-      <button (click)="openAddMember()"
-              class="flex items-center gap-2 px-7 py-3.5 bg-gradient-to-r from-indigo-600 to-violet-600 hover:brightness-110 rounded-3xl font-semibold text-sm transition shadow-lg shadow-indigo-500/30">
-        ➕ Add Member
-      </button>
+      <!-- Position selector -->
+      <div class="mb-6 flex flex-wrap items-center gap-3">
+        <span class="text-xs font-medium uppercase tracking-wide text-slate-200/50">Your position</span>
+        <div class="flex flex-wrap gap-2">
+          <label *ngFor="let p of [{v:'GK',l:'GK'},{v:'CB',l:'CB'},{v:'CM',l:'CM'},{v:'FW',l:'FW'}]"
+                 class="cursor-pointer">
+            <input type="radio" name="joinPos" [value]="p.v" [(ngModel)]="joinPosition" class="sr-only" />
+            <span class="inline-block rounded-full border px-3 py-1 text-xs font-semibold transition"
+                  [class]="joinPosition === p.v
+                    ? 'border-emerald-400/60 bg-emerald-500/15 text-emerald-200'
+                    : 'border-white/10 bg-white/5 text-slate-200/70 hover:bg-white/10'">
+              {{ p.l }}
+            </span>
+          </label>
+        </div>
+      </div>
 
-      <div class="grid md:grid-cols-2 gap-5">
-        <div *ngFor="let m of members; trackBy: trackByMember"
-             class="bg-slate-900 border border-slate-700 hover:border-indigo-400/50 rounded-3xl p-6 transition-all group">
-          <div class="flex justify-between items-start">
-            <div>
-              <p class="text-xl font-bold">👤 {{ m.user?.username || 'Unknown' }}</p>
-              <p class="text-emerald-300 text-sm mt-1">⚽ {{ m.position }}</p>
-            </div>
-            <div class="text-right">
-              <p class="text-3xl font-semibold text-amber-400">{{ m.price }}</p>
-              <p class="text-xs text-slate-400">EUR</p>
-            </div>
+      <div *ngIf="exploreTeams.length === 0"
+           class="rounded-2xl border border-white/10 bg-white/5 py-16 text-center">
+        <p class="text-2xl mb-2">🏟️</p>
+        <p class="text-sm font-medium text-slate-200/60">No teams available to join</p>
+        <p class="text-xs text-slate-200/40 mt-1">All teams are full or you are already in one</p>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <article *ngFor="let t of exploreTeams"
+                 class="group rounded-2xl border border-white/10 bg-white/5 p-5 transition hover:border-emerald-400/30 hover:bg-white/[0.07]">
+          <div class="flex items-start justify-between gap-2">
+            <h2 class="font-semibold text-slate-100">{{ t.name }}</h2>
+            <span class="shrink-0 rounded-full px-2 py-0.5 text-xs ring-1"
+                  [ngClass]="{
+                    'bg-emerald-500/15 text-emerald-200 ring-emerald-400/20': t.status === 'ACTIVE',
+                    'bg-amber-500/15 text-amber-200 ring-amber-400/20': t.status === 'IN_MATCH',
+                    'bg-red-500/15 text-red-300 ring-red-400/20': t.status === 'CLOSED',
+                    'bg-violet-500/15 text-violet-200 ring-violet-400/20': !t.status
+                  }">
+              {{ t.status === 'ACTIVE' ? '🟢 Active' : t.status === 'IN_MATCH' ? '🟠 In Match' : t.status === 'CLOSED' ? '🔴 Closed' : 'Open' }}
+            </span>
+          </div>
+          <p class="mt-1 text-sm text-slate-200/70">{{ t.captain?.username || 'No captain' }} · Captain</p>
+
+          <div *ngIf="t.matchId" class="mt-3 rounded-lg border border-white/5 bg-white/5 px-3 py-2 text-xs text-slate-200/60">
+            <span class="text-slate-200/40">Linked match: </span>
+            <span class="text-slate-200/80 font-medium">#{{ t.matchId }}</span>
           </div>
 
-          <div class="flex gap-3 mt-8">
+          <button (click)="joinTeam(t)" [disabled]="t.status === 'CLOSED' || t.status === 'IN_MATCH'"
+                  class="mt-4 w-full rounded-lg py-2 text-sm font-semibold transition"
+                  [ngClass]="{
+                    'bg-emerald-500 text-slate-950 hover:bg-emerald-400': t.status === 'ACTIVE' || !t.status,
+                    'bg-white/5 text-slate-500 cursor-not-allowed border border-white/10': t.status === 'CLOSED' || t.status === 'IN_MATCH'
+                  }">
+            {{ t.status === 'CLOSED' ? '🔒 Closed' : t.status === 'IN_MATCH' ? '⚽ In Match' : 'Send Join Request' }}
+          </button>
+        </article>
+      </div>
+    </div>
+
+    <!-- ── MY TEAMS GRID ── -->
+    <div *ngIf="!selectedTeam && !showExplore">
+      <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p class="text-xs font-medium uppercase tracking-wide text-emerald-300/90">My Teams</p>
+          <p class="text-sm text-slate-200/60">Teams you captain or belong to.</p>
+        </div>
+      </div>
+
+      <div *ngIf="teams.length === 0"
+           class="rounded-2xl border border-white/10 bg-white/5 py-16 text-center">
+        <p class="text-2xl mb-2">⚽</p>
+        <p class="text-sm font-medium text-slate-200/60">No teams yet</p>
+        <p class="text-xs text-slate-200/40 mt-1">Create your first team to get started</p>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <article *ngFor="let t of teams"
+                 class="group rounded-2xl border bg-white/5 p-5 transition hover:bg-white/[0.07]"
+                 [ngClass]="{
+                   'border-emerald-400/30 hover:border-emerald-400/50': t.status === 'ACTIVE',
+                   'border-amber-400/30 hover:border-amber-400/50':     t.status === 'IN_MATCH',
+                   'border-red-400/20   hover:border-red-400/30':       t.status === 'CLOSED',
+                   'border-white/10     hover:border-white/20':         !t.status
+                 }">
+
+          <!-- Header -->
+          <div class="flex items-start justify-between gap-2">
+            <h2 class="font-semibold text-slate-100">{{ t.name }}</h2>
+            <span class="shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ring-1 animate-pulse"
+                  [ngClass]="{
+                    'bg-emerald-500/15 text-emerald-200 ring-emerald-400/20': t.status === 'ACTIVE' || !t.status,
+                    'bg-amber-500/15  text-amber-200  ring-amber-400/20':    t.status === 'IN_MATCH',
+                    'bg-red-500/15    text-red-300    ring-red-400/20':      t.status === 'CLOSED'
+                  }">
+              {{ t.status === 'IN_MATCH' ? '🟠 In Match' : t.status === 'CLOSED' ? '🔴 Closed' : '🟢 Active' }}
+            </span>
+          </div>
+
+          <p class="mt-1 text-sm text-slate-200/70">👑 {{ t.captain?.username || 'No captain' }}</p>
+
+          <!-- ═══════════════════════════════════
+               TIMELINE — LIFECYCLE CALENDAR
+          ════════════════════════════════════ -->
+          <div class="mt-4 rounded-xl border border-white/8 bg-slate-900/60 p-4">
+
+            <p class="text-xs font-medium uppercase tracking-wide text-slate-200/40 mb-3">Timeline</p>
+
+            <!-- Step 1: Created -->
+            <div class="flex items-start gap-3 mb-3">
+              <div class="flex flex-col items-center">
+                <div class="w-6 h-6 rounded-full flex items-center justify-center text-xs shrink-0
+                            bg-emerald-500/20 border border-emerald-400/40 text-emerald-300">
+                  ✓
+                </div>
+                <div class="w-px flex-1 min-h-[20px] bg-white/10 mt-1"></div>
+              </div>
+              <div class="pb-3">
+                <p class="text-xs text-slate-200/40 leading-none">Created</p>
+                <p class="text-xs font-medium text-slate-200/80 mt-0.5">
+                  {{ t.creationDate | date:'d MMM yyyy' }}
+                </p>
+              </div>
+            </div>
+
+            <!-- Step 2: Match -->
+            <div class="flex items-start gap-3 mb-3">
+              <div class="flex flex-col items-center">
+                <div class="w-6 h-6 rounded-full flex items-center justify-center text-xs shrink-0"
+                     [ngClass]="{
+                       'bg-amber-500/20 border border-amber-400/40 text-amber-300':     t.status === 'IN_MATCH',
+                       'bg-emerald-500/20 border border-emerald-400/40 text-emerald-300': t.status === 'CLOSED',
+                       'bg-white/5 border border-white/10 text-slate-400':              t.status === 'ACTIVE' || !t.status
+                     }">
+                  {{ t.status === 'CLOSED' ? '✓' : t.status === 'IN_MATCH' ? '▶' : '○' }}
+                </div>
+                <div class="w-px flex-1 min-h-[20px] bg-white/10 mt-1"></div>
+              </div>
+              <div class="pb-3">
+                <p class="text-xs text-slate-200/40 leading-none">Match</p>
+                <p class="text-xs font-medium mt-0.5"
+                   [ngClass]="{
+                     'text-amber-300':    t.status === 'IN_MATCH',
+                     'text-emerald-300':  t.status === 'CLOSED',
+                     'text-slate-200/60': t.status === 'ACTIVE' || !t.status
+                   }">
+                  <ng-container *ngIf="t.matchId">Match #{{ t.matchId }}</ng-container>
+                  <ng-container *ngIf="!t.matchId">Not scheduled</ng-container>
+                </p>
+                <span *ngIf="t.status === 'IN_MATCH'"
+                      class="inline-flex items-center gap-1 mt-1 rounded-full bg-amber-500/10 px-2 py-0.5 text-xs text-amber-300 ring-1 ring-amber-400/20">
+                  <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping inline-block"></span>
+                  Live
+                </span>
+              </div>
+            </div>
+
+            <!-- Step 3: Closure -->
+            <div class="flex items-start gap-3">
+              <div class="flex flex-col items-center">
+                <div class="w-6 h-6 rounded-full flex items-center justify-center text-xs shrink-0"
+                     [ngClass]="{
+                       'bg-red-500/20 border border-red-400/40 text-red-300': t.status === 'CLOSED',
+                       'bg-white/5 border border-white/10 text-slate-400':    t.status !== 'CLOSED'
+                     }">
+                  {{ t.status === 'CLOSED' ? '✓' : '○' }}
+                </div>
+              </div>
+              <div>
+                <p class="text-xs text-slate-200/40 leading-none">Closure</p>
+                <p class="text-xs font-medium mt-0.5"
+                   [ngClass]="{
+                     'text-red-300':       t.status === 'CLOSED',
+                     'text-slate-200/40':  t.status !== 'CLOSED'
+                   }">
+                  {{ t.status === 'CLOSED' ? 'Team closed' : 'Automatic after match' }}
+                </p>
+              </div>
+            </div>
+
+          </div>
+          <!-- /END TIMELINE -->
+
+          <!-- Link match button (captain only, ACTIVE, no match linked yet) -->
+          <div *ngIf="t.captainId === auth.session?.userId && t.status === 'ACTIVE' && !t.matchId"
+               class="mt-3">
+            <button (click)="openLinkMatch(t)"
+                    class="w-full rounded-lg bg-blue-500/15 border border-blue-400/30 py-2 text-xs font-semibold text-blue-200 hover:bg-blue-500/25 transition">
+              🔗 Link to a Match
+            </button>
+          </div>
+
+          <!-- Linked match info -->
+          <div *ngIf="t.matchId && t.status === 'ACTIVE'"
+               class="mt-3 flex items-center justify-between rounded-lg bg-white/5 border border-white/8 px-3 py-2">
+            <span class="text-xs text-slate-200/50">Linked match</span>
+            <span class="text-xs font-semibold text-blue-300">#{{ t.matchId }}</span>
+          </div>
+
+          <!-- Lifecycle buttons (captain only) -->
+          <div *ngIf="t.captainId === auth.session?.userId" class="mt-3 grid grid-cols-2 gap-2">
+            <button *ngIf="t.status === 'ACTIVE'"
+                    (click)="onStartMatch(t)"
+                    class="rounded-lg bg-amber-500/15 border border-amber-400/30 py-2 text-xs font-semibold text-amber-200 hover:bg-amber-500/25 transition">
+              ▶ Start Match
+            </button>
+            <button *ngIf="t.status === 'IN_MATCH'"
+                    (click)="onCloseTeam(t)"
+                    class="rounded-lg bg-red-500/10 border border-red-400/20 py-2 text-xs font-semibold text-red-300 hover:bg-red-500/20 transition">
+              ■ Close Team
+            </button>
+            <span *ngIf="t.status === 'CLOSED'"
+                  class="col-span-2 text-center text-xs text-slate-200/30 py-2">
+              Team closed — members released
+            </span>
+          </div>
+
+          <!-- Navigation buttons -->
+          <div class="mt-3 grid grid-cols-3 gap-2">
+            <button (click)="selectTeam(t)"
+                    class="rounded-lg border border-white/10 bg-slate-950/40 py-2 text-xs font-medium text-slate-100 hover:bg-white/10 transition">
+              👥 Members
+            </button>
+            <button (click)="openRanking(t)"
+                    class="rounded-lg border border-white/10 bg-slate-950/40 py-2 text-xs font-medium text-slate-100 hover:bg-white/10 transition">
+              🏆 Ranking
+            </button>
+            <button (click)="openTeamDetails(t)"
+                    class="rounded-lg border border-white/10 bg-slate-950/40 py-2 text-xs font-medium text-slate-100 hover:bg-white/10 transition">
+              ℹ️ Details
+            </button>
+          </div>
+
+          <div class="mt-3 flex gap-2 border-t border-white/5 pt-3">
+            <button (click)="startEdit(t)"
+                    class="flex-1 rounded-lg border border-white/10 bg-white/5 py-1.5 text-xs font-medium text-slate-200 hover:bg-white/10 transition">
+              ✏️ Edit
+            </button>
+            <button (click)="deleteTeam(t.id!)"
+                    class="flex-1 rounded-lg border border-red-500/20 bg-red-500/5 py-1.5 text-xs font-medium text-red-400 hover:bg-red-500/15 transition">
+              🗑️ Delete
+            </button>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <!-- ── MEMBERS SECTION ── -->
+    <div *ngIf="selectedTeam && !showRanking">
+      <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p class="text-xs font-medium uppercase tracking-wide text-emerald-300/90">Squad Management</p>
+          <h2 class="text-xl font-semibold text-slate-100 mt-0.5">{{ selectedTeam.name }}</h2>
+          <p class="text-sm text-slate-200/60 mt-0.5">{{ members.length }} / 7 members</p>
+        </div>
+        <div class="flex gap-2 flex-wrap">
+          <button (click)="openAddMember()"
+                  class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400 transition">
+            + Add Member
+          </button>
+          <button (click)="back()"
+                  class="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 transition">
+            ← Back
+          </button>
+        </div>
+      </div>
+
+      <!-- Status banners -->
+      <div *ngIf="selectedTeam.status === 'IN_MATCH'"
+           class="mb-6 rounded-xl border border-amber-400/30 bg-amber-500/10 px-4 py-3 flex items-center gap-3">
+        <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping shrink-0"></span>
+        <p class="text-sm text-amber-200 font-medium">Match in progress — team is no longer accepting members</p>
+      </div>
+      <div *ngIf="selectedTeam.status === 'CLOSED'"
+           class="mb-6 rounded-xl border border-red-400/20 bg-red-500/10 px-4 py-3 flex items-center gap-3">
+        <span class="text-red-300 text-sm">🔒</span>
+        <p class="text-sm text-red-300 font-medium">Team closed — members released, history preserved</p>
+      </div>
+
+      <!-- Capacity bar -->
+      <div class="mb-6 flex items-center gap-3">
+        <div class="h-1 flex-1 rounded-full bg-white/5 overflow-hidden">
+          <div class="h-full rounded-full transition-all"
+               [style.width.%]="(members.length / 7) * 100"
+               [ngClass]="{
+                 'bg-emerald-400': members.length < 5,
+                 'bg-amber-400':   members.length >= 5 && members.length < 7,
+                 'bg-red-400':     members.length === 7
+               }"></div>
+        </div>
+        <span class="text-xs text-slate-200/50 whitespace-nowrap">{{ 7 - members.length }} spots left</span>
+      </div>
+
+      <!-- Active members -->
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <article *ngFor="let m of members; trackBy: trackByMember"
+                 class="group rounded-2xl border border-white/10 bg-white/5 p-5 transition hover:border-white/20 hover:bg-white/[0.07]">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h2 class="font-semibold text-slate-100">{{ m.user?.username || 'Unknown' }}</h2>
+              <p class="mt-0.5 text-sm text-slate-200/60">{{ m.position }}</p>
+            </div>
+            <span class="shrink-0 rounded-full bg-amber-500/15 px-2 py-0.5 text-xs text-amber-200 ring-1 ring-amber-400/20">
+              {{ m.price }}€
+            </span>
+          </div>
+          <div class="mt-4 flex gap-2 border-t border-white/5 pt-3">
             <button (click)="openEditMember(m)"
-                    class="flex-1 flex items-center justify-center gap-2 py-3 bg-yellow-500/10 hover:bg-yellow-500/20 text-yellow-300 rounded-2xl text-sm transition">
+                    [disabled]="selectedTeam.status === 'CLOSED'"
+                    class="flex-1 rounded-lg border border-white/10 bg-white/5 py-1.5 text-xs font-medium text-slate-200 hover:bg-white/10 transition disabled:opacity-40 disabled:cursor-not-allowed">
               ✏️ Edit
             </button>
             <button (click)="deleteMember(m.id!)"
-                    class="flex-1 flex items-center justify-center gap-2 py-3 bg-red-500/10 hover:bg-red-500/20 text-red-400 rounded-2xl text-sm transition">
-              🗑️ Delete
+                    [disabled]="selectedTeam.status === 'CLOSED'"
+                    class="flex-1 rounded-lg border border-red-500/20 bg-red-500/5 py-1.5 text-xs font-medium text-red-400 hover:bg-red-500/15 transition disabled:opacity-40 disabled:cursor-not-allowed">
+              🗑️ Remove
             </button>
           </div>
+        </article>
+      </div>
+
+      <!-- ── PENDING REQUESTS (captain only) ── -->
+      <div *ngIf="isCaptainOfSelected()" class="mt-10">
+        <div class="mb-5 flex items-center gap-3">
+          <p class="text-xs font-medium uppercase tracking-wide text-amber-300/90">Pending Requests</p>
+          <span *ngIf="pendingMembers.length > 0"
+                class="rounded-full bg-amber-500/15 px-2 py-0.5 text-xs font-bold text-amber-200 ring-1 ring-amber-400/20">
+            {{ pendingMembers.length }}
+          </span>
+        </div>
+
+        <div *ngIf="pendingMembers.length === 0"
+             class="rounded-2xl border border-white/10 bg-white/5 py-10 text-center">
+          <p class="text-xl mb-1">📭</p>
+          <p class="text-sm text-slate-200/50">No pending requests</p>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <article *ngFor="let m of pendingMembers"
+                   class="rounded-2xl border border-amber-400/15 bg-amber-500/5 p-5 transition hover:border-amber-400/30">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h2 class="font-semibold text-slate-100">{{ m.user?.username || 'Unknown' }}</h2>
+                <p class="mt-0.5 text-sm text-slate-200/60">{{ m.position }} · wants to join</p>
+              </div>
+              <span class="shrink-0 rounded-full bg-amber-500/15 px-2 py-0.5 text-xs text-amber-200 ring-1 ring-amber-400/20">Pending</span>
+            </div>
+            <div class="mt-4 flex gap-2 border-t border-white/5 pt-3">
+              <button (click)="acceptMember(m.id!)"
+                      class="flex-1 rounded-lg bg-emerald-500 py-2 text-xs font-semibold text-slate-950 hover:bg-emerald-400 transition">
+                ✅ Accept
+              </button>
+              <button (click)="rejectMember(m.id!)"
+                      class="flex-1 rounded-lg border border-red-500/20 bg-red-500/5 py-2 text-xs font-semibold text-red-400 hover:bg-red-500/15 transition">
+                ❌ Reject
+              </button>
+            </div>
+          </article>
         </div>
       </div>
     </div>
 
-    <!-- RANKINGS SECTION -->
-    <div *ngIf="selectedTeam && showRanking" class="space-y-6">
-      <div class="flex justify-between items-center">
-        <h2 class="text-3xl font-black tracking-tighter">Rankings • <span class="text-emerald-400">{{ selectedTeam.name }}</span></h2>
-        <button (click)="closeRanking()" class="flex items-center gap-2 px-5 py-2.5 bg-slate-800 hover:bg-slate-700 rounded-3xl transition text-sm">
-          ⬅ Back
-        </button>
+    <!-- ── RANKINGS SECTION ── -->
+    <div *ngIf="selectedTeam && showRanking">
+      <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p class="text-xs font-medium uppercase tracking-wide text-emerald-300/90">Season Stats</p>
+          <h2 class="text-xl font-semibold text-slate-100 mt-0.5">{{ selectedTeam.name }}</h2>
+          <p class="text-sm text-slate-200/60 mt-0.5">Rankings across all seasons</p>
+        </div>
+        <div class="flex gap-2">
+          <button (click)="openAddRanking()"
+                  class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400 transition">
+            + Add Ranking
+          </button>
+          <button (click)="closeRanking()"
+                  class="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 transition">
+            ← Back
+          </button>
+        </div>
       </div>
 
-      <button (click)="openAddRanking()"
-              class="flex items-center gap-2 px-7 py-3.5 bg-gradient-to-r from-indigo-600 to-violet-600 hover:brightness-110 rounded-3xl font-semibold text-sm transition shadow-lg shadow-indigo-500/30">
-        ➕ Add Ranking
-      </button>
+      <div *ngIf="rankings.length === 0"
+           class="rounded-2xl border border-white/10 bg-white/5 py-16 text-center">
+        <p class="text-2xl mb-2">🏆</p>
+        <p class="text-sm text-slate-200/50">No rankings yet</p>
+      </div>
 
-      <div class="grid gap-5">
-        <div *ngFor="let r of rankings; trackBy: trackByRanking"
-             class="bg-slate-900 border border-slate-700 hover:border-indigo-400/50 rounded-3xl p-6 transition-all">
-          <div class="grid grid-cols-3 gap-6">
-            <div>
-              <p class="text-slate-400 text-xs tracking-widest">SEASON</p>
-              <p class="font-bold text-lg">{{ r.season }}</p>
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <article *ngFor="let r of rankings; trackBy: trackByRanking"
+                 class="group rounded-2xl border border-white/10 bg-white/5 p-5 transition hover:border-emerald-400/30 hover:bg-white/[0.07]">
+          <div class="flex items-start justify-between gap-2">
+            <h2 class="font-semibold text-slate-100">Season {{ r.season }}</h2>
+            <span class="shrink-0 rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs text-emerald-200 ring-1 ring-emerald-400/20">#{{ r.position }}</span>
+          </div>
+          <div class="mt-4 grid gap-2 text-xs text-slate-200/60">
+            <div class="flex justify-between border-t border-white/5 pt-2">
+              <span>Points</span>
+              <span class="text-slate-200/80 font-semibold">{{ r.points }}</span>
             </div>
-            <div>
-              <p class="text-slate-400 text-xs tracking-widest">POSITION</p>
-              <p class="font-bold text-emerald-400 text-lg">#{{ r.position }}</p>
+            <div class="flex justify-between">
+              <span>Wins</span>
+              <span class="text-slate-200/80">{{ r.wins }}</span>
             </div>
-            <div>
-              <p class="text-slate-400 text-xs tracking-widest">POINTS</p>
-              <p class="font-bold text-lg">{{ r.points }}</p>
+            <div class="flex justify-between">
+              <span>Matches played</span>
+              <span class="text-slate-200/80">{{ r.matchesPlayed }}</span>
+            </div>
+            <div class="flex justify-between">
+              <span>Goal difference</span>
+              <span class="text-emerald-300/90">{{ r.goalDifference }}</span>
             </div>
           </div>
-
-          <div class="flex justify-between text-sm mt-6 pt-5 border-t border-slate-700">
-            <div>Wins: <span class="font-medium text-white">{{ r.wins }}</span></div>
-            <div>Matches: <span class="font-medium text-white">{{ r.matchesPlayed }}</span></div>
-            <div>GD: <span class="font-medium text-white">{{ r.goalDifference }}</span></div>
-          </div>
-
-          <div class="flex gap-3 mt-8">
+          <div class="mt-4 flex gap-2 border-t border-white/5 pt-3">
             <button (click)="openEditRanking(r)"
-                    class="flex-1 flex items-center justify-center gap-2 py-3 bg-yellow-500/10 hover:bg-yellow-500/20 text-yellow-300 rounded-2xl text-sm transition">
+                    class="flex-1 rounded-lg border border-white/10 bg-white/5 py-1.5 text-xs font-medium text-slate-200 hover:bg-white/10 transition">
               ✏️ Edit
             </button>
             <button (click)="deleteRanking(r.id!)"
-                    class="flex-1 flex items-center justify-center gap-2 py-3 bg-red-500/10 hover:bg-red-500/20 text-red-400 rounded-2xl text-sm transition">
+                    class="flex-1 rounded-lg border border-red-500/20 bg-red-500/5 py-1.5 text-xs font-medium text-red-400 hover:bg-red-500/15 transition">
               🗑️ Delete
             </button>
           </div>
-        </div>
+        </article>
       </div>
     </div>
-  </div>
 
-  <!-- ==================== MODALS ==================== -->
+  </div><!-- /max-w-6xl -->
 
-  <!-- MODAL: ADD / EDIT MEMBER -->
-  <div *ngIf="showModal" class="fixed inset-0 bg-black/80 backdrop-blur-xl flex items-center justify-center z-50 p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-3xl p-8 w-full max-w-md">
-      <div class="flex items-center gap-3 mb-6">
-        <span class="text-3xl">{{ isEdit ? '✏️' : '👤' }}</span>
-        <h2 class="text-xl font-bold">{{ isEdit ? 'Edit Member' : 'Add New Member' }}</h2>
+  <!-- ══════════════════════════════════════
+       MODAL: ADD / EDIT MEMBER
+  ══════════════════════════════════════ -->
+  <div *ngIf="showModal"
+       class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-2xl border border-white/10 bg-slate-900 p-6">
+      <div class="flex items-center justify-between mb-5">
+        <h2 class="text-base font-semibold">{{ isEdit ? '✏️ Edit Member' : '👤 Add New Member' }}</h2>
+        <button (click)="closeModal()" class="text-slate-400 hover:text-white transition text-lg leading-none">✕</button>
       </div>
-
-      <div class="space-y-6">
+      <div class="space-y-4">
         <div>
-          <label class="block text-xs font-medium text-slate-400 mb-2">PLAYER</label>
+          <label class="block text-xs font-medium uppercase tracking-wide text-slate-200/60 mb-1.5">Player</label>
           <select [(ngModel)]="newMember.userId"
-                  class="w-full px-5 py-4 bg-slate-950 border border-slate-700 rounded-2xl text-sm focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/30 outline-none transition-all">
+                  class="w-full rounded-lg border border-white/10 bg-slate-950/60 px-4 py-2.5 text-sm text-slate-100 outline-none focus:border-emerald-400/50 transition">
             <option [ngValue]="null">Select a player</option>
             <option *ngFor="let u of users" [ngValue]="u.id">{{ u.username }}</option>
           </select>
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-400 mb-2">POSITION</label>
+          <label class="block text-xs font-medium uppercase tracking-wide text-slate-200/60 mb-1.5">Position</label>
           <select [(ngModel)]="newMember.position"
-                  class="w-full px-5 py-4 bg-slate-950 border border-slate-700 rounded-2xl text-sm focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/30 outline-none transition-all">
+                  class="w-full rounded-lg border border-white/10 bg-slate-950/60 px-4 py-2.5 text-sm text-slate-100 outline-none focus:border-emerald-400/50 transition">
             <option value="">Select position</option>
-            <option value="GK">GK - Goalkeeper</option>
-            <option value="CB">CB - Center Back</option>
-            <option value="CM">CM - Midfielder</option>
-            <option value="FW">FW - Forward</option>
+            <option value="GK">GK — Goalkeeper</option>
+            <option value="CB">CB — Center Back</option>
+            <option value="CM">CM — Midfielder</option>
+            <option value="FW">FW — Forward</option>
           </select>
         </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-400 mb-2">PRICE (€)</label>
-          <input type="number" [(ngModel)]="newMember.price" min="0"
-                 class="w-full px-5 py-4 bg-slate-950 border border-slate-700 rounded-2xl text-sm focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/30 outline-none"
-                 placeholder="e.g. 12500000" />
-        </div>
       </div>
-
-      <div class="flex gap-3 mt-8">
+      <div class="mt-5 flex gap-2">
         <button (click)="closeModal()"
-                class="flex-1 py-4 bg-slate-800 hover:bg-slate-700 font-medium rounded-2xl transition-all">
+                class="flex-1 rounded-lg border border-white/10 bg-white/5 py-2.5 text-sm font-medium text-slate-200 hover:bg-white/10 transition">
           Cancel
         </button>
         <button (click)="saveMember()"
-                class="flex-1 py-4 bg-gradient-to-r from-emerald-500 to-teal-500 font-semibold rounded-2xl transition-all active:scale-[0.97]">
+                class="flex-1 rounded-lg bg-emerald-500 py-2.5 text-sm font-semibold text-slate-950 hover:bg-emerald-400 transition">
           {{ isEdit ? 'Update Member' : 'Add Member' }}
         </button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL: ADD / EDIT RANKING -->
-  <div *ngIf="showRankingModal" class="fixed inset-0 bg-black/80 backdrop-blur-xl flex items-center justify-center z-50 p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-3xl p-8 w-full max-w-md">
-      <div class="flex items-center gap-3 mb-6">
-        <span class="text-3xl">🏅</span>
-        <h2 class="text-xl font-bold">{{ isRankingEdit ? 'Edit Ranking' : 'Add Season Ranking' }}</h2>
+  <!-- ══════════════════════════════════════
+       MODAL: ADD / EDIT RANKING
+  ══════════════════════════════════════ -->
+  <div *ngIf="showRankingModal"
+       class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-2xl border border-white/10 bg-slate-900 p-6">
+      <div class="flex items-center justify-between mb-5">
+        <h2 class="text-base font-semibold">{{ isRankingEdit ? '✏️ Edit Ranking' : '🏅 Add Season Ranking' }}</h2>
+        <button (click)="closeRankingModal()" class="text-slate-400 hover:text-white transition text-lg leading-none">✕</button>
       </div>
-
-      <div class="space-y-6">
-        <div class="grid grid-cols-2 gap-5">
+      <div class="space-y-4">
+        <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-medium text-slate-400 mb-2">SEASON</label>
-            <input type="number" [(ngModel)]="newRanking.season" min="0"
-                   class="w-full px-5 py-4 bg-slate-950 border border-slate-700 rounded-2xl text-sm focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/30 outline-none"
-                   placeholder="2025" />
+            <label class="block text-xs font-medium uppercase tracking-wide text-slate-200/60 mb-1.5">Season</label>
+            <input type="number" [(ngModel)]="newRanking.season" min="0" placeholder="2025"
+                   class="w-full rounded-lg border border-white/10 bg-slate-950/60 px-4 py-2.5 text-sm text-slate-100 outline-none focus:border-emerald-400/50 transition" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-400 mb-2">POSITION</label>
-            <input type="number" [(ngModel)]="newRanking.position" min="1"
-                   class="w-full px-5 py-4 bg-slate-950 border border-slate-700 rounded-2xl text-sm focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/30 outline-none"
-                   placeholder="#" />
+            <label class="block text-xs font-medium uppercase tracking-wide text-slate-200/60 mb-1.5">Position</label>
+            <input type="number" [(ngModel)]="newRanking.position" min="1" placeholder="#"
+                   class="w-full rounded-lg border border-white/10 bg-slate-950/60 px-4 py-2.5 text-sm text-slate-100 outline-none focus:border-emerald-400/50 transition" />
           </div>
         </div>
-
         <div>
-          <label class="block text-xs font-medium text-slate-400 mb-2">POINTS</label>
+          <label class="block text-xs font-medium uppercase tracking-wide text-slate-200/60 mb-1.5">Points</label>
           <input type="number" [(ngModel)]="newRanking.points" min="0"
-                 class="w-full px-5 py-4 bg-slate-950 border border-slate-700 rounded-2xl text-sm focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/30 outline-none" />
+                 class="w-full rounded-lg border border-white/10 bg-slate-950/60 px-4 py-2.5 text-sm text-slate-100 outline-none focus:border-emerald-400/50 transition" />
         </div>
-
-        <div class="grid grid-cols-3 gap-4">
+        <div class="grid grid-cols-3 gap-3">
           <div>
-            <label class="block text-xs font-medium text-slate-400 mb-2">MATCHES</label>
+            <label class="block text-xs font-medium uppercase tracking-wide text-slate-200/60 mb-1.5">Matches</label>
             <input type="number" [(ngModel)]="newRanking.matchesPlayed" min="0"
-                   class="w-full px-5 py-4 bg-slate-950 border border-slate-700 rounded-2xl text-sm focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/30 outline-none" />
+                   class="w-full rounded-lg border border-white/10 bg-slate-950/60 px-4 py-2.5 text-sm text-slate-100 outline-none focus:border-emerald-400/50 transition" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-400 mb-2">WINS</label>
+            <label class="block text-xs font-medium uppercase tracking-wide text-slate-200/60 mb-1.5">Wins</label>
             <input type="number" [(ngModel)]="newRanking.wins" min="0"
-                   class="w-full px-5 py-4 bg-slate-950 border border-slate-700 rounded-2xl text-sm focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/30 outline-none" />
+                   class="w-full rounded-lg border border-white/10 bg-slate-950/60 px-4 py-2.5 text-sm text-slate-100 outline-none focus:border-emerald-400/50 transition" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-400 mb-2">GOAL DIFF</label>
+            <label class="block text-xs font-medium uppercase tracking-wide text-slate-200/60 mb-1.5">GD</label>
             <input type="number" [(ngModel)]="newRanking.goalDifference"
-                   class="w-full px-5 py-4 bg-slate-950 border border-slate-700 rounded-2xl text-sm focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/30 outline-none" />
+                   class="w-full rounded-lg border border-white/10 bg-slate-950/60 px-4 py-2.5 text-sm text-slate-100 outline-none focus:border-emerald-400/50 transition" />
           </div>
         </div>
       </div>
-
-      <div class="flex gap-3 mt-8">
+      <div class="mt-5 flex gap-2">
         <button (click)="closeRankingModal()"
-                class="flex-1 py-4 bg-slate-800 hover:bg-slate-700 font-medium rounded-2xl transition-all">
+                class="flex-1 rounded-lg border border-white/10 bg-white/5 py-2.5 text-sm font-medium text-slate-200 hover:bg-white/10 transition">
           Cancel
         </button>
         <button (click)="saveRanking()"
-                class="flex-1 py-4 bg-gradient-to-r from-emerald-500 to-teal-500 font-semibold rounded-2xl transition-all active:scale-[0.97]">
+                class="flex-1 rounded-lg bg-emerald-500 py-2.5 text-sm font-semibold text-slate-950 hover:bg-emerald-400 transition">
           {{ isRankingEdit ? 'Update Ranking' : 'Add Ranking' }}
         </button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL: TEAM DETAILS -->
-  <div *ngIf="showDetailsModal" class="fixed inset-0 bg-black/90 backdrop-blur-2xl flex items-center justify-center z-50 p-4">
-    <div class="bg-slate-900 border border-slate-600 rounded-3xl w-full max-w-lg max-h-[88vh] overflow-hidden shadow-2xl flex flex-col">
-      <div class="p-6 border-b border-slate-700 flex justify-between items-center">
+  <!-- ══════════════════════════════════════
+       MODAL: TEAM DETAILS
+  ══════════════════════════════════════ -->
+  <div *ngIf="showDetailsModal"
+       class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="w-full max-w-lg rounded-2xl border border-white/10 bg-slate-900 flex flex-col max-h-[88vh]">
+      <div class="flex items-center justify-between p-6 border-b border-white/10">
         <div>
-          <h2 class="text-2xl font-black tracking-tight">Team Details</h2>
-          <p class="text-emerald-400 text-xl mt-1">{{ selectedTeamDetails?.name }}</p>
+          <div class="flex items-center gap-2">
+            <h2 class="text-base font-semibold text-slate-100">{{ selectedTeamDetails?.name }}</h2>
+            <span class="rounded-full px-2 py-0.5 text-xs font-semibold ring-1"
+                  [ngClass]="{
+                    'bg-emerald-500/15 text-emerald-200 ring-emerald-400/20': selectedTeamDetails?.status === 'ACTIVE' || !selectedTeamDetails?.status,
+                    'bg-amber-500/15  text-amber-200  ring-amber-400/20':    selectedTeamDetails?.status === 'IN_MATCH',
+                    'bg-red-500/15    text-red-300    ring-red-400/20':      selectedTeamDetails?.status === 'CLOSED'
+                  }">
+              {{ selectedTeamDetails?.status === 'IN_MATCH' ? '🟠 In Match' : selectedTeamDetails?.status === 'CLOSED' ? '🔴 Closed' : '🟢 Active' }}
+            </span>
+          </div>
+          <p class="text-xs text-slate-200/50 mt-0.5">
+            Created {{ selectedTeamDetails?.creationDate | date:'mediumDate' }}
+            · 👑 {{ selectedTeamDetails?.captain?.username || 'None' }}
+          </p>
         </div>
-        <button (click)="closeDetailsModal()" class="text-3xl text-slate-400 hover:text-white transition">✕</button>
+        <button (click)="closeDetailsModal()" class="text-slate-400 hover:text-white transition text-lg leading-none">✕</button>
       </div>
 
-      <div class="flex-1 overflow-auto p-6 space-y-8 text-sm">
-        <!-- Info -->
-        <div class="grid grid-cols-2 gap-6">
-          <div>
-            <p class="text-xs text-slate-400 mb-1">CREATED</p>
-            <p class="font-medium">{{ selectedTeamDetails?.creationDate | date:'mediumDate' }}</p>
+      <div class="flex-1 overflow-y-auto p-6 space-y-6">
+
+        <!-- Lifecycle timeline -->
+        <div>
+          <p class="text-xs font-medium uppercase tracking-wide text-slate-200/50 mb-4">Lifecycle</p>
+
+          <div class="flex items-start gap-3">
+            <div class="flex flex-col items-center">
+              <div class="w-7 h-7 rounded-full bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-xs text-emerald-300 shrink-0">✓</div>
+              <div class="w-px h-8 bg-white/10 mt-1"></div>
+            </div>
+            <div class="pt-1 pb-4">
+              <p class="text-xs font-medium text-slate-100">Team created</p>
+              <p class="text-xs text-slate-200/50">{{ selectedTeamDetails?.creationDate | date:'d MMMM yyyy, HH:mm' }}</p>
+            </div>
           </div>
-          <div>
-            <p class="text-xs text-slate-400 mb-1">CAPTAIN</p>
-            <p class="text-emerald-300 font-medium">👑 {{ selectedTeamDetails?.captain?.username || 'None' }}</p>
+
+          <div class="flex items-start gap-3">
+            <div class="flex flex-col items-center">
+              <div class="w-7 h-7 rounded-full flex items-center justify-center text-xs shrink-0"
+                   [ngClass]="{
+                     'bg-emerald-500/20 border border-emerald-400/40 text-emerald-300': selectedTeamDetails?.status === 'CLOSED',
+                     'bg-amber-500/20  border border-amber-400/40  text-amber-300':    selectedTeamDetails?.status === 'IN_MATCH',
+                     'bg-white/5       border border-white/10       text-slate-500':   selectedTeamDetails?.status === 'ACTIVE' || !selectedTeamDetails?.status
+                   }">
+                {{ selectedTeamDetails?.status === 'CLOSED' ? '✓' : selectedTeamDetails?.status === 'IN_MATCH' ? '▶' : '○' }}
+              </div>
+              <div class="w-px h-8 bg-white/10 mt-1"></div>
+            </div>
+            <div class="pt-1 pb-4">
+              <p class="text-xs font-medium"
+                 [ngClass]="{
+                   'text-amber-200': selectedTeamDetails?.status === 'IN_MATCH',
+                   'text-slate-100': selectedTeamDetails?.status !== 'IN_MATCH'
+                 }">
+                Match
+                <ng-container *ngIf="selectedTeamDetails?.matchId"> — #{{ selectedTeamDetails?.matchId }}</ng-container>
+              </p>
+              <p class="text-xs text-slate-200/50">
+                {{ selectedTeamDetails?.status === 'IN_MATCH' ? 'Currently in progress' : selectedTeamDetails?.status === 'CLOSED' ? 'Completed' : 'Scheduled' }}
+              </p>
+            </div>
           </div>
+
+          <div class="flex items-start gap-3">
+            <div class="w-7 h-7 rounded-full flex items-center justify-center text-xs shrink-0"
+                 [ngClass]="{
+                   'bg-red-500/20 border border-red-400/40 text-red-300': selectedTeamDetails?.status === 'CLOSED',
+                   'bg-white/5   border border-white/10   text-slate-500': selectedTeamDetails?.status !== 'CLOSED'
+                 }">
+              {{ selectedTeamDetails?.status === 'CLOSED' ? '✓' : '○' }}
+            </div>
+            <div class="pt-1">
+              <p class="text-xs font-medium"
+                 [ngClass]="{'text-red-300': selectedTeamDetails?.status === 'CLOSED', 'text-slate-400': selectedTeamDetails?.status !== 'CLOSED'}">
+                {{ selectedTeamDetails?.status === 'CLOSED' ? 'Closure completed' : 'Automatic closure' }}
+              </p>
+              <p class="text-xs text-slate-200/50">
+                {{ selectedTeamDetails?.status === 'CLOSED' ? 'Members released · History preserved' : 'After the match ends' }}
+              </p>
+            </div>
+          </div>
+
         </div>
 
         <!-- Members -->
         <div>
-          <h3 class="font-bold text-lg mb-4 flex items-center gap-2">
-            Members <span class="text-emerald-400 text-base">({{ members.length }})</span>
-          </h3>
-          <div class="space-y-3">
-            <div *ngFor="let m of members" class="bg-slate-800/70 border border-slate-700 rounded-2xl p-4 flex justify-between items-center">
-              <div>
-                <p class="font-medium">👤 {{ m.user?.username }}</p>
-                <p class="text-emerald-300 text-xs mt-0.5">{{ m.position }}</p>
-              </div>
-              <p class="font-bold text-amber-400 text-lg">{{ m.price }}€</p>
+          <p class="text-xs font-medium uppercase tracking-wide text-slate-200/50 mb-3">
+            Members ({{ members.length }})
+          </p>
+          <div *ngFor="let m of members"
+               class="flex items-center justify-between py-2.5 border-b border-white/5 last:border-0">
+            <div>
+              <p class="text-sm font-medium text-slate-100">{{ m.user?.username }}</p>
+              <p class="text-xs text-slate-200/50">{{ m.position }}</p>
             </div>
+            <span class="text-sm font-semibold text-amber-300">{{ m.price }}€</span>
           </div>
+          <p *ngIf="members.length === 0" class="text-sm text-slate-200/40">No members yet</p>
         </div>
 
         <!-- Rankings -->
         <div>
-          <h3 class="font-bold text-lg mb-4 flex items-center gap-2">
-            Rankings <span class="text-emerald-400 text-base">({{ rankings.length }})</span>
-          </h3>
-          <div class="space-y-3">
-            <div *ngFor="let r of rankings" class="bg-slate-800/70 border border-slate-700 rounded-2xl p-4">
-              <div class="flex justify-between items-center">
-                <div>
-                  <span class="font-medium">Season {{ r.season }}</span>
-                  <span class="text-emerald-400 ml-2">• #{{ r.position }}</span>
-                </div>
-                <div class="font-bold text-lg">{{ r.points }} pts</div>
-              </div>
-              <div class="text-xs text-slate-400 mt-2">
-                W: {{ r.wins }} • M: {{ r.matchesPlayed }} • GD: {{ r.goalDifference }}
-              </div>
+          <p class="text-xs font-medium uppercase tracking-wide text-slate-200/50 mb-3">
+            Rankings ({{ rankings.length }})
+          </p>
+          <div *ngFor="let r of rankings"
+               class="flex items-center justify-between py-2.5 border-b border-white/5 last:border-0">
+            <div>
+              <p class="text-sm font-medium text-slate-100">Season {{ r.season }}</p>
+              <p class="text-xs text-slate-200/50">W{{ r.wins }} · M{{ r.matchesPlayed }} · GD{{ r.goalDifference }}</p>
+            </div>
+            <div class="text-right">
+              <p class="text-sm font-semibold text-emerald-300">#{{ r.position }}</p>
+              <p class="text-xs text-slate-200/50">{{ r.points }} pts</p>
             </div>
           </div>
+          <p *ngIf="rankings.length === 0" class="text-sm text-slate-200/40">No rankings yet</p>
         </div>
       </div>
 
-      <div class="p-5 border-t border-slate-700">
+      <div class="p-5 border-t border-white/10">
         <button (click)="closeDetailsModal()"
-                class="w-full py-4 bg-slate-700 hover:bg-slate-600 rounded-3xl text-sm font-medium transition">
+                class="w-full rounded-lg border border-white/10 bg-white/5 py-2.5 text-sm font-medium text-slate-200 hover:bg-white/10 transition">
           Close
         </button>
       </div>
     </div>
   </div>
 
-  <style>
-    .animate-fadeInUp {
-      animation: fadeInUp 0.4s ease-out forwards;
-    }
-    @keyframes fadeInUp {
-      from { opacity: 0; transform: translateY(25px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-  </style>
+  <!-- ══════════════════════════════════════
+       MODAL: LINK TO A MATCH
+  ══════════════════════════════════════ -->
+  <div *ngIf="showLinkMatchModal"
+       class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-2xl border border-white/10 bg-slate-900 p-6">
+      <div class="flex items-center justify-between mb-5">
+        <h2 class="text-base font-semibold">🔗 Link to a Match</h2>
+        <button (click)="showLinkMatchModal = false"
+                class="text-slate-400 hover:text-white transition text-lg leading-none">✕</button>
+      </div>
+
+      <p class="text-xs text-slate-200/50 mb-4">
+        Team: <span class="text-slate-200/80 font-medium">{{ teamToLink?.name }}</span>
+      </p>
+
+      <div>
+        <label class="block text-xs font-medium uppercase tracking-wide text-slate-200/60 mb-2">
+          Available Matches
+        </label>
+
+        <div *ngIf="scheduledMatches.length === 0"
+             class="rounded-lg border border-white/10 bg-white/5 px-4 py-6 text-center">
+          <p class="text-sm text-slate-200/40">No scheduled matches available</p>
+        </div>
+
+        <div *ngIf="scheduledMatches.length > 0"
+             class="space-y-2 max-h-60 overflow-y-auto">
+          <label *ngFor="let m of scheduledMatches"
+                 class="flex items-center gap-3 rounded-lg border px-4 py-3 cursor-pointer transition"
+                 [ngClass]="{
+                   'border-blue-400/40 bg-blue-500/10': selectedMatchId === m.id,
+                   'border-white/10 bg-white/5 hover:bg-white/8': selectedMatchId !== m.id
+                 }">
+            <input type="radio" name="matchSelect" [value]="m.id"
+                   [(ngModel)]="selectedMatchId" class="sr-only" />
+            <div class="flex-1">
+              <p class="text-sm font-medium text-slate-100">Match #{{ m.id }}</p>
+              <p class="text-xs text-slate-200/50 mt-0.5">
+                {{ m.matchDate | date:'d MMM yyyy · HH:mm' }}
+              </p>
+            </div>
+            <span *ngIf="selectedMatchId === m.id"
+                  class="text-xs text-blue-300 font-semibold">✓</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="mt-5 flex gap-2">
+        <button (click)="showLinkMatchModal = false"
+                class="flex-1 rounded-lg border border-white/10 bg-white/5 py-2.5 text-sm font-medium text-slate-200 hover:bg-white/10 transition">
+          Cancel
+        </button>
+        <button (click)="confirmLinkMatch()"
+                [disabled]="!selectedMatchId"
+                class="flex-1 rounded-lg bg-blue-500 py-2.5 text-sm font-semibold text-white hover:bg-blue-400 transition disabled:opacity-40 disabled:cursor-not-allowed">
+          Confirm
+        </button>
+      </div>
+    </div>
+  </div>
+
 </div>

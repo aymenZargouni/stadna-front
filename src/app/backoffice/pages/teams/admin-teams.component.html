@@ -3,74 +3,113 @@
   <!-- HEADER -->
   <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
     <div>
-      <p class="text-xs font-semibold uppercase tracking-[2px] text-emerald-400">
-        Management
-      </p>
-      <h1 class="mt-1 text-3xl font-bold tracking-tight text-white">
-        Manage Teams
-      </h1>
-      <p class="mt-2 text-slate-400">
-        Create, edit and organize your teams efficiently.
-      </p>
+      <p class="text-xs font-semibold uppercase tracking-[2px] text-emerald-400">Management</p>
+      <h1 class="mt-1 text-3xl font-bold tracking-tight text-white">Manage Teams</h1>
+      <p class="mt-2 text-slate-400">Create, edit and organize your teams efficiently.</p>
     </div>
-
-    <button
-      (click)="openAdd()"
-      class="group flex items-center gap-2 rounded-2xl bg-emerald-500 px-6 py-3 text-sm font-semibold text-slate-950 transition-all hover:bg-emerald-400 hover:shadow-lg hover:shadow-emerald-500/30 active:scale-95">
+    <button (click)="openAdd()"
+            class="group flex items-center gap-2 rounded-2xl bg-emerald-500 px-6 py-3 text-sm font-semibold text-slate-950 transition-all hover:bg-emerald-400 hover:shadow-lg hover:shadow-emerald-500/30 active:scale-95">
       <span class="text-lg leading-none">+</span>
       <span>Add Team</span>
     </button>
   </div>
 
-  <!-- SEARCH -->
-  <div class="relative max-w-md">
-    <input
-      type="search"
-      [(ngModel)]="search"
-      (input)="filterTeams()"
-      placeholder="Search teams by name..."
-      class="w-full rounded-2xl border border-white/10 bg-white/5 px-5 py-3 pl-11 text-sm text-slate-100 placeholder:text-slate-400 focus:border-emerald-500/50 focus:outline-none focus:ring-1 focus:ring-emerald-500/30 transition-all"
-    />
-    <svg xmlns="http://www.w3.org/2000/svg" class="absolute left-4 top-3.5 h-5 w-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 01-14 0 7 7 0 0114 0z" />
-    </svg>
-  </div>
+  <!-- SEARCH + SEASON FILTER -->
+  <!-- SEARCH + SEASON FILTER -->
+  <div class="flex flex-col sm:flex-row gap-4">
+    <div class="relative max-w-md flex-1">
+      <input type="search" [(ngModel)]="search" (input)="filterTeams()"
+             placeholder="Search teams by name..."
+             class="w-full rounded-2xl border border-white/10 bg-white/5 px-5 py-3 pl-11 text-sm text-slate-100 placeholder:text-slate-400 focus:border-emerald-500/50 focus:outline-none focus:ring-1 focus:ring-emerald-500/30 transition-all" />
+      <svg xmlns="http://www.w3.org/2000/svg" class="absolute left-4 top-3.5 h-5 w-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 01-14 0 7 7 0 0114 0z" />
+      </svg>
+    </div>
 
-  <!-- ADD / EDIT TEAM FORM -->
+    <!-- Season Filter - Version Dark -->
+    <div class="flex items-center gap-3">
+      <label class="text-sm text-slate-400 whitespace-nowrap">Season :</label>
+      <select [(ngModel)]="selectedSeason" (change)="onSeasonChange()"
+              class="rounded-2xl border border-white/10 bg-white/5 px-5 py-3 text-sm text-white focus:border-amber-500/50 focus:outline-none appearance-none cursor-pointer">
+        <option [ngValue]="'all'" class="bg-slate-900 text-white">All Seasons</option>
+        <option *ngFor="let s of [2024,2025,2026,2027,2028]" [ngValue]="s" class="bg-slate-900 text-white">
+          Season {{ s }}
+        </option>
+      </select>
+    </div>
+  </div>
   <div *ngIf="showForm" class="rounded-3xl bg-white/5 border border-white/10 p-6 backdrop-blur-xl">
     <h2 class="text-lg font-semibold text-white mb-5">
-      {{ currentTeam.id ? 'Edit Team' : 'New Team' }}
+      {{ isEdit ? 'Edit Team' : 'New Team' }}
     </h2>
-
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
       <div>
         <label class="block text-xs font-medium text-slate-400 mb-1.5">Team Name</label>
-        <input [(ngModel)]="currentTeam.name"
-               placeholder="Enter team name"
+        <input [(ngModel)]="currentTeam.name" placeholder="Enter team name"
                class="w-full rounded-2xl border border-white/10 bg-white/5 px-5 py-3 text-sm text-white focus:border-emerald-500/50 focus:outline-none transition-all" />
       </div>
-
       <div>
         <label class="block text-xs font-medium text-slate-400 mb-1.5">Captain</label>
         <select [(ngModel)]="currentTeam.captainId"
                 class="w-full rounded-2xl border border-white/10 bg-white/5 px-5 py-3 text-sm text-white focus:border-emerald-500/50 focus:outline-none transition-all appearance-none">
           <option [ngValue]="undefined" class="bg-gray-900 text-white">Select a captain</option>
-          <option *ngFor="let u of users" [ngValue]="u.id" class="bg-gray-900 text-white">
-            {{ u.username }}
-          </option>
+          <option *ngFor="let u of users" [ngValue]="u.id" class="bg-gray-900 text-white">{{ u.username }}</option>
         </select>
       </div>
     </div>
-
     <div class="flex gap-3 mt-6">
       <button (click)="save()"
               class="flex-1 md:flex-none bg-emerald-500 hover:bg-emerald-400 transition-all px-8 py-3 rounded-2xl font-semibold text-slate-950">
-        Save Team
+        {{ isEdit ? 'Save Changes' : 'Create Team' }}
       </button>
       <button (click)="showForm = false"
               class="flex-1 md:flex-none border border-white/20 hover:bg-white/5 transition-all px-8 py-3 rounded-2xl font-medium text-slate-300">
         Cancel
       </button>
+    </div>
+  </div>
+
+  <!-- GLOBAL STATS + TOP 3 -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="rounded-3xl bg-gradient-to-br from-emerald-500/10 to-slate-900 border border-emerald-500/20 p-6">
+      <h3 class="text-lg font-semibold text-white mb-4">Global Statistics</h3>
+      <div class="grid grid-cols-3 gap-4 text-center">
+        <div>
+          <p class="text-3xl font-bold text-emerald-400">{{ overallStats.totalMatches }}</p>
+          <p class="text-xs text-slate-400">Matches</p>
+        </div>
+        <div>
+          <p class="text-3xl font-bold text-white">{{ overallStats.totalWins }}</p>
+          <p class="text-xs text-slate-400">Wins</p>
+        </div>
+        <div>
+          <p class="text-3xl font-bold text-amber-400">{{ overallStats.avgWinRate }}%</p>
+          <p class="text-xs text-slate-400">Win Rate</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="lg:col-span-2 rounded-3xl bg-white/5 border border-amber-400/20 p-6">
+      <h3 class="text-lg font-semibold text-amber-400 mb-4 flex items-center gap-2">
+        🏆 Top 3 Teams {{ selectedSeason === 'all' ? '(All Time)' : '(Season ' + selectedSeason + ')' }}
+      </h3>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div *ngFor="let team of top3Teams; let i = index"
+             class="rounded-2xl bg-white/5 p-5 border border-white/10">
+          <div class="flex items-center gap-3">
+            <span class="text-4xl">{{ i === 0 ? '🥇' : i === 1 ? '🥈' : '🥉' }}</span>
+            <div>
+              <p class="font-bold text-white">{{ team.name }}</p>
+              <p class="text-emerald-400 text-2xl font-mono">{{ team.winRate }}%</p>
+            </div>
+          </div>
+          <div class="mt-4 grid grid-cols-3 text-center text-xs text-slate-400">
+            <div>{{ team.totalMatches }} MP</div>
+            <div class="text-emerald-400">{{ team.totalWins }} W</div>
+            <div class="text-blue-400">{{ team.totalGoalDiff }} GD</div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -81,209 +120,182 @@
       <tr>
         <th class="px-6 py-5 text-xs font-medium uppercase tracking-widest text-slate-400">Team</th>
         <th class="px-6 py-5 text-xs font-medium uppercase tracking-widest text-slate-400">Captain</th>
-        <th class="px-6 py-5 text-xs font-medium uppercase tracking-widest text-slate-400">Created</th>
+        <th class="px-6 py-5 text-center text-xs font-medium uppercase tracking-widest text-slate-400">Matches</th>
+        <th class="px-6 py-5 text-center text-xs font-medium uppercase tracking-widest text-emerald-400">Win %</th>
+        <th class="px-6 py-5 text-center text-xs font-medium uppercase tracking-widest text-emerald-400">Wins</th>
+        <th class="px-6 py-5 text-center text-xs font-medium uppercase tracking-widest text-blue-400">GD</th>
         <th class="px-6 py-5 text-right text-xs font-medium uppercase tracking-widest text-slate-400">Actions</th>
       </tr>
       </thead>
-
       <tbody class="divide-y divide-white/10">
-      <tr *ngFor="let t of filteredTeams"
-          class="hover:bg-white/5 transition-colors group">
-        <td class="px-6 py-5 font-medium text-white">
-          {{ t.name }}
+      <tr *ngFor="let t of filteredTeams" class="hover:bg-white/5 transition-colors group">
+        <td class="px-6 py-5 font-medium text-white">{{ t.name }}</td>
+        <td class="px-6 py-5 text-slate-300">{{ t.captain?.username || 'No captain assigned' }}</td>
+        <td class="px-6 py-5 text-center font-medium">{{ getTeamStats(t.id).totalMatches }}</td>
+        <td class="px-6 py-5 text-center">
+            <span class="inline-block px-4 py-1 rounded-full bg-emerald-500/10 text-emerald-400 font-semibold">
+              {{ getTeamStats(t.id).winRate }}%
+            </span>
         </td>
-        <td class="px-6 py-5 text-slate-300">
-          {{ t.captain?.username || 'No captain assigned' }}
-        </td>
-        <td class="px-6 py-5 text-slate-400">
-          {{ t.creationDate ? (t.creationDate | date:'short') : '—' }}
-        </td>
+        <td class="px-6 py-5 text-center text-emerald-400 font-medium">{{ getTeamStats(t.id).totalWins }}</td>
+        <td class="px-6 py-5 text-center text-blue-400">{{ getTeamStats(t.id).totalGoalDiff }}</td>
         <td class="px-6 py-5 text-right">
           <div class="flex items-center justify-end gap-4 text-sm">
-            <button (click)="openEdit(t)"
-                    class="text-emerald-400 hover:text-emerald-300 font-medium transition-colors">
-              Edit
-            </button>
-            <button (click)="delete(t.id!)"
-                    class="text-red-400 hover:text-red-300 font-medium transition-colors">
-              Delete
-            </button>
-            <button (click)="openMembers(t)"
-                    class="text-blue-400 hover:text-blue-300 font-medium transition-colors">
-              Members
-            </button>
-            <button (click)="openRanking(t)"
-                    class="text-amber-400 hover:text-amber-300 font-medium transition-colors">
-              Ranking
-            </button>
+            <button (click)="openEdit(t)" class="text-emerald-400 hover:text-emerald-300 font-medium">Edit</button>
+            <button (click)="delete(t.id!)" class="text-red-400 hover:text-red-300 font-medium">Delete</button>
+            <button (click)="openMembers(t)" class="text-blue-400 hover:text-blue-300 font-medium">Members</button>
+            <button (click)="openRanking(t)" class="text-amber-400 hover:text-amber-300 font-medium">Ranking</button>
           </div>
         </td>
       </tr>
-
       <tr *ngIf="filteredTeams.length === 0">
-        <td colspan="4" class="px-6 py-12 text-center text-slate-400">
-          No teams found.
-        </td>
+        <td colspan="7" class="px-6 py-12 text-center text-slate-400">No teams found.</td>
       </tr>
       </tbody>
     </table>
   </div>
+</div>
 
-  <!-- ==================== MEMBERS PANEL ==================== -->
-  <div *ngIf="showMembers" class="mt-8 rounded-3xl bg-white/5 border border-white/10 p-6 backdrop-blur-xl">
-    <div class="flex items-center justify-between mb-6">
-      <h3 class="text-xl font-semibold text-white">Team Members</h3>
-      <button (click)="showMembers = false"
-              class="text-slate-400 hover:text-white transition-colors text-xl">
-        ✕
-      </button>
+<!-- ==================== MODAL MEMBERS ==================== -->
+<div *ngIf="showMembers" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4" (click)="showMembers = false">
+  <div class="w-full max-w-2xl max-h-[85vh] flex flex-col rounded-3xl border border-white/10 bg-slate-900 shadow-2xl" (click)="$event.stopPropagation()">
+    <!-- Modal Header -->
+    <div class="flex items-center justify-between border-b border-white/10 px-6 py-5">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-widest text-blue-400">Squad</p>
+        <h3 class="mt-0.5 text-xl font-bold text-white">Team Members</h3>
+      </div>
+      <button (click)="showMembers = false" class="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 text-slate-400 transition-all hover:bg-white/10 hover:text-white">✕</button>
     </div>
-
-    <!-- Add Member Form -->
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
-      <select [(ngModel)]="newMember.userId"
-              class="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white focus:border-emerald-500/50 focus:outline-none transition-all appearance-none">
-        <option [ngValue]="null" class="bg-gray-900 text-white">Select user</option>
-        <option *ngFor="let u of users" [ngValue]="u.id" class="bg-gray-900 text-white">
-          {{ u.username }}
-        </option>
-      </select>
-
-      <select [(ngModel)]="newMember.position"
-              class="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white focus:border-emerald-500/50 focus:outline-none transition-all appearance-none">
-        <option class="bg-gray-900 text-white">GK</option>
-        <option class="bg-gray-900 text-white">CB</option>
-        <option class="bg-gray-900 text-white">CM</option>
-        <option class="bg-gray-900 text-white">FW</option>
-      </select>
-
-      <input type="number" [(ngModel)]="newMember.price" placeholder="Price (€)"
-             class="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white focus:border-emerald-500/50" />
-
-      <button (click)="addMember()"
-              class="bg-emerald-500 hover:bg-emerald-400 transition-all font-semibold text-slate-950 rounded-2xl">
-        Add Member
-      </button>
-    </div>
-
-    <!-- Members List -->
-    <div class="space-y-3">
-      <div *ngFor="let m of members"
-           class="flex items-center justify-between bg-white/5 hover:bg-white/10 rounded-2xl p-4 transition-all">
-
-        <!-- Mode Affichage Normal -->
-        <div *ngIf="editingMember?.id !== m.id" class="flex items-center gap-5 text-slate-200">
-          <span class="font-medium">{{ getUsername(m.userId) }}</span>
-          <span class="px-3 py-1 bg-emerald-500/20 text-emerald-400 text-xs font-mono rounded-full">{{ m.position }}</span>
-          <span class="text-slate-400">{{ m.price }} €</span>
-        </div>
-
-        <!-- Mode Édition -->
-        <div *ngIf="editingMember?.id === m.id" class="flex items-center gap-3">
-          <select [(ngModel)]="editingMember.position"
-                  class="rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm text-white focus:border-emerald-500/50 focus:outline-none transition-all appearance-none">
-            <option class="bg-gray-900 text-white">GK</option>
-            <option class="bg-gray-900 text-white">CB</option>
-            <option class="bg-gray-900 text-white">CM</option>
-            <option class="bg-gray-900 text-white">FW</option>
+    <!-- Modal Body -->
+    <div class="flex-1 overflow-y-auto px-6 py-5 space-y-5">
+      <!-- Add Member -->
+      <div class="rounded-2xl border border-white/10 bg-white/5 p-4">
+        <p class="mb-3 text-xs font-semibold uppercase tracking-widest text-slate-400">Add Member</p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <select [(ngModel)]="newMember.userId" class="rounded-xl border border-white/10 bg-slate-950/60 px-4 py-2.5 text-sm text-white">
+            <option [ngValue]="null">Select user</option>
+            <option *ngFor="let u of users" [ngValue]="u.id">{{ u.username }}</option>
           </select>
-
-          <input type="number" [(ngModel)]="editingMember.price"
-                 class="w-28 rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm text-white focus:border-emerald-500/50" />
+          <select [(ngModel)]="newMember.position" class="rounded-xl border border-white/10 bg-slate-950/60 px-4 py-2.5 text-sm text-white">
+            <option>GK</option><option>CB</option><option>CM</option><option>FW</option>
+          </select>
+          <button (click)="addMember()" class="rounded-xl bg-blue-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-400">+ Add Member</button>
         </div>
+      </div>
 
-        <!-- Actions -->
-        <div class="flex items-center gap-4">
-          <button *ngIf="editingMember?.id !== m.id"
-                  (click)="editMember(m)"
-                  class="text-amber-400 hover:text-amber-300 font-medium transition-colors">
-            Edit
-          </button>
+      <!-- Members List -->
+      <div class="space-y-2">
+        <p *ngIf="members.length === 0" class="text-center py-8 text-sm text-slate-400">No members yet.</p>
+        <div *ngFor="let m of members" class="flex items-center justify-between rounded-2xl border border-white/10 bg-white/5 px-5 py-4">
+          <div *ngIf="editingMember?.id !== m.id" class="flex items-center gap-4">
+            <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-500/15 text-sm font-bold text-blue-300">
+              {{ getUsername(m.userId)[0]?.toUpperCase() }}
+            </div>
+            <div>
+              <p class="font-medium text-white">{{ getUsername(m.userId) }}</p>
+              <p class="text-xs text-slate-400">{{ m.price }} €</p>
+            </div>
+            <span class="rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-mono font-semibold text-emerald-300">{{ m.position }}</span>
+          </div>
 
-          <button *ngIf="editingMember?.id === m.id"
-                  (click)="updateMember()"
-                  class="text-emerald-400 hover:text-emerald-300 font-medium transition-colors">
-            Save
-          </button>
+          <div *ngIf="editingMember?.id === m.id" class="flex items-center gap-3">
+            <select [(ngModel)]="editingMember.position" class="rounded-xl border border-white/10 bg-slate-950/60 px-4 py-2 text-sm text-white">
+              <option>GK</option><option>CB</option><option>CM</option><option>FW</option>
+            </select>
+          </div>
 
-          <button (click)="deleteMember(m.id)"
-                  class="text-red-400 hover:text-red-300 font-medium transition-colors">
-            Delete
-          </button>
+          <div class="flex items-center gap-3">
+            <button *ngIf="editingMember?.id !== m.id" (click)="editMember(m)" class="rounded-lg border border-amber-400/20 bg-amber-400/10 px-3 py-1.5 text-xs font-medium text-amber-300 hover:bg-amber-400/20">Edit</button>
+            <button *ngIf="editingMember?.id === m.id" (click)="updateMember()" class="rounded-lg border border-emerald-400/20 bg-emerald-400/10 px-3 py-1.5 text-xs font-medium text-emerald-300 hover:bg-emerald-400/20">Save</button>
+            <button (click)="deleteMember(m.id)" class="rounded-lg border border-red-400/20 bg-red-400/10 px-3 py-1.5 text-xs font-medium text-red-400 hover:bg-red-400/20">Delete</button>
+          </div>
         </div>
       </div>
     </div>
+    <div class="border-t border-white/10 px-6 py-4">
+      <button (click)="showMembers = false" class="w-full rounded-xl border border-white/10 bg-white/5 py-2.5 text-sm font-medium text-slate-300 hover:bg-white/10">Close</button>
+    </div>
   </div>
+</div>
 
-  <!-- ==================== RANKING PANEL ==================== -->
-  <div *ngIf="showRanking" class="mt-8 rounded-3xl bg-white/5 border border-white/10 p-6 backdrop-blur-xl">
-    <div class="flex items-center justify-between mb-6">
-      <h3 class="text-xl font-semibold text-white">Season Rankings</h3>
-      <button (click)="showRanking = false"
-              class="text-slate-400 hover:text-white transition-colors text-xl">
-        ✕
-      </button>
+<!-- ==================== MODAL RANKINGS ==================== -->
+<div *ngIf="showRanking" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4" (click)="showRanking = false">
+  <div class="w-full max-w-3xl max-h-[85vh] flex flex-col rounded-3xl border border-white/10 bg-slate-900 shadow-2xl" (click)="$event.stopPropagation()">
+    <div class="flex items-center justify-between border-b border-white/10 px-6 py-5">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-widest text-amber-400">Statistics</p>
+        <h3 class="mt-0.5 text-xl font-bold text-white">Season Rankings</h3>
+      </div>
+      <button (click)="showRanking = false" class="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 text-slate-400 hover:bg-white/10 hover:text-white">✕</button>
     </div>
 
-    <!-- Add Ranking Form -->
-    <div class="grid grid-cols-2 md:grid-cols-7 gap-3 mb-6">
-      <input [(ngModel)]="newRanking.season" type="number" placeholder="Season"
-             class="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white focus:border-emerald-500/50" />
-      <input [(ngModel)]="newRanking.points" type="number" placeholder="Points"
-             class="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white focus:border-emerald-500/50" />
-      <input [(ngModel)]="newRanking.position" type="number" placeholder="Pos"
-             class="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white focus:border-emerald-500/50" />
-      <input [(ngModel)]="newRanking.matchesPlayed" type="number" placeholder="Matches"
-             class="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white focus:border-emerald-500/50" />
-      <input [(ngModel)]="newRanking.wins" type="number" placeholder="Wins"
-             class="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white focus:border-emerald-500/50" />
-      <input [(ngModel)]="newRanking.goalDifference" type="number" placeholder="GD"
-             class="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white focus:border-emerald-500/50" />
-
-      <button (click)="addRanking()"
-              class="bg-emerald-500 hover:bg-emerald-400 transition-all font-semibold text-slate-950 rounded-2xl">
-        Add Ranking
-      </button>
-    </div>
-
-    <!-- Rankings List -->
-    <div class="space-y-3">
-      <div *ngFor="let r of rankings"
-           class="flex flex-col md:flex-row md:items-center justify-between bg-white/5 hover:bg-white/10 rounded-2xl p-5 gap-4 transition-all">
-
-        <!-- Mode Affichage -->
-        <div *ngIf="editingRankingId !== r.id" class="flex flex-wrap gap-x-6 gap-y-2 text-slate-300 text-sm">
-          <span><strong class="text-slate-400">Season:</strong> {{ r.season }}</span>
-          <span><strong class="text-slate-400">Points:</strong> {{ r.points }}</span>
-          <span><strong class="text-slate-400">Pos:</strong> {{ r.position }}</span>
-          <span><strong class="text-slate-400">Matches:</strong> {{ r.matchesPlayed }}</span>
-          <span><strong class="text-slate-400">Wins:</strong> {{ r.wins }}</span>
-          <span><strong class="text-slate-400">GD:</strong> {{ r.goalDifference }}</span>
+    <div class="flex-1 overflow-y-auto px-6 py-5 space-y-5">
+      <!-- Add Ranking Form -->
+      <div class="rounded-2xl border border-white/10 bg-white/5 p-4">
+        <p class="mb-3 text-xs font-semibold uppercase tracking-widest text-slate-400">Add Season</p>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
+          <div><label class="block text-xs text-slate-400 mb-1">Season</label><input [(ngModel)]="newRanking.season" type="number" class="w-full rounded-xl border border-white/10 bg-slate-950/60 px-3 py-2 text-sm text-white"></div>
+          <div><label class="block text-xs text-slate-400 mb-1">Points</label><input [(ngModel)]="newRanking.points" type="number" class="w-full rounded-xl border border-white/10 bg-slate-950/60 px-3 py-2 text-sm text-white"></div>
+          <div><label class="block text-xs text-slate-400 mb-1">Position</label><input [(ngModel)]="newRanking.position" type="number" class="w-full rounded-xl border border-white/10 bg-slate-950/60 px-3 py-2 text-sm text-white"></div>
+          <div><label class="block text-xs text-slate-400 mb-1">Matches</label><input [(ngModel)]="newRanking.matchesPlayed" type="number" class="w-full rounded-xl border border-white/10 bg-slate-950/60 px-3 py-2 text-sm text-white"></div>
         </div>
-
-        <!-- Mode Édition -->
-        <div *ngIf="editingRankingId === r.id" class="grid grid-cols-3 md:grid-cols-6 gap-2">
-          <input [(ngModel)]="editingSeason" type="number" class="rounded-xl bg-white/5 border border-white/10 px-3 py-2 text-sm text-white" />
-          <input [(ngModel)]="editingPoints" type="number" class="rounded-xl bg-white/5 border border-white/10 px-3 py-2 text-sm text-white" />
-          <input [(ngModel)]="editingPosition" type="number" class="rounded-xl bg-white/5 border border-white/10 px-3 py-2 text-sm text-white" />
-          <input [(ngModel)]="editingMatchesPlayed" type="number" class="rounded-xl bg-white/5 border border-white/10 px-3 py-2 text-sm text-white" />
-          <input [(ngModel)]="editingWins" type="number" class="rounded-xl bg-white/5 border border-white/10 px-3 py-2 text-sm text-white" />
-          <input [(ngModel)]="editingGoalDifference" type="number" class="rounded-xl bg-white/5 border border-white/10 px-3 py-2 text-sm text-white" />
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <div><label class="block text-xs text-slate-400 mb-1">Wins</label><input [(ngModel)]="newRanking.wins" type="number" class="w-full rounded-xl border border-white/10 bg-slate-950/60 px-3 py-2 text-sm text-white"></div>
+          <div><label class="block text-xs text-slate-400 mb-1">Goal Diff</label><input [(ngModel)]="newRanking.goalDifference" type="number" class="w-full rounded-xl border border-white/10 bg-slate-950/60 px-3 py-2 text-sm text-white"></div>
+          <button (click)="addRanking()" class="self-end rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-semibold text-slate-950 hover:bg-amber-400">+ Add Season</button>
         </div>
+      </div>
 
-        <!-- Actions -->
-        <div class="flex gap-4 md:ml-auto">
-          <button *ngIf="editingRankingId !== r.id"
-                  (click)="editRanking(r)"
-                  class="text-amber-400 hover:text-amber-300 font-medium">Edit</button>
-          <button *ngIf="editingRankingId === r.id"
-                  (click)="updateRanking()"
-                  class="text-emerald-400 hover:text-emerald-300 font-medium">Save</button>
-          <button (click)="deleteRanking(r.id)"
-                  class="text-red-400 hover:text-red-300 font-medium">Delete</button>
+      <!-- Rankings List -->
+      <div class="space-y-2">
+        <p *ngIf="rankings.length === 0" class="text-center py-8 text-sm text-slate-400">No rankings yet.</p>
+        <div *ngFor="let r of rankings" class="rounded-2xl border border-white/10 bg-white/5 px-5 py-4">
+          <div *ngIf="editingRankingId !== r.id">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-3">
+                <span class="text-2xl font-black text-amber-400">#{{ r.position }}</span>
+                <div>
+                  <p class="font-semibold text-white">Season {{ r.season }}</p>
+                  <p class="text-xs text-slate-400">{{ r.points }} points</p>
+                </div>
+              </div>
+              <div class="flex gap-3">
+                <button (click)="editRanking(r)" class="rounded-lg border border-amber-400/20 bg-amber-400/10 px-3 py-1.5 text-xs font-medium text-amber-300 hover:bg-amber-400/20">Edit</button>
+                <button (click)="deleteRanking(r.id)" class="rounded-lg border border-red-400/20 bg-red-400/10 px-3 py-1.5 text-xs font-medium text-red-400 hover:bg-red-400/20">Delete</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-3 border-t border-white/5 pt-3">
+              <div class="text-center"><p class="text-lg font-bold text-white">{{ r.matchesPlayed }}</p><p class="text-xs text-slate-400">Matches</p></div>
+              <div class="text-center"><p class="text-lg font-bold text-emerald-400">{{ r.wins }}</p><p class="text-xs text-slate-400">Wins</p></div>
+              <div class="text-center"><p class="text-lg font-bold text-blue-400">{{ r.goalDifference }}</p><p class="text-xs text-slate-400">Goal Diff</p></div>
+            </div>
+          </div>
+
+          <!-- Edit Mode -->
+          <div *ngIf="editingRankingId === r.id">
+            <p class="mb-3 text-xs font-semibold uppercase tracking-widest text-slate-400">Editing Season {{ editingSeason }}</p>
+            <div class="grid grid-cols-3 gap-3 mb-3">
+              <div><label class="block text-xs text-slate-400 mb-1">Season</label><input [(ngModel)]="editingSeason" type="number" class="w-full rounded-xl border border-white/10 bg-slate-950/60 px-3 py-2 text-sm text-white"></div>
+              <div><label class="block text-xs text-slate-400 mb-1">Points</label><input [(ngModel)]="editingPoints" type="number" class="w-full rounded-xl border border-white/10 bg-slate-950/60 px-3 py-2 text-sm text-white"></div>
+              <div><label class="block text-xs text-slate-400 mb-1">Position</label><input [(ngModel)]="editingPosition" type="number" class="w-full rounded-xl border border-white/10 bg-slate-950/60 px-3 py-2 text-sm text-white"></div>
+            </div>
+            <div class="grid grid-cols-3 gap-3 mb-3">
+              <div><label class="block text-xs text-slate-400 mb-1">Matches</label><input [(ngModel)]="editingMatchesPlayed" type="number" class="w-full rounded-xl border border-white/10 bg-slate-950/60 px-3 py-2 text-sm text-white"></div>
+              <div><label class="block text-xs text-slate-400 mb-1">Wins</label><input [(ngModel)]="editingWins" type="number" class="w-full rounded-xl border border-white/10 bg-slate-950/60 px-3 py-2 text-sm text-white"></div>
+              <div><label class="block text-xs text-slate-400 mb-1">Goal Diff</label><input [(ngModel)]="editingGoalDifference" type="number" class="w-full rounded-xl border border-white/10 bg-slate-950/60 px-3 py-2 text-sm text-white"></div>
+            </div>
+            <div class="flex gap-3">
+              <button (click)="updateRanking()" class="flex-1 rounded-xl bg-emerald-500 py-2.5 text-sm font-semibold text-slate-950 hover:bg-emerald-400">Save Changes</button>
+              <button (click)="editingRankingId = 0" class="rounded-xl border border-white/10 bg-white/5 px-5 py-2.5 text-sm font-medium text-slate-300 hover:bg-white/10">Cancel</button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
-  </div>
 
+    <div class="border-t border-white/10 px-6 py-4">
+      <button (click)="showRanking = false" class="w-full rounded-xl border border-white/10 bg-white/5 py-2.5 text-sm font-medium text-slate-300 hover:bg-white/10">Close</button>
+    </div>
+  </div>
 </div>

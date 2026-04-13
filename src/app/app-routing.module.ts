@@ -11,7 +11,8 @@ const routes: Routes = [
   { path: 'login', component: LoginComponent },
   { path: 'register', component: RegisterComponent },
   { path: 'profile', canMatch: [AuthGuard], component: ProfileComponent },
-  { path: 'teams/:id/members', component: TeamsComponent },
+
+
   {
     path: 'admin',
     canMatch: [AdminGuard],
@@ -21,6 +22,7 @@ const routes: Routes = [
     path: '',
     loadChildren: () => import('./frontoffice/frontoffice.module').then(m => m.FrontofficeModule)
   },
+
   { path: '**', redirectTo: '' }
 ];
 

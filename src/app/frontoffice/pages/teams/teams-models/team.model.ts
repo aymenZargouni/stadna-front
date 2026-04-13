@@ -1,6 +1,3 @@
-import { TeamMember } from './team-member.model';
-import { TeamRanking } from './team-ranking.model';
-
 export interface Team {
   id?: number;
   name: string;
@@ -13,5 +10,6 @@ export interface Team {
 
   creationDate?: string;
 
-
+  status?: 'ACTIVE' | 'IN_MATCH' | 'CLOSED';
+  matchId?: number;
 }

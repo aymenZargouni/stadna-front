@@ -15,6 +15,8 @@ import { GamePlayComponent } from './pages/games/game-play/game-play.component';
 import { FantasyListComponent } from './pages/games/fantasy-list/fantasy-list.component';
 import { SquadBuilderComponent } from './pages/games/squad-builder/squad-builder.component';
 import { SharedModule } from '../shared/shared.module';
+import { TeamCalendarComponent } from './pages/teams/team-calendar/team-calendar.component';
+import {RouterModule} from '@angular/router';
 
 @NgModule({
   declarations: [
@@ -28,12 +30,14 @@ import { SharedModule } from '../shared/shared.module';
     GamesComponent,
     GamePlayComponent,
     FantasyListComponent,
-    SquadBuilderComponent
+    SquadBuilderComponent,
+    TeamCalendarComponent
   ],
   imports: [
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
+    RouterModule,
     FrontofficeRoutingModule,
     SharedModule
   ]

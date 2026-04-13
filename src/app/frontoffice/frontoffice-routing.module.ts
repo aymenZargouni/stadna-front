@@ -11,10 +11,13 @@ import { GamesComponent } from './pages/games/games.component';
 import { GamePlayComponent } from './pages/games/game-play/game-play.component';
 import { FantasyListComponent } from './pages/games/fantasy-list/fantasy-list.component';
 import { SquadBuilderComponent } from './pages/games/squad-builder/squad-builder.component';
+import { TeamCalendarComponent } from './pages/teams/team-calendar/team-calendar.component';
+
 
 const routes: Routes = [
   { path: '', component: HomeComponent },
   { path: 'stadiums', component: StadiumsComponent },
+  { path: 'teams/calendar',  component: TeamCalendarComponent },
   { path: 'teams', component: TeamsComponent },
   { path: 'tournaments', component: TournamentsComponent },
   { path: 'store', component: StoreComponent },
