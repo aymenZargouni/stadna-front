@@ -15,6 +15,10 @@ import { GamePlayComponent } from './pages/games/game-play/game-play.component';
 import { FantasyListComponent } from './pages/games/fantasy-list/fantasy-list.component';
 import { SquadBuilderComponent } from './pages/games/squad-builder/squad-builder.component';
 import { SharedModule } from '../shared/shared.module';
+import { WishlistComponent } from './pages/store/whishlist/whishlist.component';
+import { ProductDetailComponent } from './pages/store/product-detail/product-detail.component';
+import { CartComponent } from './pages/store/cart/cart.component';
+import { AuthModule } from '../auth/auth.module';
 
 @NgModule({
   declarations: [
@@ -28,14 +32,18 @@ import { SharedModule } from '../shared/shared.module';
     GamesComponent,
     GamePlayComponent,
     FantasyListComponent,
-    SquadBuilderComponent
+    SquadBuilderComponent,
+    WishlistComponent,
+    ProductDetailComponent,
+    CartComponent
   ],
   imports: [
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
     FrontofficeRoutingModule,
-    SharedModule
+    SharedModule,
+    AuthModule 
   ]
 })
 export class FrontofficeModule { }

@@ -9,6 +9,7 @@ import { AdminSettingsComponent } from './pages/settings/admin-settings.componen
 import { AdminTeamsComponent } from './pages/teams/admin-teams.component';
 import { AdminTournamentsComponent } from './pages/tournaments/admin-tournaments.component';
 import { AdminStoreComponent } from './pages/store/admin-store.component';
+import { AdminOrdersComponent } from './pages/store/orders/admin-orders.component';
 import { AdminForumComponent } from './pages/forum/admin-forum.component';
 import { AdminUsersComponent } from './pages/users/admin-users.component';
 import { FantasyGameComponent } from './pages/games/fantasy-game/fantasy-game.component';
@@ -26,6 +27,7 @@ const routes: Routes = [
       { path: 'teams', component: AdminTeamsComponent },
       { path: 'tournaments', component: AdminTournamentsComponent },
       { path: 'store', component: AdminStoreComponent },
+      { path: 'orders', component: AdminOrdersComponent },
       { path: 'news', component: AdminNewsComponent },
       { path: 'forum', component: AdminForumComponent },
       { path: 'users', component: AdminUsersComponent },

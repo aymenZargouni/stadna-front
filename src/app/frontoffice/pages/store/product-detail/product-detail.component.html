@@ -1,0 +1,95 @@
+<div class="mx-auto max-w-6xl px-4 py-10">
+  <a routerLink="/store" class="text-xs text-slate-400 hover:text-emerald-300 transition">← Back to store</a>
+
+  @if (loading) {
+    <div class="mt-8 h-96 animate-pulse rounded-2xl bg-white/5"></div>
+  }
+
+  @if (!loading && error) {
+    <p class="mt-8 text-red-300">{{ error }}</p>
+  }
+
+  @if (!loading && product) {
+    <div class="mt-8 grid gap-10 lg:grid-cols-2">
+      <div>
+        <div class="relative aspect-[4/3] overflow-hidden rounded-2xl border border-white/10 bg-slate-900">
+          @if (getStock(); as st) {
+            @if (st.kind !== 'ok') {
+              <span
+                class="absolute left-3 top-3 z-10 max-w-[calc(100%-1.5rem)] truncate rounded-md px-2 py-1 text-xs font-semibold shadow-lg"
+                [ngClass]="st.badgeClass">
+                {{ st.badge }}
+              </span>
+            }
+          }
+          <img
+            [src]="images[activeImageIndex]"
+            (error)="onImgError($event)"
+            class="h-full w-full object-cover"
+            alt="" />
+        </div>
+        @if (images.length > 1) {
+          <div class="mt-3 flex flex-wrap gap-2">
+            @for (img of images; track $index) {
+              <button
+                type="button"
+                (click)="setActiveImage($index)"
+                class="h-16 w-16 overflow-hidden rounded-lg border-2 transition"
+                [class.border-emerald-500]="activeImageIndex === $index"
+                [class.border-transparent]="activeImageIndex !== $index">
+                <img [src]="img" (error)="onImgError($event)" class="h-full w-full object-cover" alt="" />
+              </button>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="text-slate-100">
+        <p class="text-xs uppercase tracking-wide text-emerald-400/90">{{ product.category?.name ?? 'Store' }}</p>
+        <h1 class="mt-2 text-3xl font-bold">{{ product.name }}</h1>
+        <p class="mt-4 text-lg font-semibold text-emerald-300">{{ product.price }} DT</p>
+        <p class="mt-6 whitespace-pre-line text-sm leading-relaxed text-slate-300">{{ product.description }}</p>
+
+        @if (getStock(); as st) {
+          <p
+            class="mt-6 text-sm leading-relaxed"
+            [ngClass]="{
+              'text-slate-300': st.kind === 'ok',
+              'text-amber-200': st.kind === 'low' || st.kind === 'urgent',
+              'text-rose-200': st.kind === 'out'
+            }">
+            {{ st.detail }}
+          </p>
+        }
+
+        @if (authService.isAuthenticated) {
+          <div class="mt-8 flex flex-wrap items-end gap-4">
+            <label class="block">
+              <span class="text-xs text-slate-500">Quantity</span>
+              <input
+                type="number"
+                min="1"
+                [max]="maxQty() || 1"
+                [disabled]="maxQty() < 1"
+                [(ngModel)]="qty"
+                class="mt-1 block w-24 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-slate-100 disabled:opacity-40"
+              />
+            </label>
+            <button
+              type="button"
+              [disabled]="maxQty() < 1"
+              (click)="addToCart()"
+              class="rounded-xl bg-emerald-500 px-6 py-3 text-sm font-semibold text-black hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-40">
+              Add to cart
+            </button>
+          </div>
+        } @else {
+          <p class="mt-8 text-sm text-slate-400">
+            <a routerLink="/login" class="font-medium text-emerald-400 hover:underline">Log in</a>
+            to add this product to your cart.
+          </p>
+        }
+      </div>
+    </div>
+  }
+</div>

@@ -11,6 +11,7 @@ import { AdminTeamsComponent } from './pages/teams/admin-teams.component';
 import { AdminTournamentsComponent } from './pages/tournaments/admin-tournaments.component';
 import { AdminMatchesComponent } from './pages/matches/admin-matches.component';
 import { AdminStoreComponent } from './pages/store/admin-store.component';
+import { AdminOrdersComponent } from './pages/store/orders/admin-orders.component';
 import { AdminNewsComponent } from './pages/news/admin-news.component';
 import { AdminForumComponent } from './pages/forum/admin-forum.component';
 import { AdminUsersComponent } from './pages/users/admin-users.component';
@@ -26,6 +27,7 @@ import { SharedModule } from '../shared/shared.module';
     AdminTournamentsComponent,
     AdminMatchesComponent,
     AdminStoreComponent,
+    AdminOrdersComponent,
     AdminNewsComponent,
     AdminForumComponent,
     AdminUsersComponent,

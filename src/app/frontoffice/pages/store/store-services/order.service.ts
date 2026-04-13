@@ -1,31 +1,25 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Order } from '../store-models/order.model';
+import { API_CONFIG } from '../../../../shared/services/api.config';
+import type { OrderStatus, StoreOrder } from '../store-models/order.model';
 
 @Injectable({ providedIn: 'root' })
 export class OrderService {
-  private apiUrl = 'http://localhost:8081/api/orders';
+  private readonly base = `${API_CONFIG.baseUrl}/orders`;
 
-  constructor(private http: HttpClient) {}
+  constructor(private readonly http: HttpClient) {}
 
-  getAll(): Observable<Order[]> {
-    return this.http.get<Order[]>(this.apiUrl);
+  getAll(): Observable<StoreOrder[]> {
+    return this.http.get<StoreOrder[]>(`${this.base}/getAllOrders`);
   }
 
-  getById(id: number): Observable<Order> {
-    return this.http.get<Order>(`${this.apiUrl}/${id}`);
+  getById(id: number): Observable<StoreOrder> {
+    return this.http.get<StoreOrder>(`${this.base}/getOrderById/${id}`);
   }
 
-  create(order: Order): Observable<Order> {
-    return this.http.post<Order>(this.apiUrl, order);
-  }
-
-  updateStatus(id: number, status: string): Observable<Order> {
-    return this.http.patch<Order>(`${this.apiUrl}/${id}/status`, { status });
-  }
-
-  delete(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/${id}`);
+  /** Safe status update — backend loads line items before save */
+  updateStatus(id: number, status: OrderStatus): Observable<StoreOrder> {
+    return this.http.patch<StoreOrder>(`${this.base}/updateOrderStatus/${id}`, { status });
   }
 }

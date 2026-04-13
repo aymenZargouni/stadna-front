@@ -11,12 +11,14 @@ import { FooterComponent } from './frontoffice/layout/footer/footer.component';
 import { SharedModule } from './shared/shared.module';
 import { AuthTokenInterceptor } from './auth/interceptors/auth-token.interceptor';
 import { AuthModule } from './auth/auth.module';
+import { CartAddFeedbackComponent } from './shared/components/cart-add-feedback/cart-add-feedback.component';
 
 @NgModule({
   declarations: [
     AppComponent,
     NavbarComponent,
-    FooterComponent
+    FooterComponent,
+    CartAddFeedbackComponent
   ],
   imports: [
     BrowserModule,

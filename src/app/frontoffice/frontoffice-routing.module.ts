@@ -11,13 +11,28 @@ import { GamesComponent } from './pages/games/games.component';
 import { GamePlayComponent } from './pages/games/game-play/game-play.component';
 import { FantasyListComponent } from './pages/games/fantasy-list/fantasy-list.component';
 import { SquadBuilderComponent } from './pages/games/squad-builder/squad-builder.component';
+import { WishlistComponent } from './pages/store/whishlist/whishlist.component';
+import { ProductDetailComponent } from './pages/store/product-detail/product-detail.component';
+import { CartComponent } from './pages/store/cart/cart.component';
+import { CheckoutComponent } from './pages/store/checkout/checkout.component';
 
 const routes: Routes = [
   { path: '', component: HomeComponent },
   { path: 'stadiums', component: StadiumsComponent },
   { path: 'teams', component: TeamsComponent },
   { path: 'tournaments', component: TournamentsComponent },
-  { path: 'store', component: StoreComponent },
+  
+  {
+  path: 'store',
+  children: [
+    { path: '', component: StoreComponent },
+    { path: 'wishlist', component: WishlistComponent },
+    { path: 'product/:id', component: ProductDetailComponent },
+    { path: 'cart', component: CartComponent },
+    { path: 'checkout', component: CheckoutComponent }
+  ]
+}
+,
   { path: 'news', component: NewsComponent },
   { path: 'forum', component: ForumComponent },
   { path: 'games', component: GamesComponent },

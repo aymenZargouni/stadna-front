@@ -2,15 +2,21 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Product } from '../store-models/product.model';
+import { API_CONFIG } from '../../../../shared/services/api.config';
 
 @Injectable({ providedIn: 'root' })
 export class ProductService {
-  private apiUrl = 'http://localhost:8081/api/products';
+  private readonly apiUrl = `${API_CONFIG.baseUrl}/products`;
 
   constructor(private http: HttpClient) {}
 
   getAll(): Observable<Product[]> {
     return this.http.get<Product[]>(`${this.apiUrl}/getAllProducts`);
+  }
+
+  /** Public store listing — backend returns available=true only (includes out of stock) */
+  getCatalog(): Observable<Product[]> {
+    return this.http.get<Product[]>(`${this.apiUrl}/catalog`);
   }
 
   getById(id: number): Observable<Product> {
