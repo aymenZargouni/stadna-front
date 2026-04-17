@@ -29,6 +29,11 @@ export interface Match {
   isPrivate?: boolean;
   matchCode?: string;
   description?: string;
+  
+  occurrenceProbability?: number;
+  safetyWarning?: string;
+  recommendedByAi?: boolean;
+  aiScore?: number;
 }
 
 export enum MatchStatus {

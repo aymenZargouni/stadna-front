@@ -31,6 +31,22 @@ export class MatchService {
     return this.http.get<Match[]>(`${this.apiUrl}/casual`);
   }
 
+  // Get recommended matches for a user
+  getRecommendedMatches(userId: number): Observable<Match[]> {
+    return this.http.get<Match[]>(`${API_CONFIG.baseUrl}/recommendations/matches`, {
+      params: { userId: userId.toString() }
+    });
+  }
+
+  // User Profile management
+  getUserProfile(userId: number): Observable<any> {
+    return this.http.get<any>(`${API_CONFIG.baseUrl}/user-profiles/${userId}`);
+  }
+
+  saveUserProfile(profileData: any): Observable<any> {
+    return this.http.post<any>(`${API_CONFIG.baseUrl}/user-profiles/save`, profileData);
+  }
+
   // Create casual match
   createCasualMatch(matchData: {
     matchDate: string;
@@ -40,8 +56,18 @@ export class MatchService {
     description?: string;
     teamName?: string;
     creatorUserId: number;
+    latitude?: number;
+    longitude?: number;
+    address?: string;
   }): Observable<Match> {
     return this.http.post<Match>(`${this.apiUrl}/casual`, matchData);
+  }
+
+  // Log user interaction for AI
+  logInteraction(matchId: number, action: 'VIEWED' | 'JOINED' | 'DECLINED' | 'WISHLISTED'): Observable<void> {
+    const userId = this.authService.session?.userId;
+    if (!userId) return new Observable();
+    return this.http.post<void>(`${API_CONFIG.baseUrl}/interactions/log`, { userId, matchId, action });
   }
 
   // Join casual match
