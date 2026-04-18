@@ -312,6 +312,27 @@
       </div>
     </div>
 
+    <!-- Interactive Stadium Map (Leaflet) -->
+    <div *ngIf="activeTab === 'casual' && !loading"
+      class="mb-8 overflow-hidden rounded-xl border border-slate-700 shadow-2xl relative z-0">
+      <div class="bg-slate-800 p-4 border-b border-slate-700 flex justify-between items-center">
+        <div>
+          <h3 class="text-white font-bold text-lg flex items-center">
+            <svg class="w-5 h-5 mr-2 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+            </svg>
+            Interactive Stadium Explorer
+          </h3>
+          <p class="text-xs text-slate-400 mt-1">Click a marker directly on the map to visualize the pitch and spawn a
+            match.</p>
+        </div>
+      </div>
+      <div id="casualMap" style="height: 400px; width: 100%; z-index: 1;"></div>
+    </div>
+
     <!-- Matches List -->
     <div *ngIf="!loading && !error" class="space-y-4">
       <div *ngIf="matches.length === 0" class="text-center py-8 bg-slate-900/50 rounded-lg border border-white/10">
@@ -362,35 +383,49 @@
         </div>
 
         <!-- Weather & Traffic ML Prediction Alert -->
-        <div *ngIf="activeTab === 'casual' && match.occurrenceProbability !== undefined" class="mb-4 p-3 rounded-lg border flex items-start gap-3"
-             [ngClass]="{
+        <div *ngIf="activeTab === 'casual' && match.occurrenceProbability !== undefined"
+          class="mb-4 p-3 rounded-lg border flex items-start gap-3" [ngClass]="{
                'bg-red-500/10 border-red-500/30': match.safetyWarning === 'DANGER',
                'bg-yellow-500/10 border-yellow-500/30': match.safetyWarning === 'WARNING',
                'bg-green-500/10 border-green-500/30': match.safetyWarning === 'SAFE'
              }">
           <div class="mt-0.5">
-            <svg *ngIf="match.safetyWarning === 'DANGER'" class="w-5 h-5 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
-            <svg *ngIf="match.safetyWarning === 'WARNING'" class="w-5 h-5 text-yellow-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            <svg *ngIf="match.safetyWarning === 'SAFE'" class="w-5 h-5 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <svg *ngIf="match.safetyWarning === 'DANGER'" class="w-5 h-5 text-red-500" fill="none" viewBox="0 0 24 24"
+              stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            <svg *ngIf="match.safetyWarning === 'WARNING'" class="w-5 h-5 text-yellow-500" fill="none"
+              viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <svg *ngIf="match.safetyWarning === 'SAFE'" class="w-5 h-5 text-green-500" fill="none" viewBox="0 0 24 24"
+              stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
           </div>
           <div>
-            <h4 class="font-bold text-sm"
-                [ngClass]="{
+            <h4 class="font-bold text-sm" [ngClass]="{
                   'text-red-400': match.safetyWarning === 'DANGER',
                   'text-yellow-400': match.safetyWarning === 'WARNING',
                   'text-green-400': match.safetyWarning === 'SAFE'
                 }">
-              Model Prediction: {{ (match.occurrenceProbability * 100).toFixed(1) }}% Likelihood
-              <span class="text-[10px] text-slate-500 font-mono ml-2">DEBUG_VERDICT: {{ match.safetyWarning | json }}</span>
+              System Prediction : {{ (match.occurrenceProbability * 100).toFixed(1) }}% Likelihood
+              <span class="text-[10px] text-slate-500 font-mono ml-2">DEBUG_VERDICT: {{ match.safetyWarning | json
+                }}</span>
             </h4>
             <p class="text-xs text-slate-300 mt-1" *ngIf="match.safetyWarning === 'DANGER'">
-              <span class="font-bold text-red-400">❌ Impossible to undergo: Cancel advised.</span> High probability of extreme weather or traffic disruptions.
+              <span class="font-bold text-red-400">❌ Impossible to undergo: Cancel advised.</span> High probability of
+              extreme weather disruptions.
             </p>
-             <p class="text-xs text-slate-300 mt-1" *ngIf="match.safetyWarning === 'WARNING'">
-              <span class="font-bold text-yellow-400">⚠️ Proceed with caution.</span> Warning: Rain or heavy traffic is expected to impact the location.
+            <p class="text-xs text-slate-300 mt-1" *ngIf="match.safetyWarning === 'WARNING'">
+              <span class="font-bold text-yellow-400">⚠️ Proceed with caution.</span> Warning: Rain is expected to
+              impact the location.
             </p>
-             <p class="text-xs text-slate-300 mt-1" *ngIf="match.safetyWarning === 'SAFE'">
-              <span class="font-bold text-green-400">✅ All Clear.</span> Atmospheric and traffic conditions are ideal for the match.
+            <p class="text-xs text-slate-300 mt-1" *ngIf="match.safetyWarning === 'SAFE'">
+              <span class="font-bold text-green-400">✅ All Clear.</span> Atmospheric conditions are ideal for the match.
             </p>
           </div>
         </div>
@@ -565,3 +600,7 @@
       </div>
     </div>
   </div>
+
+
+  <app-chat></app-chat>
+</div>

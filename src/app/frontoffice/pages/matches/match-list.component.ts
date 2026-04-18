@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, AfterViewInit, ViewChild, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -9,6 +9,9 @@ import { Match, MatchType, SkillLevel } from '../../../shared/models/match.model
 import { Team } from '../../../shared/models/team.model';
 import { ChatModule } from '../../../shared/components/chat/chat.module';
 import { ChatComponent } from '../../../shared/components/chat/chat.component';
+import * as L from 'leaflet';
+import { StadiumService } from '../../../shared/services/stadium.service';
+import { Stadium } from '../../../shared/models/stadium.model';
 
 @Component({
   selector: 'app-match-list',
@@ -17,12 +20,17 @@ import { ChatComponent } from '../../../shared/components/chat/chat.component';
   templateUrl: './match-list.component.html',
   styleUrls: ['./match-list.component.css']
 })
-export class MatchListComponent implements OnInit {
+export class MatchListComponent implements OnInit, AfterViewInit {
   matches: Match[] = [];
   teams: Team[] = [];
   loading = true;
   error: string | null = null;
   currentUserId: number | null = null;
+  
+  // Leaflet Map Logic
+  map: L.Map | undefined;
+  markerGroup: L.LayerGroup | undefined;
+  stadiums: Stadium[] = [];
   
   @ViewChild(ChatComponent) chatComponent!: ChatComponent;
   
@@ -76,6 +84,7 @@ export class MatchListComponent implements OnInit {
   constructor(
     public matchService: MatchService, 
     private teamService: TeamService,
+    private stadiumService: StadiumService,
     private authService: AuthService,
     private cdr: ChangeDetectorRef
   ) {}
@@ -87,14 +96,149 @@ export class MatchListComponent implements OnInit {
     this.loadUserJoinedMatches();
   }
 
+  ngAfterViewInit(): void {
+    if (this.activeTab === 'casual') {
+      setTimeout(() => {
+        this.initMap();
+        this.loadStadiumsForMap();
+      }, 500);
+    }
+  }
+
   switchTab(tab: 'official' | 'casual'): void {
     this.activeTab = tab;
     if (tab === 'casual') {
       this.checkUserProfile();
       this.loadCasualMatches();
+      setTimeout(() => {
+        if (!this.map) {
+          this.initMap();
+        }
+        this.loadStadiumsForMap();
+      }, 500);
     } else {
       this.loadMatches();
     }
+  }
+
+  // Leaflet Geography Implementation
+  initMap(): void {
+    const mapElement = document.getElementById('casualMap');
+    if (mapElement && !this.map) {
+      this.map = L.map('casualMap').setView([36.8065, 10.1815], 11); // Default to Tunis
+
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '© OpenStreetMap contributors'
+      }).addTo(this.map);
+    }
+  }
+
+  loadStadiumsForMap(): void {
+    this.stadiumService.getAllStadiums().subscribe({
+      next: (stadiums) => {
+        this.stadiums = stadiums;
+        if (this.map) {
+          this.plotStadiumsOnMap();
+        }
+      },
+      error: (err) => console.error("Failed to load map stadiums", err)
+    });
+  }
+
+  plotStadiumsOnMap(): void {
+    if (!this.map) return;
+
+    if (this.markerGroup) {
+      this.markerGroup.clearLayers();
+    } else {
+      this.markerGroup = L.layerGroup().addTo(this.map);
+    }
+
+    this.stadiums.forEach(stadium => {
+      if (stadium.latitude && stadium.longitude) {
+        
+        // Epsilon mathematical tolerance to handle Java Double to JS Number conversion variances
+        const activeMatch = this.matches.find(m => {
+          if (m.status === 'SCHEDULED') {
+            console.log(`Checking match ${m.id} against stadium ${stadium.name}`);
+            console.log(`Match coords: [${m.latitude}, ${m.longitude}] | Stadium coords: [${stadium.latitude}, ${stadium.longitude}]`);
+          }
+          return m.status === 'SCHEDULED' && 
+                 m.latitude !== undefined && m.longitude !== undefined &&
+                 Math.abs(m.latitude - stadium.latitude!) < 0.0001 && 
+                 Math.abs(m.longitude - stadium.longitude!) < 0.0001;
+        });
+
+        const hasActiveMatch = !!activeMatch;
+        const color = hasActiveMatch ? '#22c55e' : '#3b82f6'; // Green-500 or Blue-500
+
+        const markerIcon = L.divIcon({
+          className: 'custom-div-icon',
+          html: `<div style="background-color: ${color}; width: 22px; height: 22px; border-radius: 50%; border: 3px solid white; box-shadow: 0 0 5px rgba(0,0,0,0.5);"></div>`,
+          iconSize: [22, 22],
+          iconAnchor: [11, 11]
+        });
+
+        const marker = L.marker([stadium.latitude, stadium.longitude], { icon: markerIcon }).addTo(this.markerGroup!);
+        
+        if (hasActiveMatch) {
+          marker.bindPopup(`
+            <div class="text-center p-2">
+              <h3 class="font-bold text-lg text-slate-800">${stadium.name}</h3>
+              <p class="text-xs font-bold text-green-600 mb-2">⚽ Active Match is Live Here!</p>
+              <button id="stadium-btn-${stadium.id}" class="mt-2 bg-green-600 hover:bg-green-700 text-white text-xs font-bold py-1 px-4 rounded w-full">
+                Join Match
+              </button>
+            </div>
+          `);
+
+          marker.on('popupopen', () => {
+            const btn = document.getElementById(`stadium-btn-${stadium.id}`);
+            if (btn) {
+              btn.addEventListener('click', () => {
+                // If they click map join, assume they want to play Against the creator (away side)
+                this.openJoinCasualMatch(activeMatch, 'away');
+              });
+            }
+          });
+        } else {
+          marker.bindPopup(`
+            <div class="text-center p-2">
+              <h3 class="font-bold text-lg text-slate-800">${stadium.name}</h3>
+              <p class="text-xs text-slate-500 mb-2">${stadium.location}</p>
+              <p class="text-sm font-semibold text-blue-600">${stadium.pricePerHour} TND / hr</p>
+              <button id="stadium-btn-${stadium.id}" class="mt-3 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold py-1 px-4 rounded w-full">
+                Create Match Here
+              </button>
+            </div>
+          `);
+
+          marker.on('popupopen', () => {
+            const btn = document.getElementById(`stadium-btn-${stadium.id}`);
+            if (btn) {
+              btn.addEventListener('click', () => {
+                this.openCreateCasualMatchPreFilled(stadium);
+              });
+            }
+          });
+        }
+      }
+    });
+  }
+
+  openCreateCasualMatchPreFilled(stadium: Stadium): void {
+    if (!this.authService.isAuthenticated) {
+      alert('Please login to create a casual match');
+      return;
+    }
+    
+    // Auto-fill coordinates from the Clicked Stadium Pin!
+    this.showCreateCasualMatch = true;
+    this.casualMatchForm.address = stadium.name + ', ' + stadium.location;
+    this.casualMatchForm.latitude = stadium.latitude;
+    this.casualMatchForm.longitude = stadium.longitude;
+    this.cdr.detectChanges();
   }
 
   checkUserProfile(): void {
@@ -162,6 +306,12 @@ export class MatchListComponent implements OnInit {
         // We need to notify our reactive streams that matches have changed
         this.loadUserJoinedMatches(); 
         this.loading = false;
+        
+        // Asynchronous synchronization: Matches finished loading, refresh the map markers!
+        if (this.stadiums.length > 0 && this.map) {
+          this.plotStadiumsOnMap();
+        }
+
         console.log('Casual matches loaded (Ranked by AI):', this.matches);
       },
       error: (err) => {
@@ -233,6 +383,12 @@ export class MatchListComponent implements OnInit {
         this.closeCreateCasualMatch();
         // Reload teams to include the newly created team
         this.loadTeams();
+        
+        // Re-calculate all Pins to turn the just-booked Stadium marker to green instantly!
+        if (this.map) {
+          this.plotStadiumsOnMap();
+        }
+
         // Open chat for the new team after teams have loaded
         if (createdMatch.homeTeamId && createdMatch.homeTeamId !== 1) {
           setTimeout(() => {
@@ -244,8 +400,20 @@ export class MatchListComponent implements OnInit {
         alert('Casual match created successfully! You have automatically joined the home team.');
       },
       error: (err) => {
-        alert('Failed to create casual match');
         console.error('Error creating casual match:', err);
+        let errorMsg = 'Failed to create casual match';
+        
+        // Extract the explicit Java runtime exception message if it flowed through the Spring Boot ErrorHandler
+        if (err.error && typeof err.error.message === 'string' && err.error.message.includes('LOCATION_BOOKED')) {
+          errorMsg = err.error.message;
+        } else if (err.error && typeof err.error === 'string' && err.error.includes('LOCATION_BOOKED')) {
+          errorMsg = err.error;
+        } else if (err.message && err.message.includes('LOCATION_BOOKED')) {
+          errorMsg = err.message;
+        }
+        
+        // Show the strict time-collision alert overlay instead of a generic failure
+        alert(errorMsg);
       }
     });
   }

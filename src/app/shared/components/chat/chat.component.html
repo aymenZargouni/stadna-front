@@ -9,143 +9,160 @@
   </svg>
 </button>
 
-=<div class="chat-panel" *ngIf="isOpen">
-=  <div class="chat-header">
-    <span class="chat-title" *ngIf="currentTeamId || currentMatchId">Match Chat</span>
-    <span class="chat-title" *ngIf="!currentTeamId && !currentMatchId">Chats</span>
-    <button class="back-button" *ngIf="currentTeamId || currentMatchId" (click)="backToChatList()" title="Back to chats">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <polyline points="15 18 9 12 15 6"></polyline>
-      </svg>
-    </button>
-    <button class="close-button" (click)="closeChat()">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+<div class="chat-panel" *ngIf="isOpen">
+  <!-- Header Section -->
+  <div class="chat-header">
+    <div class="header-content">
+      <button class="icon-btn back-btn" *ngIf="currentTeamId || currentMatchId" (click)="backToChatList()" aria-label="Back to chats">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </button>
+      
+      <div class="header-info">
+        <h3 class="title" *ngIf="currentTeamId || currentMatchId">
+          {{ currentTeamId ? 'Team Chat' : 'Match Chat' }}
+        </h3>
+        <h3 class="title" *ngIf="!currentTeamId && !currentMatchId">Conversations</h3>
+        <span class="status-indicator" *ngIf="currentTeamId || currentMatchId">
+          <span class="dot"></span> Online
+        </span>
+      </div>
+    </div>
+
+    <button class="icon-btn close-btn" (click)="closeChat()" aria-label="Close chat">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
         <line x1="18" y1="6" x2="6" y2="18"></line>
         <line x1="6" y1="6" x2="18" y2="18"></line>
       </svg>
     </button>
   </div>
 
-  <div *ngIf="!currentTeamId && !currentMatchId" class="chat-list">
-    <div *ngIf="joinedChats.size === 0" class="no-chat-selected">
-      <p>Join a match to start chatting</p>
-    </div>
-    <div *ngFor="let entry of joinedChats | keyvalue" class="chat-list-item" (click)="switchToMatchChat(entry.key)">
-      <div class="chat-list-icon">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+  <!-- Chat List View -->
+  <div *ngIf="!currentTeamId && !currentMatchId" class="chat-list-container">
+    <div *ngIf="joinedChats.size === 0" class="empty-state">
+      <div class="empty-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M21 15.5a2.5 2.5 0 0 1-2.5 2.5H7l-4 4V4.5a2.5 2.5 0 0 1 2.5-2.5h14a2.5 2.5 0 0 1 2.5 2.5v11z"></path>
         </svg>
       </div>
-      <div class="chat-list-info">
-        <span class="chat-list-name">Match {{ entry.key }}</span>
-        <span class="chat-list-team">Team {{ entry.value.teamId }}</span>
+      <h4>No Active Chats</h4>
+      <p>Join a match to start coordinating with your teammates.</p>
+    </div>
+
+    <div class="chat-items">
+      <div *ngFor="let entry of joinedChats | keyvalue" 
+           class="chat-card" 
+           (click)="switchToMatchChat(entry.key)">
+        <div class="card-avatar">
+          <div class="avatar-bg">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+              <line x1="8" y1="21" x2="16" y2="21"></line>
+              <line x1="12" y1="17" x2="12" y2="21"></line>
+            </svg>
+          </div>
+          <span class="active-pulse"></span>
+        </div>
+        <div class="card-content">
+          <div class="card-header">
+            <span class="match-name">Match #{{ entry.key }}</span>
+          </div>
+          <span class="team-badge">Team #{{ entry.value.teamId }}</span>
+        </div>
+        <div class="chevron">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- Messages Container -->
-  <div *ngIf="currentTeamId || currentMatchId" class="messages-container" id="messages-container">
-    <div 
-      *ngFor="let message of messages" 
-      class="message"
-      [ngClass]="getMessageTypeClass(message)">
+  <!-- Messages View -->
+  <div *ngIf="currentTeamId || currentMatchId" class="messages-viewport" id="messages-container">
+    <div *ngFor="let message of messages; let i = index" 
+         class="message-row"
+         [ngClass]="getMessageTypeClass(message)">
       
       <!-- System Message -->
-      <div *ngIf="message.type === 'system' || message.messageType === 'SYSTEM'" class="system-content">
-        <span class="system-icon">⚡</span>
-        <span class="system-text">{{ message.content }}</span>
+      <div *ngIf="message.type === 'system' || message.messageType === 'SYSTEM'" class="system-chip">
+        <span class="label">{{ message.content }}</span>
       </div>
 
       <!-- User Message -->
-      <div *ngIf="message.type !== 'system' && message.messageType !== 'SYSTEM'" class="user-content"
-           [class.own-message]="message.senderId === currentUserId">
-        <div class="message-header">
-          <span class="sender-name">{{ getSenderName(message) }}</span>
-          <span class="message-time">{{ message.timestamp | date:'shortTime' }}</span>
-        </div>
-        <div class="message-body">
-          <!-- Text Message -->
-          <div *ngIf="message.type === 'text' || message.messageType === 'TEXT'" class="text-message">
-            {{ message.content }}
+      <ng-container *ngIf="message.type !== 'system' && message.messageType !== 'SYSTEM'">
+        <div class="message-group" [class.self]="isSelf(message)">
+          <div class="sender-info" *ngIf="!isSelf(message)">
+             <span class="name">{{ getSenderName(message) }}</span>
           </div>
-          
-          <!-- Audio Message -->
-          <div *ngIf="message.type === 'audio' || message.type === 'team_audio' || message.type === 'match_audio' || message.messageType === 'AUDIO'" class="audio-message">
-            <div class="audio-container">
-              <div class="audio-icon">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
-                  <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
-                </svg>
+          <div class="bubble-wrapper">
+            <div class="bubble">
+              <!-- Text -->
+              <div *ngIf="message.type === 'text' || message.messageType === 'TEXT'" class="text-content">
+                {{ message.content }}
               </div>
-              <div class="waveform">
-                <div class="wave-bar"></div>
-                <div class="wave-bar"></div>
-                <div class="wave-bar"></div>
-                <div class="wave-bar"></div>
-                <div class="wave-bar"></div>
-                <div class="wave-bar"></div>
-                <div class="wave-bar"></div>
-                <div class="wave-bar"></div>
-                <div class="wave-bar"></div>
-                <div class="wave-bar"></div>
-                <div class="wave-bar"></div>
-                <div class="wave-bar"></div>
-                <div class="wave-bar"></div>
-                <div class="wave-bar"></div>
-                <div class="wave-bar"></div>
+              
+              <!-- Audio -->
+              <div *ngIf="message.type === 'audio' || message.type === 'team_audio' || message.type === 'match_audio' || message.messageType === 'AUDIO'" class="audio-content">
+                <div class="audio-player-ui" *ngIf="message.audioUrl">
+                  <div class="play-btn" (click)="toggleAudio(audioPlayer)">
+                    <svg *ngIf="audioPlayer.paused" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                    <svg *ngIf="!audioPlayer.paused" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+                  </div>
+                  <div class="visualizer" [class.playing]="!audioPlayer.paused">
+                    <div class="bar" *ngFor="let b of [1,2,3,4,5,6,7,8,9,10]"></div>
+                  </div>
+                  <audio #audioPlayer [src]="message.audioUrl" controls></audio>
+                </div>
               </div>
-              <audio *ngIf="message.audioUrl" [src]="message.audioUrl" controls class="audio-player"></audio>
             </div>
+            <span class="timestamp">{{ message.timestamp | date:'HH:mm' }}</span>
           </div>
         </div>
-      </div>
+      </ng-container>
     </div>
   </div>
 
-  <!-- Message Input -->
-  <div *ngIf="currentTeamId || currentMatchId" class="message-input-container">
-    <div class="input-group">
+  <!-- Footer Input Area -->
+  <div *ngIf="currentTeamId || currentMatchId" class="chat-footer">
+    <div class="input-container" [class.recording]="isRecording">
       <input 
         type="text" 
-        class="message-input"
         [(ngModel)]="newMessage"
         (keypress)="onKeyPress($event)"
-        placeholder="Type a message..."
+        placeholder="{{ isRecording ? 'Recording audio...' : 'Type a message...' }}"
         [disabled]="isRecording">
       
-      <button 
-        class="audio-button"
-        [class.recording]="isRecording"
-        (mousedown)="startRecording()"
-        (mouseup)="stopRecording()"
-        (touchstart)="startRecording(); $event.preventDefault()"
-        (touchend)="stopRecording()"
-        title="Hold to record">
-        <svg *ngIf="!isRecording" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
-          <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
-        </svg>
-        <svg *ngIf="isRecording" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-          <rect x="6" y="6" width="12" height="12" rx="2"/>
-        </svg>
-      </button>
+      <div class="actions">
+        <button 
+          class="audio-btn"
+          [class.active]="isRecording"
+          (mousedown)="startRecording()"
+          (mouseup)="stopRecording()"
+          (touchstart)="startRecording(); $event.preventDefault()"
+          (touchend)="stopRecording()"
+          title="Hold to record">
+          <svg *ngIf="!isRecording" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+            <line x1="12" y1="19" x2="12" y2="23"></line>
+            <line x1="8" y1="23" x2="16" y2="23"></line>
+          </svg>
+          <div *ngIf="isRecording" class="stop-icon"></div>
+        </button>
 
-      <button 
-        class="send-button"
-        (click)="sendMessage()"
-        [disabled]="!newMessage.trim() || isRecording"
-        title="Send">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <line x1="22" y1="2" x2="11" y2="13"></line>
-          <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-        </svg>
-      </button>
-    </div>
-
-    <div *ngIf="isRecording" class="recording-indicator">
-      <span class="recording-dot"></span>
-      Recording... Release to stop
+        <button 
+          class="send-btn"
+          (click)="sendMessage()"
+          [disabled]="!newMessage.trim() || isRecording"
+          [class.active]="newMessage.trim() && !isRecording">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+        </button>
+      </div>
     </div>
   </div>
 </div>

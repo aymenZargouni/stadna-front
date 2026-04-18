@@ -1,6 +1,7 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { ChatService, ChatMessage } from '../../services/chat.service';
 import { AuthService } from '../../../auth/services/auth.service';
+import { MatchService } from '../../services/match.service';
 
 @Component({
   selector: 'app-chat',
@@ -29,28 +30,26 @@ export class ChatComponent implements OnInit, OnDestroy {
     }
   }
 
-  // Switch to a specific match chat
   public switchToMatchChat(matchId: number): void {
     const chatInfo = this.joinedChats.get(matchId);
     if (chatInfo) {
       this.currentMatchId = chatInfo.matchId;
-      this.currentTeamId = chatInfo.teamId;
+      this.currentTeamId = null; // Ensure we send messages to the MATCH, not the TEAM
       this.isOpen = true;
       this.messages = [];
       this.saveChatState();
       
-      // Subscribe to both team and match channels
-      this.chatService.subscribeToTeam(chatInfo.teamId);
+      // Subscribe to match channel
       this.chatService.subscribeToMatch(chatInfo.matchId);
       
       // Load chat history
-      this.chatService.getTeamChatHistory(chatInfo.teamId).subscribe(
+      this.chatService.getMatchChatHistory(chatInfo.matchId).subscribe(
         (messages: ChatMessage[]) => {
           this.messages = messages;
           this.scrollToBottom();
         },
         (error: any) => {
-          console.error('Error loading team chat history:', error);
+          console.error('Error loading match chat history:', error);
         }
       );
     }
@@ -58,7 +57,8 @@ export class ChatComponent implements OnInit, OnDestroy {
 
   constructor(
     private chatService: ChatService,
-    private authService: AuthService
+    private authService: AuthService,
+    private matchService: MatchService
   ) {}
 
   ngOnInit(): void {
@@ -100,6 +100,9 @@ export class ChatComponent implements OnInit, OnDestroy {
       
       // Restore chat state from localStorage
       this.restoreChatState();
+      
+      // Sync actual match participation
+      this.syncJoinedChats();
     }
   }
 
@@ -299,12 +302,31 @@ export class ChatComponent implements OnInit, OnDestroy {
   // Toggle chat panel
   toggleChat(): void {
     this.isOpen = !this.isOpen;
-    // When opening, clear current IDs to show chat list
+    // When opening, reset to chat list view and sync matches
     if (this.isOpen) {
       this.currentTeamId = null;
       this.currentMatchId = null;
       this.messages = [];
+      this.syncJoinedChats();
     }
+  }
+
+  // Sync actual match participation from server
+  public syncJoinedChats(): void {
+    if (!this.currentUserId) return;
+
+    this.matchService.getUserJoinedMatches(this.currentUserId).subscribe({
+      next: (joined) => {
+        // Clear previous and rebuild based on actual server state
+        const freshChats = new Map<number, { matchId: number; teamId: number }>();
+        joined.forEach(item => {
+          freshChats.set(item.matchId, { matchId: item.matchId, teamId: item.teamId });
+        });
+        this.joinedChats = freshChats;
+        this.saveChatState();
+      },
+      error: (err) => console.error('Failed to sync joined chats:', err)
+    });
   }
 
   // Back to chat list (deselect current chat)
@@ -322,27 +344,52 @@ export class ChatComponent implements OnInit, OnDestroy {
     this.saveChatState();
   }
 
+  // Check if message is from current user
+  isSelf(message: any): boolean {
+    const senderId = message.senderId || message.sender?.id;
+    return senderId === this.currentUserId;
+  }
+
   // Get message type class
-  getMessageTypeClass(message: ChatMessage): string {
+  getMessageTypeClass(message: any): string {
     if (message.type === 'system' || message.messageType === 'SYSTEM') {
       return 'system-message';
     }
-    if (message.senderId === this.currentUserId) {
+    if (this.isSelf(message)) {
       return 'user-message own-message';
     }
     return 'user-message';
   }
 
   // Get message sender name
-  getSenderName(message: ChatMessage): string {
+  getSenderName(message: any): string {
     if (message.type === 'system' || message.messageType === 'SYSTEM') {
       return 'System';
     }
     // Check if message is from current user
-    if (message.senderId === this.currentUserId) {
+    if (this.isSelf(message)) {
       return this.currentUsername || 'You';
     }
-    return message.sender?.username || 'User ' + (message.senderId || 'Unknown');
+    const senderId = message.senderId || message.sender?.id;
+    // Priority: Explicit senderUsername > Nested sender object > Fallback
+    return message.senderUsername || message.sender?.username || 'User ' + (senderId || 'Unknown');
+  }
+
+  // Toggle audio playback
+  toggleAudio(audio: HTMLAudioElement): void {
+    if (audio.paused) {
+      // Pause all other audio elements first for better UX
+      const allAudios = document.querySelectorAll('audio');
+      allAudios.forEach(a => {
+        if (a !== audio) {
+          a.pause();
+          a.currentTime = 0;
+        }
+      });
+      audio.play();
+    } else {
+      audio.pause();
+    }
   }
 
   // Scroll to bottom of messages
@@ -386,9 +433,9 @@ export class ChatComponent implements OnInit, OnDestroy {
         if (state.joinedChats) {
           this.joinedChats = new Map(state.joinedChats);
         }
-        // Restore IDs but don't auto-open - user must click to open
-        this.currentTeamId = state.currentTeamId;
-        this.currentMatchId = state.currentMatchId;
+        // Force list view on start by not restoring active IDs
+        this.currentTeamId = null;
+        this.currentMatchId = null;
       } catch (e) {
         console.error('Error restoring chat state:', e);
       }

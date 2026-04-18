@@ -34,6 +34,8 @@ export interface Match {
   safetyWarning?: string;
   recommendedByAi?: boolean;
   aiScore?: number;
+  latitude?: number;
+  longitude?: number;
 }
 
 export enum MatchStatus {

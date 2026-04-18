@@ -9,6 +9,7 @@ export interface ChatMessage {
   content: string;
   audioUrl?: string;
   senderId?: number;
+  senderUsername?: string;
   timestamp?: string;
   messageType?: string;
   sender?: {
@@ -37,7 +38,7 @@ export class ChatService {
       return;
     }
 
-    this.ws = new WebSocket('ws://localhost:8081/ws');
+    this.ws = new WebSocket(`ws://localhost:8081/ws?userId=${userId}`);
 
     this.ws.onopen = () => {
       console.log('Connected to chat WebSocket');
