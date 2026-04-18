@@ -1,3 +1,5 @@
+import {TeamMember} from './team-member.model';
+
 export interface Team {
   id?: number;
   name: string;
@@ -9,7 +11,11 @@ export interface Team {
   };
 
   creationDate?: string;
-
-  status?: 'ACTIVE' | 'IN_MATCH' | 'CLOSED';
+  status?: string;
   matchId?: number;
+  latitude?: number;
+  longitude?: number;
+  strength?: string;
+  members?: TeamMember[];
+
 }
