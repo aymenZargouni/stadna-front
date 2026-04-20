@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
+import { AuthGuard } from '../auth/guards/auth.guard';
 import { HomeComponent } from './pages/home/home.component';
 import { StadiumsComponent } from './pages/stadiums/stadiums.component';
 import { TeamsComponent } from './pages/teams/teams.component';
@@ -29,7 +30,13 @@ const routes: Routes = [
     { path: 'wishlist', component: WishlistComponent },
     { path: 'product/:id', component: ProductDetailComponent },
     { path: 'cart', component: CartComponent },
-    { path: 'checkout', component: CheckoutComponent }
+    { path: 'checkout', component: CheckoutComponent },
+    {
+      path: 'orders',
+      canMatch: [AuthGuard],
+      loadComponent: () =>
+        import('./pages/store/my-orders/my-orders.component').then((m) => m.MyOrdersComponent)
+    }
   ]
 }
 ,

@@ -7,37 +7,53 @@
   >
     <button
       type="button"
-      class="absolute inset-0 bg-slate-950/75 backdrop-blur-sm"
+      class="absolute inset-0 bg-slate-950/80 backdrop-blur-md transition-opacity"
       (click)="close()"
       aria-label="Close"
     ></button>
 
     <div
-      class="relative z-10 w-full max-w-md overflow-hidden rounded-2xl border border-emerald-500/30 bg-slate-900 shadow-2xl shadow-black/60 ring-1 ring-white/10"
+      class="relative z-10 w-full max-w-md overflow-hidden rounded-3xl border border-white/10 bg-slate-900/95 shadow-2xl shadow-emerald-500/10 ring-1 ring-emerald-500/20"
     >
-      <div class="border-b border-white/10 bg-gradient-to-r from-emerald-600/25 to-slate-900 px-5 py-4">
-        <p id="cart-add-title" class="text-lg font-semibold text-white">Added to your cart</p>
-        <p class="mt-1 text-sm text-slate-300">
-          <span class="font-medium text-emerald-200">{{ productName }}</span>
-          @if (quantity > 1) {
-            <span> · ×{{ quantity }}</span>
-          }
-        </p>
+      <div
+        class="relative overflow-hidden border-b border-white/10 bg-gradient-to-br from-emerald-600/30 via-emerald-900/20 to-slate-900 px-6 py-5"
+      >
+        <div
+          class="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-emerald-400/20 blur-2xl"
+          aria-hidden="true"
+        ></div>
+        <div class="relative flex items-start gap-4">
+          <div
+            class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-emerald-500/20 text-2xl ring-1 ring-emerald-400/30"
+            aria-hidden="true"
+          >
+            ✓
+          </div>
+          <div class="min-w-0 flex-1">
+            <p id="cart-add-title" class="text-lg font-bold tracking-tight text-white">Added to cart</p>
+            <p class="mt-1.5 text-sm leading-relaxed text-slate-300">
+              <span class="font-semibold text-emerald-200">{{ productName }}</span>
+              @if (quantity > 1) {
+                <span class="text-slate-400"> · ×{{ quantity }}</span>
+              }
+            </p>
+          </div>
+        </div>
       </div>
-      <div class="space-y-3 px-5 py-4 text-sm text-slate-300">
-        <p>Review items or keep browsing ?</p>
-        <div class="flex flex-col gap-2 sm:flex-row sm:justify-end">
+      <div class="space-y-4 px-6 py-5">
+        <p class="text-sm text-slate-400">Keep shopping or review your cart.</p>
+        <div class="flex flex-col gap-2.5 sm:flex-row sm:justify-end">
           <button
             type="button"
             (click)="close()"
-            class="rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 font-medium text-slate-100 hover:bg-white/10"
+            class="order-2 rounded-2xl border border-white/15 bg-white/5 px-4 py-3 text-sm font-semibold text-slate-100 transition hover:bg-white/10 sm:order-1"
           >
             Continue shopping
           </button>
           <button
             type="button"
             (click)="goToCart()"
-            class="rounded-xl bg-emerald-500 px-4 py-2.5 font-semibold text-slate-950 hover:bg-emerald-400"
+            class="order-1 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 px-5 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/25 transition hover:from-emerald-400 hover:to-teal-400 sm:order-2"
           >
             View cart
           </button>

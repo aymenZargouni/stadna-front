@@ -19,6 +19,7 @@ import { WishlistComponent } from './pages/store/whishlist/whishlist.component';
 import { ProductDetailComponent } from './pages/store/product-detail/product-detail.component';
 import { CartComponent } from './pages/store/cart/cart.component';
 import { AuthModule } from '../auth/auth.module';
+import { RecommendedProductsComponent } from './pages/store/recommended-products/recommended-products.component';
 
 @NgModule({
   declarations: [
@@ -35,7 +36,8 @@ import { AuthModule } from '../auth/auth.module';
     SquadBuilderComponent,
     WishlistComponent,
     ProductDetailComponent,
-    CartComponent
+    CartComponent,
+    RecommendedProductsComponent
   ],
   imports: [
     CommonModule,

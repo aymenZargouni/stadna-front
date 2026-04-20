@@ -6,6 +6,7 @@ import { CartAddFeedbackService } from '../../../../shared/services/cart-add-fee
 import { AuthService } from '../../../../auth/services/auth.service';
 import { Product } from '../store-models/product.model';
 import { canPurchase, stockUi, type StockUi } from '../../../../shared/utils/store-stock';
+import { ProductViewHistoryService } from '../store-services/product-view-history.service';
 
 @Component({
   selector: 'app-product-detail',
@@ -25,7 +26,8 @@ export class ProductDetailComponent implements OnInit {
     private readonly productService: ProductService,
     private readonly cartService: CartService,
     private readonly cartFeedback: CartAddFeedbackService,
-    readonly authService: AuthService
+    readonly authService: AuthService,
+    private readonly productViewHistoryService: ProductViewHistoryService
   ) {}
 
   ngOnInit(): void {
@@ -53,6 +55,9 @@ export class ProductDetailComponent implements OnInit {
           return;
         }
         this.product = p;
+        if (p.id != null) {
+          this.productViewHistoryService.record(p.id);
+        }
         this.loading = false;
         this.qty = 1;
       },

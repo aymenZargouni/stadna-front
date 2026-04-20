@@ -14,6 +14,11 @@ export class OrderService {
     return this.http.get<StoreOrder[]>(`${this.base}/getAllOrders`);
   }
 
+  /** Authenticated customer — placed orders (no open carts). */
+  getMine(): Observable<StoreOrder[]> {
+    return this.http.get<StoreOrder[]>(`${this.base}/mine`);
+  }
+
   getById(id: number): Observable<StoreOrder> {
     return this.http.get<StoreOrder>(`${this.base}/getOrderById/${id}`);
   }
@@ -21,5 +26,10 @@ export class OrderService {
   /** Safe status update — backend loads line items before save */
   updateStatus(id: number, status: OrderStatus): Observable<StoreOrder> {
     return this.http.patch<StoreOrder>(`${this.base}/updateOrderStatus/${id}`, { status });
+  }
+
+  /** Admin only — removes order (line items cascade on server). */
+  delete(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.base}/deleteOrder/${id}`);
   }
 }
