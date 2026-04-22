@@ -10,11 +10,14 @@ import { Team } from '../../../shared/models/team.model';
 import { TournamentFormComponent } from './tournament-form.component';
 import { TournamentBracketComponent } from './tournament-bracket.component';
 import { TournamentLeagueTableComponent } from './tournament-league-table.component';
+import { AlertService } from '../../../shared/services/alert.service';
+import { AlertModalComponent } from '../../../shared/components/alert-modal/alert-modal.component';
+import { ConfirmModalComponent } from '../../../shared/components/confirm-modal/confirm-modal.component';
 
 @Component({
   selector: 'app-admin-tournaments',
   standalone: true,
-  imports: [CommonModule, RouterLink, TournamentFormComponent, TournamentBracketComponent, TournamentLeagueTableComponent],
+  imports: [CommonModule, RouterLink, TournamentFormComponent, TournamentBracketComponent, TournamentLeagueTableComponent, AlertModalComponent, ConfirmModalComponent],
   templateUrl: './admin-tournaments.component.html',
   styleUrl: './admin-tournaments.component.css'
 })
@@ -33,8 +36,9 @@ export class AdminTournamentsComponent implements OnInit {
   constructor(
     private tournamentService: TournamentService,
     private matchService: MatchService,
-    private teamService: TeamService
-  ) {}
+    private teamService: TeamService,
+    private alertService: AlertService
+  ) { }
 
   ngOnInit(): void {
     this.loadData();
@@ -43,7 +47,7 @@ export class AdminTournamentsComponent implements OnInit {
   loadData(): void {
     this.loading = true;
     this.error = null;
-    
+
     // Load tournaments, matches, and teams in parallel
     Promise.all([
       this.tournamentService.getAll().toPromise(),
@@ -99,19 +103,21 @@ export class AdminTournamentsComponent implements OnInit {
     return team?.name || `Team ${teamId}`;
   }
 
-  deleteTournament(tournament: Tournament): void {
+  async deleteTournament(tournament: Tournament): Promise<void> {
     if (!tournament.id) {
       console.error('Tournament ID is undefined');
       return;
     }
-    
-    if (confirm('Are you sure you want to delete this tournament?')) {
+
+    const confirmed = await this.alertService.confirm('Delete Tournament', 'Are you sure you want to delete this tournament? This action cannot be undone.');
+    if (confirmed) {
       this.tournamentService.delete(tournament.id).subscribe({
         next: () => {
           this.tournaments = this.tournaments.filter(t => t.id !== tournament.id);
+          this.alertService.showAlert('Deleted', 'Tournament deleted successfully', 'success');
         },
         error: (err) => {
-          alert('Failed to delete tournament');
+          this.alertService.showAlert('Error', 'Failed to delete tournament');
           console.error('Error deleting tournament:', err);
         }
       });
@@ -126,9 +132,10 @@ export class AdminTournamentsComponent implements OnInit {
           this.tournaments = this.tournaments.map(t => t.id === updatedTournament.id ? updatedTournament : t);
           this.showCreateForm = false;
           this.editingTournament = null;
+          this.alertService.showAlert('Updated', 'Tournament updated successfully', 'success');
         },
         error: (err) => {
-          alert('Failed to update tournament');
+          this.alertService.showAlert('Update Failed', 'Failed to update tournament');
           console.error('Error updating tournament:', err);
         }
       });
@@ -138,9 +145,10 @@ export class AdminTournamentsComponent implements OnInit {
         next: (newTournament) => {
           this.tournaments.push(newTournament);
           this.showCreateForm = false;
+          this.alertService.showAlert('Success', 'New tournament created successfully', 'success');
         },
         error: (err) => {
-          alert('Failed to create tournament');
+          this.alertService.showAlert('Creation Failed', 'Failed to create tournament');
           console.error('Error creating tournament:', err);
         }
       });
@@ -149,7 +157,7 @@ export class AdminTournamentsComponent implements OnInit {
 
   onGenerateTournament(event: { tournament: Tournament, config: any }): void {
     console.log('Generating tournament:', event);
-    
+
     // First save the tournament, then generate the structure
     if (this.editingTournament) {
       // Update existing and then generate
@@ -158,7 +166,7 @@ export class AdminTournamentsComponent implements OnInit {
           this.generateTournamentStructure(updatedTournament.id!, event.config);
         },
         error: (err) => {
-          alert('Failed to update tournament before generation');
+          this.alertService.showAlert('Error', 'Failed to update tournament before generation');
           console.error('Error:', err);
         }
       });
@@ -170,7 +178,7 @@ export class AdminTournamentsComponent implements OnInit {
           this.generateTournamentStructure(newTournament.id!, event.config);
         },
         error: (err) => {
-          alert('Failed to create tournament before generation');
+          this.alertService.showAlert('Error', 'Failed to create tournament before generation');
           console.error('Error:', err);
         }
       });
@@ -182,16 +190,16 @@ export class AdminTournamentsComponent implements OnInit {
     this.tournamentService.generate(tournamentId, config).subscribe({
       next: (generatedTournament) => {
         // Update the tournament in the list
-        this.tournaments = this.tournaments.map(t => 
+        this.tournaments = this.tournaments.map(t =>
           t.id === generatedTournament.id ? generatedTournament : t
         );
-        alert(`Tournament generated successfully! ${config.type === 'KNOCKOUT' ? 'Knockout bracket' : 'League schedule'} created with ${config.teamIds?.length || 0} teams.`);
+        this.alertService.showAlert('Generated', `Tournament generated successfully! ${config.type === 'KNOCKOUT' ? 'Knockout bracket' : 'League schedule'} created with ${config.teamIds?.length || 0} teams.`, 'success');
         this.showCreateForm = false;
         this.editingTournament = null;
         this.loadData();
       },
       error: (err) => {
-        alert('Failed to generate tournament structure');
+        this.alertService.showAlert('Generation Failed', 'Failed to generate tournament structure');
         console.error('Error generating tournament:', err);
       }
     });

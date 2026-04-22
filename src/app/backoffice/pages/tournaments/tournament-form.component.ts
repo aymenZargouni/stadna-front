@@ -6,6 +6,7 @@ import { Match } from '../../../shared/models/match.model';
 import { Team } from '../../../shared/models/team.model';
 import { TeamService } from '../../../shared/services/team.service';
 import { TournamentService } from '../../../shared/services/tournament.service';
+import { AlertService } from '../../../shared/services/alert.service';
 
 @Component({
   selector: 'app-tournament-form',
@@ -57,7 +58,12 @@ export class TournamentFormComponent {
     this.selectedTeamIds = [];
   }
 
-  constructor(private fb: FormBuilder, private teamService: TeamService, private tournamentService: TournamentService) {
+  constructor(
+    private fb: FormBuilder, 
+    private teamService: TeamService, 
+    private tournamentService: TournamentService,
+    private alertService: AlertService
+  ) {
     this.tournamentForm = this.fb.group({
       name: ['', [Validators.required, Validators.maxLength(100)]],
       startDate: ['', [Validators.required, this.createDateValidator('startDate')]],
@@ -122,19 +128,20 @@ export class TournamentFormComponent {
     this.cancel.emit();
   }
 
-  generateTournament(): void {
+  async generateTournament(): Promise<void> {
     if (this.tournamentForm.invalid) {
       this.tournamentForm.markAllAsTouched();
       return;
     }
 
     if (this.selectedTeamIds.length < 2) {
-      alert('Please select at least 2 teams to generate the tournament.');
+      this.alertService.showAlert('Selection Error', 'Please select at least 2 teams to generate the tournament.');
       return;
     }
 
     const teamCount = this.selectedTeamIds.length;
-    if (!confirm(`This will generate a ${this.tournamentForm.value.type} tournament with ${teamCount} teams. Continue?`)) {
+    const confirmed = await this.alertService.confirm('Generate Tournament', `This will generate a ${this.tournamentForm.value.type} tournament with ${teamCount} teams. Continue?`);
+    if (!confirmed) {
       return;
     }
 

@@ -72,4 +72,10 @@ export class TournamentService {
   generate(id: number, config: { type: string, numberOfTeams: number }): Observable<Tournament> {
     return this.http.post<Tournament>(`${this.apiUrl}/${id}/generate`, config);
   }
+
+  // Update Match Score (ADMIN only)
+  updateMatchScore(matchId: number, homeScore: number, awayScore: number): Observable<any> {
+    const url = `${API_CONFIG.baseUrl}/tournament-matches/${matchId}/score`;
+    return this.http.put(url, { homeScore, awayScore });
+  }
 }

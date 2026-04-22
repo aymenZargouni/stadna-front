@@ -12,11 +12,13 @@ import { ChatComponent } from '../../../shared/components/chat/chat.component';
 import * as L from 'leaflet';
 import { StadiumService } from '../../../shared/services/stadium.service';
 import { Stadium } from '../../../shared/models/stadium.model';
+import { AlertService } from '../../../shared/services/alert.service';
+import { AlertModalComponent } from '../../../shared/components/alert-modal/alert-modal.component';
 
 @Component({
   selector: 'app-match-list',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule, ChatModule],
+  imports: [CommonModule, RouterLink, FormsModule, ChatModule, AlertModalComponent],
   templateUrl: './match-list.component.html',
   styleUrls: ['./match-list.component.css']
 })
@@ -57,7 +59,7 @@ export class MatchListComponent implements OnInit, AfterViewInit {
     latitude: 0,
     longitude: 0,
     address: '',
-    maxDistanceKm: 50
+    stadiumId: null as number | null
   };
 
   // User Preference Onboarding
@@ -65,7 +67,6 @@ export class MatchListComponent implements OnInit, AfterViewInit {
   preferenceForm: any = {
     skillLevel: SkillLevel.BEGINNER,
     preferredPosition: 'CM',
-    maxDistanceKm: 25,
     latitude: 36.8065, // Default to Tunis
     longitude: 10.1815
   };
@@ -86,6 +87,7 @@ export class MatchListComponent implements OnInit, AfterViewInit {
     private teamService: TeamService,
     private stadiumService: StadiumService,
     private authService: AuthService,
+    public alertService: AlertService,
     private cdr: ChangeDetectorRef
   ) {}
 
@@ -96,53 +98,53 @@ export class MatchListComponent implements OnInit, AfterViewInit {
     this.loadUserJoinedMatches();
   }
 
-  ngAfterViewInit(): void {
-    if (this.activeTab === 'casual') {
-      setTimeout(() => {
-        this.initMap();
-        this.loadStadiumsForMap();
-      }, 500);
-    }
-  }
-
   switchTab(tab: 'official' | 'casual'): void {
     this.activeTab = tab;
     if (tab === 'casual') {
-      this.checkUserProfile();
       this.loadCasualMatches();
+      // Wait for DOM to update with map-container
       setTimeout(() => {
         if (!this.map) {
           this.initMap();
+          this.loadStadiums();
+        } else {
+          this.map.invalidateSize();
         }
-        this.loadStadiumsForMap();
-      }, 500);
+      }, 100);
     } else {
       this.loadMatches();
     }
   }
 
-  // Leaflet Geography Implementation
-  initMap(): void {
-    const mapElement = document.getElementById('casualMap');
-    if (mapElement && !this.map) {
-      this.map = L.map('casualMap').setView([36.8065, 10.1815], 11); // Default to Tunis
-
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-        attribution: '© OpenStreetMap contributors'
-      }).addTo(this.map);
-    }
+  get minMatchDate(): string {
+    const now = new Date();
+    // Format: YYYY-MM-DDThh:mm
+    return now.toISOString().slice(0, 16);
   }
 
-  loadStadiumsForMap(): void {
+  ngAfterViewInit(): void {
+    // Initial load for whichever tab is default
+    if (this.activeTab === 'casual') {
+      this.initMap();
+      this.loadStadiums();
+    }
+    this.checkUserProfile();
+  }
+
+  initMap(): void {
+    this.map = L.map('map-container').setView([36.8065, 10.1815], 13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap contributors'
+    }).addTo(this.map);
+  }
+
+  loadStadiums(): void {
     this.stadiumService.getAllStadiums().subscribe({
-      next: (stadiums) => {
+      next: (stadiums: Stadium[]) => {
         this.stadiums = stadiums;
-        if (this.map) {
-          this.plotStadiumsOnMap();
-        }
+        this.plotStadiumsOnMap();
       },
-      error: (err) => console.error("Failed to load map stadiums", err)
+      error: (err: any) => console.error('Error loading stadiums:', err)
     });
   }
 
@@ -160,10 +162,6 @@ export class MatchListComponent implements OnInit, AfterViewInit {
         
         // Epsilon mathematical tolerance to handle Java Double to JS Number conversion variances
         const activeMatch = this.matches.find(m => {
-          if (m.status === 'SCHEDULED') {
-            console.log(`Checking match ${m.id} against stadium ${stadium.name}`);
-            console.log(`Match coords: [${m.latitude}, ${m.longitude}] | Stadium coords: [${stadium.latitude}, ${stadium.longitude}]`);
-          }
           return m.status === 'SCHEDULED' && 
                  m.latitude !== undefined && m.longitude !== undefined &&
                  Math.abs(m.latitude - stadium.latitude!) < 0.0001 && 
@@ -183,23 +181,39 @@ export class MatchListComponent implements OnInit, AfterViewInit {
         const marker = L.marker([stadium.latitude, stadium.longitude], { icon: markerIcon }).addTo(this.markerGroup!);
         
         if (hasActiveMatch) {
+          const isCreator = activeMatch.creatorUserId === this.currentUserId;
+          const isParticipant = this.hasUserParticipated(activeMatch.id!);
+          
           marker.bindPopup(`
             <div class="text-center p-2">
               <h3 class="font-bold text-lg text-slate-800">${stadium.name}</h3>
               <p class="text-xs font-bold text-green-600 mb-2">⚽ Active Match is Live Here!</p>
-              <button id="stadium-btn-${stadium.id}" class="mt-2 bg-green-600 hover:bg-green-700 text-white text-xs font-bold py-1 px-4 rounded w-full">
-                Join Match
-              </button>
+              ${isParticipant ? 
+                `<div class="mt-2 inline-flex items-center px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-bold border border-green-200">
+                  ✓ Participated
+                </div>` :
+                isCreator ?
+                `<div class="mb-2">
+                   <p class="text-[10px] font-semibold text-slate-500 italic mb-1">You created this match</p>
+                   <button id="stadium-btn-${stadium.id}" class="bg-green-600 hover:bg-green-700 text-white text-xs font-bold py-1 px-4 rounded w-full">
+                     Join Back
+                   </button>
+                 </div>` :
+                `<button id="stadium-btn-${stadium.id}" class="mt-2 bg-green-600 hover:bg-green-700 text-white text-xs font-bold py-1 px-4 rounded w-full">
+                  Join Match
+                </button>`
+              }
             </div>
           `);
 
           marker.on('popupopen', () => {
-            const btn = document.getElementById(`stadium-btn-${stadium.id}`);
-            if (btn) {
-              btn.addEventListener('click', () => {
-                // If they click map join, assume they want to play Against the creator (away side)
-                this.openJoinCasualMatch(activeMatch, 'away');
-              });
+            if (!isParticipant) {
+              const btn = document.getElementById(`stadium-btn-${stadium.id}`);
+              if (btn) {
+                btn.addEventListener('click', () => {
+                  this.openJoinCasualMatch(activeMatch, 'home');
+                });
+              }
             }
           });
         } else {
@@ -229,34 +243,49 @@ export class MatchListComponent implements OnInit, AfterViewInit {
 
   openCreateCasualMatchPreFilled(stadium: Stadium): void {
     if (!this.authService.isAuthenticated) {
-      alert('Please login to create a casual match');
+      this.alertService.showAlert('Access Denied', 'Please login to create a casual match');
       return;
     }
     
-    // Auto-fill coordinates from the Clicked Stadium Pin!
+    // Auto-fill coordinates and stadium ID from the Clicked Stadium Pin!
     this.showCreateCasualMatch = true;
+    this.casualMatchForm.stadiumId = stadium.id || null;
     this.casualMatchForm.address = stadium.name + ', ' + stadium.location;
-    this.casualMatchForm.latitude = stadium.latitude;
-    this.casualMatchForm.longitude = stadium.longitude;
+    this.casualMatchForm.latitude = stadium.latitude!;
+    this.casualMatchForm.longitude = stadium.longitude!;
     this.cdr.detectChanges();
   }
 
   checkUserProfile(): void {
-    if (!this.currentUserId || !this.authService.isAuthenticated) return;
+    console.log('[MatchList] Checking user profile. currentUserId:', this.currentUserId, 'isAuthenticated:', this.authService.isAuthenticated);
+    if (!this.currentUserId || !this.authService.isAuthenticated) {
+      console.log('[MatchList] Skipping profile check - user not identified or not authenticated');
+      return;
+    }
     
     this.matchService.getUserProfile(this.currentUserId).subscribe({
       next: (profile) => {
-        console.log('User profile found:', profile);
-        // If profile exists, don't show modal
+        console.log('[MatchList] User profile found:', profile);
       },
       error: (err) => {
-        // If profile not found (404), show onboarding modal
         if (err.status === 404) {
+          console.log('[MatchList] User profile not found (404), opening preference onboarding');
           this.showPreferenceModal = true;
           this.tryGetGeolocation();
+          this.cdr.detectChanges();
+        } else {
+          console.error('[MatchList] Error checking user profile:', err);
         }
       }
     });
+  }
+
+  openPreferences(): void {
+    this.showPreferenceModal = true;
+    if (!this.preferenceForm.latitude || this.preferenceForm.latitude === 36.8065) {
+      this.tryGetGeolocation();
+    }
+    this.cdr.detectChanges();
   }
 
   tryGetGeolocation(): void {
@@ -270,23 +299,19 @@ export class MatchListComponent implements OnInit, AfterViewInit {
   }
 
   savePreferences(): void {
-    if (!this.currentUserId) return;
-
     const profileData = {
-      userId: this.currentUserId,
+      userId: this.currentUserId!,
       ...this.preferenceForm
     };
-
     this.matchService.saveUserProfile(profileData).subscribe({
-      next: (savedProfile) => {
-        console.log('Profile saved to DB:', savedProfile);
+      next: () => {
         this.showPreferenceModal = false;
-        alert('Preferences saved! Your matches are now personalized based on your location and skill.');
-        this.loadCasualMatches(); // Reload to apply ranking
+        this.loadCasualMatches(); // Reload with recommendations
+        this.alertService.showAlert('Success', 'Preferences saved successfully!', 'success');
       },
       error: (err) => {
-        console.error('Error saving profile:', err);
-        alert('Failed to save preferences. Please try again.');
+        console.error('Error saving preferences:', err);
+        this.alertService.showAlert('Error', 'Failed to save preferences');
       }
     });
   }
@@ -295,7 +320,6 @@ export class MatchListComponent implements OnInit, AfterViewInit {
     this.loading = true;
     this.error = null;
     
-    // If user is logged in, use the AI recommendation service
     const fetch$ = this.currentUserId 
       ? this.matchService.getRecommendedMatches(this.currentUserId)
       : this.matchService.getCasualMatches();
@@ -303,11 +327,9 @@ export class MatchListComponent implements OnInit, AfterViewInit {
     fetch$.subscribe({
       next: (matches) => {
         this.matches = matches;
-        // We need to notify our reactive streams that matches have changed
         this.loadUserJoinedMatches(); 
         this.loading = false;
         
-        // Asynchronous synchronization: Matches finished loading, refresh the map markers!
         if (this.stadiums.length > 0 && this.map) {
           this.plotStadiumsOnMap();
         }
@@ -324,10 +346,25 @@ export class MatchListComponent implements OnInit, AfterViewInit {
 
   openCreateCasualMatch(): void {
     if (!this.authService.isAuthenticated) {
-      alert('Please login to create a casual match');
+      this.alertService.showAlert('Access Denied', 'Please login to create a casual match');
       return;
     }
+    
+    // Ensure stadiums are loaded
+    if (this.stadiums.length === 0) {
+      this.loadStadiums();
+    }
+    
     this.showCreateCasualMatch = true;
+  }
+
+  onStadiumChange(): void {
+    const stadium = this.stadiums.find(s => s.id === this.casualMatchForm.stadiumId);
+    if (stadium) {
+      this.casualMatchForm.address = stadium.name + ', ' + stadium.location;
+      this.casualMatchForm.latitude = stadium.latitude!;
+      this.casualMatchForm.longitude = stadium.longitude!;
+    }
   }
 
   closeCreateCasualMatch(): void {
@@ -342,28 +379,13 @@ export class MatchListComponent implements OnInit, AfterViewInit {
       latitude: 0,
       longitude: 0,
       address: '',
-      maxDistanceKm: 50
+      stadiumId: null
     };
   }
 
   submitCreateCasualMatch(): void {
-    if (!this.casualMatchForm.matchDate) {
-      alert('Please select a match date and time');
-      return;
-    }
-
-    if (!this.casualMatchForm.teamName) {
-      alert('Please enter a team name');
-      return;
-    }
-
-    if (this.casualMatchForm.isPrivate && !this.casualMatchForm.matchCode) {
-      alert('Please enter a match code for this private match');
-      return;
-    }
-
-    if (!this.currentUserId) {
-      alert('You must be logged in to create a match');
+    if (!this.casualMatchForm.matchDate || !this.casualMatchForm.teamName) {
+      this.alertService.showAlert('Validation Error', 'Please fill in all required fields (date and home team name)');
       return;
     }
 
@@ -376,51 +398,44 @@ export class MatchListComponent implements OnInit, AfterViewInit {
       next: (createdMatch) => {
         this.matches = [createdMatch, ...this.matches]; // Force reference change so UI repaints list
         
-        // INSTANT UI SYNC: Register User A as joined to Home Team (Team ID 1 is creator fallback)
         const homeId = createdMatch.homeTeamId || 1;
         this.joinedTeams = { ...this.joinedTeams, [createdMatch.id!]: homeId };
         
         this.closeCreateCasualMatch();
-        // Reload teams to include the newly created team
         this.loadTeams();
         
-        // Re-calculate all Pins to turn the just-booked Stadium marker to green instantly!
         if (this.map) {
           this.plotStadiumsOnMap();
         }
 
-        // Open chat for the new team after teams have loaded
         if (createdMatch.homeTeamId && createdMatch.homeTeamId !== 1) {
           setTimeout(() => {
             this.chatComponent.openChatForMatch(createdMatch.id, createdMatch.homeTeamId);
-          }, 1500); // Give teams time to load
+          }, 1500); 
         }
         
-        this.cdr.detectChanges(); // Force UI update instantly
-        alert('Casual match created successfully! You have automatically joined the home team.');
+        this.cdr.detectChanges(); 
+        this.alertService.showAlert('Success', 'Casual match created successfully! You have automatically joined the home team.', 'success');
       },
       error: (err) => {
         console.error('Error creating casual match:', err);
         let errorMsg = 'Failed to create casual match';
+        let errorTitle = 'Booking Failed';
         
-        // Extract the explicit Java runtime exception message if it flowed through the Spring Boot ErrorHandler
-        if (err.error && typeof err.error.message === 'string' && err.error.message.includes('LOCATION_BOOKED')) {
-          errorMsg = err.error.message;
-        } else if (err.error && typeof err.error === 'string' && err.error.includes('LOCATION_BOOKED')) {
-          errorMsg = err.error;
-        } else if (err.message && err.message.includes('LOCATION_BOOKED')) {
-          errorMsg = err.message;
+        if (err.error && typeof err.error.message === 'string') {
+          if (err.error.message.includes('LOCATION_BOOKED')) errorMsg = "Another active match is already scheduled at this stadium during this time block.";
+          if (err.error.message.includes('USER_CONFLICT')) errorMsg = "You are already participating in another match within a 2-hour window of this time.";
+          if (err.error.message.includes('PAST_DATE')) errorMsg = "Cannot create a match in the past. Please select a future date and time.";
         }
         
-        // Show the strict time-collision alert overlay instead of a generic failure
-        alert(errorMsg);
+        this.alertService.showAlert(errorTitle, errorMsg);
       }
     });
   }
 
   openJoinCasualMatch(match: Match, side: 'home' | 'away'): void {
     if (!this.authService.isAuthenticated) {
-      alert('Please log in to join a match');
+      this.alertService.showAlert('Access Denied', 'Please log in to join a match');
       return;
     }
 
@@ -428,109 +443,87 @@ export class MatchListComponent implements OnInit, AfterViewInit {
     this.joinCasualMatchForm.side = side;
     this.joinCasualMatchForm.matchCode = '';
     
-    // Check if the side being joined already has a team by checking real names rather than hardcoded IDs
+    // Check if the side being joined already has a team by checking real names 
     const isHome = side === 'home';
     const teamId = isHome ? match.homeTeamId : match.awayTeamId;
     
     let hasTeam = false;
     if (teamId) {
       const team = this.teams.find(t => t.id === teamId);
-      // If team exists and its name isn't generic 'Home/Away Team', it's a real created team
       if (team && team.name !== 'Home Team' && team.name !== 'Away Team') {
         hasTeam = true;
       }
     }
     
-    // Logic: If team exists, force 'join' mode.
-    if (hasTeam) {
-      this.joinCasualMatchForm.teamOption = 'join';
-      this.joinCasualMatchForm.existingTeamId = teamId!;
-    } else {
-      this.joinCasualMatchForm.teamOption = 'create';
-    }
-    
+    this.joinCasualMatchForm.teamOption = hasTeam ? 'join' : 'create';
     this.joinCasualMatchForm.teamName = '';
+    this.joinCasualMatchForm.existingTeamId = teamId || 0;
+    
     this.showJoinCasualMatch = true;
+    this.cdr.detectChanges();
   }
 
   closeJoinCasualMatch(): void {
     this.showJoinCasualMatch = false;
-    this.joinCasualMatchForm = {
-      matchId: 0,
-      side: 'home',
-      matchCode: '',
-      teamOption: 'create',
-      teamName: '',
-      existingTeamId: 0
-    };
   }
 
   submitJoinCasualMatch(): void {
-    if (this.joinCasualMatchForm.matchCode === '' && this.isCurrentMatchPrivate) {
-      alert('Please enter the match code for this private match');
+    const isCreating = this.joinCasualMatchForm.teamOption === 'create';
+    const teamName = this.joinCasualMatchForm.teamName;
+
+    if (isCreating && !teamName) {
+      this.alertService.showAlert('Validation Error', 'Please provide a name for your team');
       return;
     }
-
-    // Skip team name validation if side already has an existing team
-    if (!this.sideHasExistingTeam && this.joinCasualMatchForm.teamOption === 'create' && !this.joinCasualMatchForm.teamName) {
-      alert('Please enter a team name');
-      return;
-    }
-
-    const teamName = this.joinCasualMatchForm.teamOption === 'create' ? this.joinCasualMatchForm.teamName : undefined;
-
-    console.log('Joining casual match with teamName:', teamName);
-    console.log('Joining side:', this.joinCasualMatchForm.side);
-    console.log('Side has existing team:', this.sideHasExistingTeam);
 
     this.matchService.joinCasualMatch(
       this.joinCasualMatchForm.matchId,
       this.joinCasualMatchForm.side,
-      this.joinCasualMatchForm.matchCode || undefined,
-      this.sideHasExistingTeam ? undefined : teamName
+      this.joinCasualMatchForm.matchCode,
+      isCreating ? undefined : teamName
     ).subscribe({
       next: (updatedMatch) => {
-        console.log('Updated match received:', updatedMatch);
-        console.log('Home team ID:', updatedMatch.homeTeamId);
-        console.log('Away team ID:', updatedMatch.awayTeamId);
-        
         const index = this.matches.findIndex(m => m.id === this.joinCasualMatchForm.matchId);
         if (index !== -1) {
           this.matches[index] = updatedMatch;
-          this.matches = [...this.matches]; // Force reference change for reactivity
+          this.matches = [...this.matches]; 
         }
         
-        // Get the team ID based on which side the user joined
         const joinedTeamId = this.joinCasualMatchForm.side === 'home' ? updatedMatch.homeTeamId : updatedMatch.awayTeamId;
+        this.joinedTeams = { ...this.joinedTeams, [this.joinCasualMatchForm.matchId]: (joinedTeamId || 1) };
         
-        // Only set team ID if it's a valid team ID (not 1 or 2 which are placeholders)
-        if (joinedTeamId && joinedTeamId !== 1 && joinedTeamId !== 2) {
-          // Update state for INSTANT reactivity
-          this.joinedTeams = { ...this.joinedTeams, [this.joinCasualMatchForm.matchId]: joinedTeamId };
-          
-          // Open chat for the joined team
-          const teamIdToUse = joinedTeamId;
-          setTimeout(() => {
-            this.chatComponent.openChatForMatch(updatedMatch.id, teamIdToUse);
-          }, 500);
-        }
-        
-        // Reload teams to include newly created teams
-        if (teamName && !this.sideHasExistingTeam) {
-          console.log('Reloading teams after creating team:', teamName);
+        if (isCreating) {
           this.loadTeams();
         }
         
-        // Log the join interaction
         this.matchService.logInteraction(this.joinCasualMatchForm.matchId, 'JOINED').subscribe();
         
+        // RE-PLOT MAP to update participation badges
+        if (this.map) {
+          this.plotStadiumsOnMap();
+        }
+        
         this.closeJoinCasualMatch();
-        this.cdr.detectChanges(); // Force UI update
-        alert(`You joined the ${this.joinCasualMatchForm.side} team!`);
+        this.cdr.detectChanges(); 
+        this.alertService.showAlert('Joined', `You joined the ${this.joinCasualMatchForm.side} team!`, 'success');
       },
       error: (err) => {
-        const errorMessage = err.error?.message || err.message || 'Failed to join match. Please try again.';
-        alert(errorMessage);
+        let errorMsg = 'Failed to join match. Please try again.';
+        let errorTitle = 'Join Failed';
+
+        if (err.error && typeof err.error.message === 'string') {
+          const msg = err.error.message;
+          if (msg.includes('ALREADY_PARTICIPATING')) {
+            errorMsg = "You are already a participant in this match.";
+            // Rectify out-of-sync UI state immediately
+            this.joinedTeams = { ...this.joinedTeams, [this.joinCasualMatchForm.matchId]: 1 };
+            this.cdr.detectChanges();
+          }
+          else if (msg.includes('USER_CONFLICT')) errorMsg = "You are already participating in another match within a 2-hour window of this time.";
+          else if (msg.includes('CREATOR_RESTRICTION')) errorMsg = "You are the creator of this match and are already in the home team.";
+        }
+
+        this.alertService.showAlert(errorTitle, errorMsg);
         console.error('Error joining casual match:', err);
       }
     });
@@ -549,65 +542,43 @@ export class MatchListComponent implements OnInit, AfterViewInit {
   }
 
   get hasExistingTeams(): boolean {
-    return (this.currentJoinMatch?.homeTeamId !== null && this.currentJoinMatch?.homeTeamId !== 1) ||
-           (this.currentJoinMatch?.awayTeamId !== null && this.currentJoinMatch?.awayTeamId !== 2);
+    if (!this.currentJoinMatch) return false;
+    return !!(this.currentJoinMatch.homeTeamId || this.currentJoinMatch.awayTeamId);
   }
 
   get sideHasExistingTeam(): boolean {
     if (!this.currentJoinMatch) return false;
-    
-    const isHome = this.joinCasualMatchForm.side === 'home';
-    const teamId = isHome ? this.currentJoinMatch.homeTeamId : this.currentJoinMatch.awayTeamId;
-    
+    const teamId = this.joinCasualMatchForm.side === 'home' ? this.currentJoinMatch.homeTeamId : this.currentJoinMatch.awayTeamId;
     if (!teamId) return false;
-    
-    // A side has a team if we found it in the DB and it's not a generic placeholder
     const team = this.teams.find(t => t.id === teamId);
-    if (team && team.name !== 'Home Team' && team.name !== 'Away Team') {
-      return true;
-    }
-    
-    return false;
+    return !!(team && team.name !== 'Home Team' && team.name !== 'Away Team');
   }
 
   get homeTeamName(): string {
-    if (this.currentJoinMatch?.homeTeamId && this.currentJoinMatch.homeTeamId !== 1) {
-      return this.getTeamName(this.currentJoinMatch.homeTeamId);
-    }
-    return '';
+    return this.getTeamNameForMatch(this.currentJoinMatch || undefined, true);
   }
 
   get awayTeamName(): string {
-    if (this.currentJoinMatch?.awayTeamId && this.currentJoinMatch.awayTeamId !== 2) {
-      return this.getTeamName(this.currentJoinMatch.awayTeamId);
-    }
-    return '';
+    return this.getTeamNameForMatch(this.currentJoinMatch || undefined, false);
   }
 
   get homeTeamIdValue(): number {
-    return this.currentJoinMatch?.homeTeamId && this.currentJoinMatch.homeTeamId !== 1 
-      ? this.currentJoinMatch.homeTeamId 
-      : 0;
+    return this.currentJoinMatch ? this.currentJoinMatch.homeTeamId : 0;
   }
 
   get awayTeamIdValue(): number {
-    return this.currentJoinMatch?.awayTeamId && this.currentJoinMatch.awayTeamId !== 2 
-      ? this.currentJoinMatch.awayTeamId 
-      : 0;
+    return this.currentJoinMatch ? this.currentJoinMatch.awayTeamId : 0;
   }
 
   getCurrentUserId(): void {
-    // Get current user from auth service
     const currentUser = this.authService.session;
-    console.log('MatchList - AuthService session:', currentUser);
-    console.log('MatchList - AuthService session userId:', currentUser?.userId);
-    console.log('MatchList - Is authenticated:', this.authService.isAuthenticated);
+    console.log('[MatchList] Syncing user session:', currentUser);
     
     if (currentUser && this.authService.isAuthenticated) {
       this.currentUserId = currentUser.userId;
-      console.log('MatchList - Set currentUserId to:', this.currentUserId);
+      // Re-check profile now that we have the ID
+      this.checkUserProfile();
     } else {
-      console.log('MatchList - No authenticated user found');
       this.currentUserId = null;
     }
   }
@@ -615,31 +586,16 @@ export class MatchListComponent implements OnInit, AfterViewInit {
   loadMatches(): void {
     this.loading = true;
     this.error = null;
-    
-    console.log('Loading matches...');
     this.matchService.getAll().subscribe({
       next: (matches) => {
-        // Filter for official matches only
         this.matches = matches.filter(m => m.matchType !== 'CASUAL');
         this.loading = false;
         console.log('Matches loaded successfully:', this.matches);
-        console.log('Number of matches loaded:', this.matches.length);
-        console.log('Matches content:', JSON.stringify(this.matches, null, 2));
-        
-        // Debug team IDs in matches
-        this.matches.forEach((match, index) => {
-          console.log(`Match ${index + 1} (ID: ${match.id}):`);
-          console.log(`  Home Team ID: ${match.homeTeamId}`);
-          console.log(`  Away Team ID: ${match.awayTeamId}`);
-          console.log(`  Resolved Home Team Name: ${this.getTeamName(match.homeTeamId)}`);
-          console.log(`  Resolved Away Team Name: ${this.getTeamName(match.awayTeamId)}`);
-        });
       },
       error: (err) => {
         this.error = 'Failed to load matches. Please try again later.';
         this.loading = false;
         console.error('Error loading matches:', err);
-        console.error('Matches loading error details:', err.message, err.status, err.url);
       }
     });
   }
@@ -650,57 +606,38 @@ export class MatchListComponent implements OnInit, AfterViewInit {
       next: (teams) => {
         this.teams = teams;
         console.log('Teams loaded successfully:', teams);
-        console.log('Number of teams loaded:', teams.length);
-        console.log('Teams array content:', JSON.stringify(teams, null, 2));
-        
-        // Log team IDs for debugging
-        teams.forEach(team => {
-          console.log(`Team ID: ${team.id}, Name: ${team.name}`);
-        });
       },
       error: (err) => {
         console.error('Error loading teams:', err);
-        console.error('Teams loading error details:', err.message, err.status, err.url);
       }
     });
   }
 
   loadUserJoinedMatches(): void {
-    if (!this.currentUserId) {
-      console.log('No current user, skipping loadUserJoinedMatches');
-      return;
-    }
+    if (!this.currentUserId) return;
 
-    console.log(`Loading joined matches for user ${this.currentUserId}...`);
     this.matchService.getUserJoinedMatches(this.currentUserId).subscribe({
       next: (joinedMatches) => {
-        console.log('User joined matches loaded:', joinedMatches);
-        
-        // Populate the joinedTeams Object
         const newJoinedTeams: { [key: number]: number } = {};
         joinedMatches.forEach(item => {
-          newJoinedTeams[item.matchId] = item.teamId;
+          if (item.matchId) {
+            newJoinedTeams[Number(item.matchId)] = Number(item.teamId);
+          }
         });
         this.joinedTeams = newJoinedTeams;
-        this.cdr.detectChanges(); // Ensure the top bar paints when data arrives
-        
-        console.log('joinedTeams Map populated:', this.joinedTeams);
+        this.cdr.detectChanges(); 
+        console.log('[MatchList] Local participation state updated:', this.joinedTeams);
         console.log('Participated matches count:', this.getUserParticipatedMatches().length);
       },
-      error: (err) => {
-        console.error('Error loading user joined matches:', err);
-      }
+      error: (err) => console.error('Error loading user joined matches:', err)
     });
   }
 
-  // Search and Filter Methods
   onSearch(): void {
-    console.log('Searching for team:', this.searchTerm);
     if (this.searchTerm.trim()) {
       this.matchService.searchByTeamName(this.searchTerm).subscribe({
         next: (matches) => {
           this.matches = matches;
-          console.log('Search results:', matches);
         },
         error: (err) => {
           console.error('Search error:', err);
@@ -708,39 +645,19 @@ export class MatchListComponent implements OnInit, AfterViewInit {
         }
       });
     } else {
-      // If search is cleared, reload all matches
       this.loadMatches();
     }
   }
 
   onFilterChange(): void {
-    console.log('Filter changed:', {
-      status: this.selectedStatus,
-      availability: this.selectedAvailability
-    });
-    
     const filters: any = {};
+    if (this.selectedStatus) filters.status = this.selectedStatus;
+    if (this.selectedAvailability === 'available' || this.selectedAvailability === 'full') filters.availability = this.selectedAvailability;
     
-    if (this.selectedStatus) {
-      filters.status = this.selectedStatus;
-    }
-    
-    if (this.selectedAvailability === 'available' || this.selectedAvailability === 'full') {
-      filters.availability = this.selectedAvailability;
-    }
-    
-    // Only call API if we have filters, otherwise load all
     if (Object.keys(filters).length > 0 || this.searchTerm) {
-      // If search term exists, add it to filters
-      if (this.searchTerm) {
-        filters.teamSearch = this.searchTerm;
-      }
-      
+      if (this.searchTerm) filters.teamSearch = this.searchTerm;
       this.matchService.getMatchesWithFilters(filters).subscribe({
-        next: (matches) => {
-          this.matches = matches;
-          console.log('Filtered matches:', matches);
-        },
+        next: (matches) => this.matches = matches,
         error: (err) => {
           console.error('Filter error:', err);
           this.error = 'Failed to filter matches';
@@ -752,7 +669,6 @@ export class MatchListComponent implements OnInit, AfterViewInit {
   }
 
   clearFilters(): void {
-    console.log('Clearing all filters');
     this.searchTerm = '';
     this.selectedStatus = '';
     this.selectedAvailability = '';
@@ -760,42 +676,21 @@ export class MatchListComponent implements OnInit, AfterViewInit {
   }
 
   getTeamName(teamId: number): string {
-    console.log(`getTeamName called with teamId: ${teamId}`);
-    console.log(`Current teams array length: ${this.teams.length}`);
-    console.log(`Current teams array:`, this.teams);
-    
-    const team = this.teams.find(t => {
-      console.log(`  Checking team: id=${t.id}, name=${t.name}, type=${typeof t.id}`);
-      return t.id === teamId;
-    });
-    
-    console.log(`Team found for ID ${teamId}:`, team);
-    
-    if (team) {
-      console.log(`Returning team name: ${team.name}`);
-      return team.name;
-    } else {
-      console.log(`Team not found, returning default: Team ${teamId}`);
-      return `Team ${teamId}`;
-    }
+    const team = this.teams.find(t => t.id === teamId);
+    return team ? team.name : `Team ${teamId}`;
   }
 
-  getTeamNameForMatch(match: Match, isHome: boolean): string {
+  getTeamNameForMatch(match: Match | undefined, isHome: boolean): string {
+    if (!match) return isHome ? 'Home Team' : 'Away Team';
     const teamId = isHome ? match.homeTeamId : match.awayTeamId;
+    const transientName = isHome ? match.homeTeamName : match.awayTeamName;
     
-    // Look up the team in the teams array first (where the real name lives)
-    const team = this.teams.find(t => t.id === teamId);
-    if (team) {
-      return team.name;
+    if (teamId) {
+      const teamFromDb = this.teams.find(t => t.id === teamId);
+      if (teamFromDb && teamFromDb.name) return teamFromDb.name;
     }
-
-    // Fallback to "Standard" names if it's truly a placeholder (1/2)
-    if (!teamId || teamId === 1 || teamId === 2) {
-      return isHome ? 'Home Team' : 'Away Team';
-    }
-    
-    // Final fallback using the generic ID retriever
-    return this.getTeamName(teamId);
+    if (transientName) return transientName;
+    return isHome ? 'Home Team' : 'Away Team';
   }
 
   getStatusColor(status: string): string {
@@ -815,17 +710,12 @@ export class MatchListComponent implements OnInit, AfterViewInit {
     return new Date(dateString).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   }
 
-  // Helper methods for spot management
   getHomeTeamSpotsAvailable(match: Match): number {
-    const maxPlayers = match.maxPlayersPerTeam || 11;
-    const participants = match.homeTeamParticipants || 0;
-    return maxPlayers - participants;
+    return (match.maxPlayersPerTeam || 11) - (match.homeTeamParticipants || 0);
   }
 
   getAwayTeamSpotsAvailable(match: Match): number {
-    const maxPlayers = match.maxPlayersPerTeam || 11;
-    const participants = match.awayTeamParticipants || 0;
-    return maxPlayers - participants;
+    return (match.maxPlayersPerTeam || 11) - (match.awayTeamParticipants || 0);
   }
 
   isHomeTeamFull(match: Match): boolean {
@@ -853,35 +743,37 @@ export class MatchListComponent implements OnInit, AfterViewInit {
   }
 
   hasUserParticipated(matchId: number): boolean {
-    return !!this.joinedTeams[matchId];
+    if (!matchId) return false;
+    return !!this.joinedTeams[matchId] || !!this.joinedTeams[String(matchId) as any];
   }
 
   joinMatch(match: Match, teamId: number): void {
     if (!this.authService.isAuthenticated) {
-      alert('Please login to participate in matches');
+      this.alertService.showAlert('Access Denied', 'Please login to participate in matches');
       return;
     }
 
     this.matchService.joinMatch(match.id!, teamId).subscribe({
       next: (updatedMatch) => {
-        // Update the match in the local array with the response from backend
         const index = this.matches.findIndex(m => m.id === match.id);
         if (index !== -1) {
           this.matches[index] = updatedMatch;
-          this.matches = [...this.matches]; // Force reference change for reactivity
+          this.matches = [...this.matches];
         }
         
-        // Track which team the user joined
         this.joinedTeams = { ...this.joinedTeams, [match.id!]: teamId };
-        console.log(`User joined match ${match.id} on team ${teamId}. joinedTeams:`, this.joinedTeams);
-        
         const teamName = this.getTeamName(teamId);
-        this.cdr.detectChanges(); // Force UI update
-        alert(`You have successfully joined ${teamName} in the match: ${this.getTeamName(match.homeTeamId)} vs ${this.getTeamName(match.awayTeamId)}`);
+        this.cdr.detectChanges();
+        this.alertService.showAlert('Success', `You have successfully joined ${teamName}`, 'success');
       },
       error: (err) => {
-        alert('Failed to join match. ' + (err.error?.message || 'Please try again.'));
-        console.error('Error joining match:', err);
+        let errorMsg = err.error?.message || 'Please try again.';
+        if (errorMsg.includes('ALREADY_PARTICIPATING')) {
+          errorMsg = "You are already a participant in this match.";
+          this.joinedTeams = { ...this.joinedTeams, [match.id!]: teamId };
+          this.cdr.detectChanges();
+        }
+        this.alertService.showAlert('Join Failed', errorMsg);
       }
     });
   }
@@ -892,55 +784,46 @@ export class MatchListComponent implements OnInit, AfterViewInit {
         const index = this.matches.findIndex(m => m.id === match.id);
         if (index !== -1) {
           this.matches[index] = updatedMatch;
-          this.matches = [...this.matches]; // Force reference change
+          this.matches = [...this.matches];
         }
         
-        // Remove from joined teams
         const newJoinedTeams = { ...this.joinedTeams };
         delete newJoinedTeams[match.id!];
         this.joinedTeams = newJoinedTeams;
-        console.log(`User left match ${match.id}. joinedTeams:`, this.joinedTeams);
         
-        // Clear chat if this was the active chat (check if it's team or match type)
-        if (this.chatComponent.currentTeamId) {
-          this.chatComponent.leaveTeamChat();
-        } else if (this.chatComponent.currentMatchId) {
-          this.chatComponent.leaveMatchChat();
+        if (this.chatComponent.currentTeamId) this.chatComponent.leaveTeamChat();
+        else if (this.chatComponent.currentMatchId) this.chatComponent.leaveMatchChat();
+        
+        // RE-PLOT MAP to update participation buttons
+        if (this.map && this.activeTab === 'casual') {
+          this.plotStadiumsOnMap();
         }
         
-        this.cdr.detectChanges(); // Force UI update
-        alert(`You have left the match: ${this.getTeamName(match.homeTeamId)} vs ${this.getTeamName(match.awayTeamId)}`);
+        this.cdr.detectChanges();
+        this.alertService.showAlert('Success', 'You have left the match', 'success');
       },
       error: (err) => {
-        alert('Failed to leave match. Please try again.');
+        this.alertService.showAlert('Error', 'Failed to leave match');
         console.error('Error leaving match:', err);
       }
     });
   }
 
-  // Get the name of the team the user joined for a specific match
   getJoinedTeamName(matchId: number): string {
     const teamId = this.joinedTeams[matchId];
     if (teamId) {
       const match = this.matches.find(m => m.id === matchId);
-      if (match) {
-        const isHome = teamId === match.homeTeamId;
-        return this.getTeamNameForMatch(match, isHome);
-      }
+      if (match) return this.getTeamNameForMatch(match, teamId === match.homeTeamId);
     }
     return '';
   }
 
-  // Get participated matches with team info
   getUserParticipatedMatches(): Match[] {
-    // We check the keys of our joinedTeams object
     return this.matches.filter(match => !!this.joinedTeams[match.id!]);
   }
 
   getTournamentName(match: Match): string {
-    if (match.tournament && match.tournament.name) {
-      return match.tournament.name;
-    }
+    if (match.tournament && match.tournament.name) return match.tournament.name;
     return 'Friendly';
   }
 }

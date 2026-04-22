@@ -70,6 +70,12 @@ export class ChatComponent implements OnInit, OnDestroy {
       this.chatService.messages$.subscribe((message: ChatMessage) => {
         console.log('Received WebSocket message:', message);
         
+        // Ignore structural notifications from being rendered as chat messages
+        if (message.type === 'notification') {
+          console.log('Skipping notification payload in chat window');
+          return;
+        }
+
         // Avoid duplicates: if we already have a recent audio message from ourselves, replace it with server message
         if (message.type === 'audio' && message.senderId === this.currentUserId) {
           const existingIndex = this.messages.findIndex(m => 
@@ -347,7 +353,7 @@ export class ChatComponent implements OnInit, OnDestroy {
   // Check if message is from current user
   isSelf(message: any): boolean {
     const senderId = message.senderId || message.sender?.id;
-    return senderId === this.currentUserId;
+    return Number(senderId) === Number(this.currentUserId);
   }
 
   // Get message type class
@@ -371,8 +377,10 @@ export class ChatComponent implements OnInit, OnDestroy {
       return this.currentUsername || 'You';
     }
     const senderId = message.senderId || message.sender?.id;
+    const senderName = message.senderUsername || message.sender?.username;
+    
     // Priority: Explicit senderUsername > Nested sender object > Fallback
-    return message.senderUsername || message.sender?.username || 'User ' + (senderId || 'Unknown');
+    return senderName || (senderId ? 'User ' + senderId : 'Unknown User');
   }
 
   // Toggle audio playback

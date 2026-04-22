@@ -3,6 +3,9 @@ import { CommonModule } from '@angular/common';
 import { Tournament } from '../../../shared/models/tournament.model';
 import { Match } from '../../../shared/models/match.model';
 import { Team } from '../../../shared/models/team.model';
+import { TournamentService } from '../../../shared/services/tournament.service';
+import { AlertService } from '../../../shared/services/alert.service';
+import { TournamentScoreModalComponent } from './tournament-score-modal.component';
 
 interface LeagueTeamStats {
   teamId: number;
@@ -20,7 +23,7 @@ interface LeagueTeamStats {
 @Component({
   selector: 'app-tournament-league-table',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TournamentScoreModalComponent],
   templateUrl: './tournament-league-table.component.html',
   styleUrls: ['./tournament-league-table.component.css']
 })
@@ -29,6 +32,13 @@ export class TournamentLeagueTableComponent implements OnChanges {
   @Input() teams: Team[] = [];
 
   leagueTable: LeagueTeamStats[] = [];
+  showScoreModal = false;
+  selectedMatch: Match | null = null;
+
+  constructor(
+    private tournamentService: TournamentService,
+    private alertService: AlertService
+  ) {}
 
   ngOnChanges(): void {
     this.calculateLeagueTable();
@@ -122,5 +132,37 @@ export class TournamentLeagueTableComponent implements OnChanges {
     if (index === 1) return 'bg-slate-400/30 text-slate-300';
     if (index === 2) return 'bg-amber-700/30 text-amber-400';
     return 'bg-slate-600/30 text-slate-400';
+  }
+
+  getTeamName(teamId: number | string | null | undefined): string {
+    if (!teamId) return 'TBD';
+    const id = typeof teamId === 'string' ? parseInt(teamId, 10) : teamId;
+    const team = this.teams.find(t => t.id === id);
+    return team?.name || `Team ${id}`;
+  }
+
+  openScoreModal(match: Match): void {
+    if (!match.id) return;
+    this.selectedMatch = match;
+    this.showScoreModal = true;
+  }
+
+  handleScoreUpdate(scores: {homeScore: number, awayScore: number}): void {
+    if (!this.selectedMatch?.id) return;
+
+    this.tournamentService.updateMatchScore(this.selectedMatch.id, scores.homeScore, scores.awayScore).subscribe({
+      next: () => {
+        this.showScoreModal = false;
+        this.selectedMatch = null;
+        this.alertService.showAlert('Success', 'Match updated! Refreshing standings...', 'success');
+        setTimeout(() => window.location.reload(), 1000);
+      },
+      error: (err) => this.alertService.showAlert('Error', 'Failed to update score')
+    });
+  }
+
+  closeScoreModal(): void {
+    this.showScoreModal = false;
+    this.selectedMatch = null;
   }
 }

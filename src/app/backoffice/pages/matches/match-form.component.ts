@@ -25,10 +25,7 @@ export class MatchFormComponent {
     this.matchForm = this.fb.group({
       homeTeamId: ['', Validators.required],
       awayTeamId: ['', Validators.required],
-      matchDate: ['', [Validators.required, this.dateValidator()]],
-      homeScore: [null],
-      awayScore: [null],
-      status: ['SCHEDULED', Validators.required]
+      matchDate: ['', [Validators.required, this.dateValidator()]]
     }, { validators: this.teamSelectionValidator() });
 
     // Subscribe to value changes to trigger validation immediately
@@ -42,19 +39,23 @@ export class MatchFormComponent {
 
     // Set initial values if editing
     if (this.match) {
-      this.matchForm.patchValue({
-        ...this.match,
-        matchDate: this.formatDateTimeForInput(this.match.matchDate)
-      });
+      this.initForm();
     }
+  }
+
+  private initForm(): void {
+    if (!this.match) return;
+
+    this.matchForm.patchValue({
+      ...this.match,
+      matchDate: this.formatDateTimeForInput(this.match.matchDate),
+      tournamentId: this.match.tournament?.id || ''
+    });
   }
 
   ngOnChanges(): void {
     if (this.match) {
-      this.matchForm.patchValue({
-        ...this.match,
-        matchDate: this.formatDateTimeForInput(this.match.matchDate)
-      });
+      this.initForm();
       
       // Mark as touched immediately when editing to show validation errors
       this.matchForm.get('homeTeamId')?.markAsTouched();
@@ -69,17 +70,15 @@ export class MatchFormComponent {
     }
 
     const formValue = this.matchForm.value;
+    
+    // Create match data with proper type casting
     const matchData: Match = {
       ...formValue,
-      matchDate: new Date(formValue.matchDate).toISOString()
+      homeTeamId: Number(formValue.homeTeamId),
+      awayTeamId: Number(formValue.awayTeamId),
+      matchDate: new Date(formValue.matchDate).toISOString(),
+      status: MatchStatus.SCHEDULED // Default for admin-created matches
     };
-
-    // For new matches, ensure status is SCHEDULED and scores are undefined
-    if (!this.match) {
-      matchData.status = MatchStatus.SCHEDULED;
-      matchData.homeScore = undefined;
-      matchData.awayScore = undefined;
-    }
 
     this.save.emit(matchData);
   }

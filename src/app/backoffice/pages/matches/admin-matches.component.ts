@@ -8,11 +8,14 @@ import { Match } from '../../../shared/models/match.model';
 import { Team } from '../../../shared/models/team.model';
 import { Tournament } from '../../../shared/models/tournament.model';
 import { MatchFormComponent } from './match-form.component';
+import { AlertService } from '../../../shared/services/alert.service';
+import { AlertModalComponent } from '../../../shared/components/alert-modal/alert-modal.component';
+import { ConfirmModalComponent } from '../../../shared/components/confirm-modal/confirm-modal.component';
 
 @Component({
   selector: 'app-admin-matches',
   standalone: true,
-  imports: [CommonModule, RouterLink, MatchFormComponent],
+  imports: [CommonModule, RouterLink, MatchFormComponent, AlertModalComponent, ConfirmModalComponent],
   templateUrl: './admin-matches.component.html',
   styleUrl: './admin-matches.component.css'
 })
@@ -28,7 +31,8 @@ export class AdminMatchesComponent implements OnInit {
   constructor(
     private matchService: MatchService,
     private teamService: TeamService,
-    private tournamentService: TournamentService
+    private tournamentService: TournamentService,
+    private alertService: AlertService
   ) {}
 
   ngOnInit(): void {
@@ -92,14 +96,16 @@ export class AdminMatchesComponent implements OnInit {
     return 'Friendly';
   }
 
-  deleteMatch(id: number): void {
-    if (confirm('Are you sure you want to delete this match?')) {
+  async deleteMatch(id: number): Promise<void> {
+    const confirmed = await this.alertService.confirm('Delete Match', 'Are you sure you want to delete this match? This action cannot be undone.');
+    if (confirmed) {
       this.matchService.delete(id).subscribe({
         next: () => {
           this.matches = this.matches.filter(m => m.id !== id);
+          this.alertService.showAlert('Deleted', 'Match deleted successfully', 'success');
         },
         error: (err) => {
-          alert('Failed to delete match');
+          this.alertService.showAlert('Error', 'Failed to delete match');
           console.error('Error deleting match:', err);
         }
       });
@@ -131,6 +137,9 @@ export class AdminMatchesComponent implements OnInit {
   }
 
   onSaveMatch(match: Match): void {
+    // Explicitly set the type as TOURNAMENT for administrative match creation
+    match.type = 'TOURNAMENT';
+    
     if (this.editingMatch) {
       // Update existing match
       this.matchService.update(this.editingMatch.id!, match).subscribe({
@@ -138,21 +147,27 @@ export class AdminMatchesComponent implements OnInit {
           this.matches = this.matches.map(m => m.id === updatedMatch.id ? updatedMatch : m);
           this.showCreateForm = false;
           this.editingMatch = null;
+          this.alertService.showAlert('Updated', 'Match details updated successfully', 'success');
         },
         error: (err) => {
-          alert('Failed to update match');
+          this.alertService.showAlert('Update Failed', 'Failed to update match');
           console.error('Error updating match:', err);
         }
       });
     } else {
       // Create new match
-      this.matchService.create(match).subscribe({
+      const creation$ = match.tournamentId 
+        ? this.matchService.createForTournament(match.tournamentId, match)
+        : this.matchService.create(match);
+
+      creation$.subscribe({
         next: (newMatch) => {
           this.matches.push(newMatch);
           this.showCreateForm = false;
+          this.alertService.showAlert('Success', 'New match created successfully', 'success');
         },
         error: (err) => {
-          alert('Failed to create match');
+          this.alertService.showAlert('Creation Failed', 'Failed to create match. Check if all required fields are filled.');
           console.error('Error creating match:', err);
         }
       });

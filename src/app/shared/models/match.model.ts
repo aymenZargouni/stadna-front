@@ -1,5 +1,9 @@
 export interface Match {
   id?: number;
+  type?: 'TOURNAMENT' | 'CASUAL';
+  homeTeamName?: string;
+  awayTeamName?: string;
+  tournamentId?: number;
   tournament?: {
     id?: number;
     name: string;
