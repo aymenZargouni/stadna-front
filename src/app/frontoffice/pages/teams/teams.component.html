@@ -1,5 +1,6 @@
 <div class="relative min-h-screen bg-slate-950 text-white">
 
+
   <!-- ── HERO HEADER ── -->
   <div class="relative border-b border-white/8 bg-[radial-gradient(ellipse_at_top_left,rgba(16,185,129,0.12),transparent_60%),radial-gradient(ellipse_at_bottom_right,rgba(59,130,246,0.08),transparent_60%)]">
     <div class="mx-auto max-w-6xl px-6 py-8 sm:py-10">
@@ -8,74 +9,103 @@
         Home
       </a>
 
-      <div class="mt-4 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <div class="flex items-center gap-3 mb-2">
-            <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/15 border border-emerald-400/20">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            </div>
-            <h1 class="text-2xl font-semibold tracking-tight text-white sm:text-3xl">Teams</h1>
-          </div>
-          <p class="text-sm text-slate-400 mb-3">Smart · Geolocated · Fully automated</p>
-          <div class="flex flex-wrap gap-2">
-            <span class="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-xs text-slate-300">
-              <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>7 members per team
-            </span>
-            <span class="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-xs text-slate-300">
-              <span class="h-1.5 w-1.5 rounded-full bg-blue-400"></span>Auto lifecycle
-            </span>
-            <span class="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-xs text-slate-300">
-              <span class="h-1.5 w-1.5 rounded-full bg-violet-400"></span>Geo-aware
-            </span>
-          </div>
+      <!-- TITRE + ICÔNE -->
+      <div class="mt-5 flex items-center gap-3 mb-1">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/15 border border-emerald-400/20">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
         </div>
-
-        <!-- ACTION BUTTONS -->
-        <div class="flex shrink-0 flex-wrap gap-2 sm:flex-col sm:items-end">
-          <button (click)="toggleDashboard()"
-                  class="group inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium transition-all duration-200"
-                  [ngClass]="showDashboard
-                    ? 'border-violet-400/40 bg-violet-500/15 text-violet-200 shadow-[0_0_20px_rgba(139,92,246,0.15)]'
-                    : 'border-white/10 bg-white/5 text-slate-300 hover:bg-white/10 hover:border-white/20 hover:text-white'">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="transition-transform group-hover:scale-110">
-              <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>
-            </svg>
-            Dashboard
-            <span *ngIf="showDashboard" class="ml-1 h-1.5 w-1.5 rounded-full bg-violet-400 animate-pulse"></span>
-          </button>
-
-          <button (click)="toggleCalendar()"
-                  class="group inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium transition-all duration-200"
-                  [ngClass]="showCalendar
-                    ? 'border-blue-400/40 bg-blue-500/15 text-blue-200 shadow-[0_0_20px_rgba(59,130,246,0.15)]'
-                    : 'border-white/10 bg-white/5 text-slate-300 hover:bg-white/10 hover:border-white/20 hover:text-white'">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="transition-transform group-hover:scale-110">
-              <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
-            </svg>
-            Smart Calendar
-            <span *ngIf="showCalendar" class="ml-1 h-1.5 w-1.5 rounded-full bg-blue-400 animate-pulse"></span>
-          </button>
-
-          <button (click)="toggleExplore()"
-                  class="group inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium transition-all duration-200"
-                  [ngClass]="showExplore
-                    ? 'border-teal-400/40 bg-teal-500/15 text-teal-200 shadow-[0_0_20px_rgba(20,184,166,0.15)]'
-                    : 'border-white/10 bg-white/5 text-slate-300 hover:bg-white/10 hover:border-white/20 hover:text-white'">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="transition-transform group-hover:scale-110">
-              <circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
-            </svg>
-            Explore Map
-          </button>
-
-          <button (click)="toggleCreateForm()"
-                  class="group inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition-all duration-200 hover:bg-emerald-400 hover:shadow-[0_0_24px_rgba(16,185,129,0.3)] active:scale-[0.98]">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="transition-transform group-hover:rotate-90 duration-200">
-              <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-            </svg>
-            New Team
-          </button>
-        </div>
+        <h1 class="text-3xl font-semibold tracking-tight text-white sm:text-4xl">Teams</h1>
       </div>
+
+      <!-- TAGLINE -->
+      <p class="text-sm text-slate-400 mb-4 ml-[52px]">Smart · Geolocated · Fully automated</p>
+
+      <!-- BADGES -->
+      <div class="flex flex-wrap gap-2 mb-6 ml-[52px]">
+      <span class="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-slate-300">
+        <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>7 members per team
+      </span>
+        <span class="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-slate-300">
+        <span class="h-1.5 w-1.5 rounded-full bg-blue-400"></span>Auto lifecycle
+      </span>
+        <span class="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-slate-300">
+        <span class="h-1.5 w-1.5 rounded-full bg-violet-400"></span>Geo-aware
+      </span>
+      </div>
+
+      <!-- SÉPARATEUR SUBTIL -->
+      <div class="w-full h-px bg-white/5 mb-5"></div>
+
+      <!-- ACTION BUTTONS — full row sous les badges -->
+      <div class="flex flex-wrap gap-2.5 items-center">
+
+        <!-- Dashboard -->
+        <button (click)="toggleDashboard()"
+                class="group inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium transition-all duration-200"
+                [ngClass]="showDashboard
+                ? 'border-violet-400/40 bg-violet-500/15 text-violet-200 shadow-[0_0_20px_rgba(139,92,246,0.15)]'
+                : 'border-white/10 bg-white/5 text-slate-300 hover:bg-white/10 hover:border-white/20 hover:text-white'">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               class="transition-transform group-hover:scale-110">
+            <rect x="3" y="3" width="7" height="7" rx="1"/>
+            <rect x="14" y="3" width="7" height="7" rx="1"/>
+            <rect x="14" y="14" width="7" height="7" rx="1"/>
+            <rect x="3" y="14" width="7" height="7" rx="1"/>
+          </svg>
+          Dashboard
+          <span *ngIf="showDashboard" class="ml-0.5 h-1.5 w-1.5 rounded-full bg-violet-400 animate-pulse"></span>
+        </button>
+
+        <!-- Smart Calendar -->
+        <button (click)="toggleCalendar()"
+                class="group inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium transition-all duration-200"
+                [ngClass]="showCalendar
+                ? 'border-blue-400/40 bg-blue-500/15 text-blue-200 shadow-[0_0_20px_rgba(59,130,246,0.15)]'
+                : 'border-white/10 bg-white/5 text-slate-300 hover:bg-white/10 hover:border-white/20 hover:text-white'">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               class="transition-transform group-hover:scale-110">
+            <rect x="3" y="4" width="18" height="18" rx="2"/>
+            <line x1="16" y1="2" x2="16" y2="6"/>
+            <line x1="8" y1="2" x2="8" y2="6"/>
+            <line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+          Smart Calendar
+          <span *ngIf="showCalendar" class="ml-0.5 h-1.5 w-1.5 rounded-full bg-blue-400 animate-pulse"></span>
+        </button>
+
+        <!-- Explore Map -->
+        <button (click)="toggleExplore()"
+                class="group inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium transition-all duration-200"
+                [ngClass]="showExplore
+                ? 'border-teal-400/40 bg-teal-500/15 text-teal-200 shadow-[0_0_20px_rgba(20,184,166,0.15)]'
+                : 'border-white/10 bg-white/5 text-slate-300 hover:bg-white/10 hover:border-white/20 hover:text-white'">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               class="transition-transform group-hover:scale-110">
+            <circle cx="12" cy="12" r="10"/>
+            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+          </svg>
+          Explore Map
+        </button>
+
+        <!-- Divider vertical -->
+        <span class="hidden sm:block w-px h-7 bg-white/10 mx-1"></span>
+
+        <!-- New Team — CTA principal -->
+        <button (click)="toggleCreateForm()"
+                class="group inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-2.5 text-sm font-semibold text-slate-950 transition-all duration-200 hover:bg-emerald-400 hover:shadow-[0_0_24px_rgba(16,185,129,0.3)] active:scale-[0.98]">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+               class="transition-transform group-hover:rotate-90 duration-200">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          New Team
+        </button>
+      </div>
+
     </div>
   </div>
 
@@ -236,58 +266,67 @@
           <div class="h-6 w-6 animate-spin rounded-full border-2 border-white/10 border-t-blue-400"></div>
           <span class="text-sm">Loading calendar...</span>
         </div>
-        <div *ngIf="weeklyCalendar && !calendarLoading" class="p-6 space-y-6">
-          <div>
-            <p class="text-xs font-medium uppercase tracking-widest text-slate-500 mb-3">Player availability heatmap</p>
-            <div class="rounded-xl border border-white/8 bg-slate-800/50 p-4">
-              <div class="grid grid-cols-7 gap-2">
-                <div *ngFor="let day of heatmapKeys" class="rounded-lg p-2 text-center" [ngClass]="getHeatmapColor(weeklyCalendar.heatmap[day])">
-                  <p class="text-xs font-medium">{{ day | date:'EEE' }}</p>
-                  <p class="text-xl font-bold leading-tight">{{ weeklyCalendar.heatmap[day] }}</p>
-                  <p class="text-xs opacity-60">free</p>
+        <!-- ════════════════════════════════════════════════
+        REMPLACER UNIQUEMENT le bloc "Player Availability Heatmap"
+        dans votre teams.component.html
+   ════════════════════════════════════════════════ -->
+
+        <!-- Heatmap corrigée — à placer dans le bloc *ngIf="weeklyCalendar && !calendarLoading" -->
+        <div class="mb-6 rounded-2xl border border-white/10 bg-white/5 p-5">
+          <div class="flex items-center justify-between mb-4">
+            <p class="text-xs font-medium uppercase tracking-wide text-slate-200/50">
+              Player Availability Heatmap
+            </p>
+            <p class="text-xs text-slate-200/40">
+              {{ weeklyCalendar.totalUsers }} total players in system
+            </p>
+          </div>
+
+          <!-- ── CORRECTION : afficher la vraie disponibilité ── -->
+          <div class="grid grid-cols-7 gap-2">
+            <div *ngFor="let day of objectKeys(weeklyCalendar.heatmap)"
+                 class="rounded-xl p-2 text-center border transition"
+                 [ngClass]="getHeatmapColor(weeklyCalendar.heatmap[day], weeklyCalendar.totalUsers)">
+
+              <!-- Jour de la semaine -->
+              <p class="text-xs font-semibold uppercase">
+                {{ day | date:'EEE' }}
+              </p>
+
+              <!-- Numéro du jour -->
+              <p class="text-sm text-slate-200/60">{{ day | date:'d' }}</p>
+
+              <!-- Nombre de joueurs libres -->
+              <p class="text-2xl font-bold my-1">
+                {{ weeklyCalendar.heatmap[day] }}
+              </p>
+
+              <!-- Label "free" avec pourcentage -->
+              <p class="text-xs opacity-70">
+                free
+              </p>
+
+              <!-- Barre visuelle de disponibilité -->
+              <div class="mt-2 h-1 rounded-full bg-white/10 overflow-hidden">
+                <div class="h-full rounded-full transition-all"
+                     [style.width.%]="getHeatmapPct(weeklyCalendar.heatmap[day], weeklyCalendar.totalUsers)"
+                     [ngClass]="getHeatmapBarColor(weeklyCalendar.heatmap[day], weeklyCalendar.totalUsers)">
                 </div>
               </div>
             </div>
           </div>
-          <div *ngIf="weeklyCalendar.byDay?.length === 0" class="rounded-xl border border-white/8 bg-white/5 py-14 text-center">
-            <p class="text-3xl mb-2">📅</p>
-            <p class="text-sm text-slate-400">No matches in the next 7 days</p>
-          </div>
-          <div *ngIf="weeklyCalendar.byDay?.length > 0" class="space-y-5">
-            <p class="text-xs font-medium uppercase tracking-widest text-slate-500">Scheduled matches</p>
-            <div *ngFor="let dayGroup of weeklyCalendar.byDay">
-              <div class="flex items-center gap-3 mb-3">
-                <div class="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-center min-w-[56px]">
-                  <p class="text-xs text-slate-400">{{ dayGroup.date | date:'EEE' }}</p>
-                  <p class="text-lg font-bold">{{ dayGroup.date | date:'d' }}</p>
-                  <p class="text-xs text-slate-500">{{ dayGroup.date | date:'MMM' }}</p>
-                </div>
-                <div class="h-px flex-1 bg-white/8"></div>
-                <span class="text-xs text-slate-500">{{ dayGroup.events.length }} match(s)</span>
-              </div>
-              <article *ngFor="let ev of dayGroup.events"
-                       class="rounded-xl border bg-white/[0.03] p-4 ml-16 hover:bg-white/[0.05] transition-colors"
-                       [ngClass]="{'border-emerald-400/20': ev.allReady && ev.matchOpportunity, 'border-amber-400/15': ev.matchOpportunity && !ev.allReady, 'border-white/8': !ev.matchOpportunity}">
-                <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
-                  <div class="flex items-center gap-2 flex-wrap">
-                    <span class="text-sm font-semibold text-slate-100">Match #{{ ev.matchId }}</span>
-                    <span *ngIf="ev.matchOpportunity" class="rounded-full bg-amber-500/10 px-2 py-0.5 text-xs text-amber-300 ring-1 ring-amber-400/20">⚡ Possible</span>
-                    <span *ngIf="ev.allReady" class="rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs text-emerald-300 ring-1 ring-emerald-400/20">✅ Ready</span>
-                  </div>
-                  <p class="text-xs text-slate-400">{{ ev.matchDate | date:'HH:mm' }}</p>
-                </div>
-                <div class="flex flex-wrap gap-2 mb-2">
-                  <div *ngFor="let t of ev.teams" class="flex items-center gap-2 rounded-lg border border-white/8 bg-white/5 px-3 py-1.5 text-xs">
-                    <span class="font-medium text-slate-100">{{ t.name }}</span>
-                    <div class="w-14 h-1 rounded-full bg-white/10 overflow-hidden">
-                      <div class="h-full rounded-full" [style.width.%]="t.readinessScore" [ngClass]="t.readinessScore >= 100 ? 'bg-emerald-400' : t.readinessScore >= 70 ? 'bg-amber-400' : 'bg-red-400'"></div>
-                    </div>
-                    <span [ngClass]="t.isReady ? 'text-emerald-300' : 'text-amber-300'">{{ t.readiness }}</span>
-                  </div>
-                </div>
-                <p *ngIf="ev.suggestion" class="text-xs text-slate-400 italic">💡 {{ ev.suggestion }}</p>
-              </article>
-            </div>
+
+          <!-- Légende -->
+          <div class="flex items-center gap-4 mt-4 text-xs text-slate-200/40">
+    <span class="flex items-center gap-1.5">
+      <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>Many available
+    </span>
+            <span class="flex items-center gap-1.5">
+      <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>Few available
+    </span>
+            <span class="flex items-center gap-1.5">
+      <span class="w-2.5 h-2.5 rounded-full bg-red-400"></span>Busy day
+    </span>
           </div>
         </div>
       </div>
@@ -732,6 +771,54 @@
           </div>
         </div>
       </div>
+      <!-- ── ML RECOMMENDATIONS ── -->
+      <div *ngIf="mlRecommendations || mlLoading" class="mb-6">
+        <div class="flex items-center gap-2.5 mb-4">
+          <div class="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/15 border border-emerald-400/20">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2">
+              <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z"/>
+              <path d="M12 8v4l3 3"/>
+            </svg>
+          </div>
+          <p class="text-sm font-semibold text-slate-200">ML Recommendations</p>
+          <span class="rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs text-emerald-300 ring-1 ring-emerald-400/20">
+      🤖 AI
+    </span>
+          <button (click)="loadMlRecommendations()"
+                  class="ml-auto text-xs text-slate-500 hover:text-slate-300 transition-colors">
+            ↺ Refresh
+          </button>
+        </div>
+
+        <div *ngIf="mlLoading" class="flex items-center gap-2 py-4 text-xs text-slate-500">
+          <div class="h-3 w-3 animate-spin rounded-full border border-white/20 border-t-emerald-400"></div>
+          Analysing players...
+        </div>
+
+        <div *ngIf="mlRecommendations && !mlLoading">
+          <p class="text-xs text-slate-500 mb-3">
+            Top {{ mlRecommendations.recommended?.length || 0 }} recommended players
+            · {{ mlRecommendations.model }}
+          </p>
+          <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            <div *ngFor="let p of mlRecommendations.recommended?.slice(0, 6)"
+                 class="flex items-center gap-3 rounded-xl border border-emerald-400/20 bg-emerald-500/5 px-3 py-2.5 cursor-pointer hover:bg-emerald-500/10 transition-colors"
+                 (click)="newMember.userId = p.userId">
+              <div class="h-9 w-9 rounded-xl overflow-hidden bg-slate-800 border border-white/10 shrink-0">
+                <img [src]="p.avatar" [alt]="p.username" class="h-full w-full object-cover" />
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="text-xs font-semibold text-slate-100 truncate">{{ p.username }}</p>
+                <p class="text-xs text-slate-500">{{ p.position }}</p>
+              </div>
+              <div class="text-right shrink-0">
+                <p class="text-sm font-bold text-emerald-400">{{ p.score }}%</p>
+                <p class="text-xs text-slate-600">match</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
 
       <!-- Members Grid -->
       <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -745,7 +832,6 @@
             <div class="flex-1 min-w-0">
               <h2 class="font-semibold text-slate-100 text-sm truncate">{{ m.user?.username || 'Unknown' }}</h2>
               <div class="flex items-center gap-1.5 mt-0.5">
-                <span class="text-xs">{{ getPositionIcon(m.position?.toString() || '') }}</span>
                 <span class="text-xs text-slate-500">{{ m.position }}</span>
               </div>
             </div>

@@ -12,7 +12,7 @@ import { switchMap } from 'rxjs/operators';
 import { TeamExternalService } from './team-services/TeamExternalService';
 
 
-// Leaflet typings (add to package.json: npm install leaflet @types/leaflet)
+// Leaflet typings
 declare var L: any;
 
 @Component({
@@ -71,26 +71,26 @@ export class TeamsComponent implements OnInit, OnDestroy, AfterViewInit {
   selectedMatchId: number | null = null;
   scheduledMatches: any[] = [];
 
-  // ── NOUVEAU : Dashboard ──
+  // ─ Dashboard ──
   showDashboard = false;
   dashboard: any = null;
   dashboardLoading = false;
 
-  // ── NOUVEAU : Smart Calendar ──
+  // ── Smart Calendar ──
   showCalendar = false;
   weeklyCalendar: any = null;
   calendarLoading = false;
 
-  // ── NOUVEAU : Map Explore ──
+  // ──  Map Explore ──
   showMapExplore = false;
   private exploreMap: any = null;
   private exploreMarkers: any[] = [];
 
-  // ── NOUVEAU : Map Create ──
+  // ──  Map Create ──
   private createMap: any = null;
   selectedLocation: { lat: number; lng: number; label: string } | null = null;
 
-  // ── NOUVEAU : Available Players ──
+  // ──  Available Players ──
   availablePlayers: any[] = [];
   showAvailablePlayers = false;
 
@@ -121,6 +121,8 @@ export class TeamsComponent implements OnInit, OnDestroy, AfterViewInit {
   motivationLoading = false;
   weatherLoading = false;
   teamStrengths: Map<number, { strength: string; loading: boolean }> = new Map();
+  mlRecommendations: any = null;
+  mlLoading = false;
   ngOnInit(): void {
     this.loadTeams();
     this.loadUsers();
@@ -158,7 +160,7 @@ export class TeamsComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   // =========================================================
-  //  USERS — ORIGINAL
+  //  USERS
   // =========================================================
 
   loadUsers() {
@@ -169,7 +171,7 @@ export class TeamsComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   // =========================================================
-  //  TEAMS — ORIGINAL INCHANGÉ
+  //  TEAMS
   // =========================================================
 
   loadTeams() {
@@ -245,7 +247,7 @@ export class TeamsComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   // =========================================================
-  //  MAP CREATE — choisir position sur carte
+  //  MAP CREATE
   // =========================================================
 
   initCreateMap(lat?: number | null, lng?: number | null) {
@@ -285,7 +287,7 @@ export class TeamsComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   // =========================================================
-  //  EXPLORE — MAP DYNAMIQUE
+  //  EXPLORE
   // =========================================================
 
   toggleExplore() {
@@ -454,7 +456,7 @@ export class TeamsComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   // =========================================================
-  //  MEMBERS — ORIGINAL INCHANGÉ
+  //  MEMBERS
   // =========================================================
 
   selectTeam(team: Team) {
@@ -464,6 +466,7 @@ export class TeamsComponent implements OnInit, OnDestroy, AfterViewInit {
     this.loadPending();
     this.loadAvailablePlayers(team.id!);
     this.loadExternalData(team.id!);
+    this.loadMlRecommendations();
   }
 
   back() {
@@ -482,6 +485,7 @@ export class TeamsComponent implements OnInit, OnDestroy, AfterViewInit {
     this.showMotivationCard = false;
     this.showDescriptionCard = false;
     this.matchHistory = [];
+    this.mlRecommendations = null;
   }
 
   loadMembers(teamId: number) {
@@ -556,7 +560,7 @@ export class TeamsComponent implements OnInit, OnDestroy, AfterViewInit {
   trackByMember(index: number, m: TeamMember) { return m.id; }
 
   // =========================================================
-  //  AVAILABLE PLAYERS — logique temporelle
+  //  AVAILABLE PLAYERS —
   // =========================================================
 
   loadAvailablePlayers(teamId: number) {
@@ -571,7 +575,7 @@ export class TeamsComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   // =========================================================
-  //  RANKINGS — ORIGINAL INCHANGÉ
+  //  RANKINGS —
   // =========================================================
 
   loadRankings(teamId: number) {
@@ -645,7 +649,7 @@ export class TeamsComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   // =========================================================
-  //  ACCEPT / REJECT — ORIGINAL INCHANGÉ
+  //  ACCEPT / REJECT —
   // =========================================================
 
   acceptMember(id: number) {
@@ -672,7 +676,7 @@ export class TeamsComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   // =========================================================
-  //  POLLING — ORIGINAL INCHANGÉ
+  //  POLLING
   // =========================================================
 
   startStatusPolling() {
@@ -708,7 +712,7 @@ export class TeamsComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   // =========================================================
-  //  CYCLE DE VIE — ORIGINAL INCHANGÉ
+  //  CYCLE DE VIE
   // =========================================================
 
   onStartMatch(team: Team) {
@@ -804,11 +808,34 @@ export class TeamsComponent implements OnInit, OnDestroy, AfterViewInit {
     });
   }
 
-  getHeatmapColor(freeCount: number): string {
-    if (freeCount === 0) return 'bg-red-500/20 text-red-300';
-    if (freeCount <= 2)  return 'bg-amber-500/20 text-amber-300';
-    return 'bg-emerald-500/20 text-emerald-300';
+  getHeatmapColor(freeCount: number, total: number = 6): string {
+    if (!total || total === 0) return 'bg-white/5 text-slate-400 border-white/10';
+    const ratio = freeCount / total;
+
+    if (ratio >= 0.7)
+      return 'bg-emerald-500/20 text-emerald-300 border-emerald-400/20';
+    if (ratio >= 0.4)
+      return 'bg-amber-500/20 text-amber-300 border-amber-400/20';
+    if (ratio > 0)
+      return 'bg-red-500/20 text-red-300 border-red-400/20';
+    return 'bg-red-500/30 text-red-200 border-red-400/30'; // 0 joueurs libres
   }
+
+  // Pourcentage pour la barre de progression
+  getHeatmapPct(freeCount: number, total: number = 6): number {
+    if (!total || total === 0) return 0;
+    return Math.round((freeCount / total) * 100);
+  }
+
+  // Couleur de la barre de progression
+  getHeatmapBarColor(freeCount: number, total: number = 6): string {
+    if (!total || total === 0) return 'bg-slate-500';
+    const ratio = freeCount / total;
+    if (ratio >= 0.7) return 'bg-emerald-400';
+    if (ratio >= 0.4) return 'bg-amber-400';
+    return 'bg-red-400';
+  }
+
 
   // =========================================================
   //  HELPERS
@@ -1016,5 +1043,13 @@ export class TeamsComponent implements OnInit, OnDestroy, AfterViewInit {
     this.showHistoryModal = false;
     this.historyTeam = null;
     this.teamHistory = [];
+  }
+  loadMlRecommendations() {
+    if (!this.selectedTeam?.id) return;
+    this.mlLoading = true;
+    this.teamService.getMlRecommendations(this.selectedTeam.id).subscribe({
+      next: (res) => { this.mlRecommendations = res; this.mlLoading = false; },
+      error: () => { this.mlLoading = false; }
+    });
   }
 }

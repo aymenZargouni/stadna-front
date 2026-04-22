@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, catchError, of } from 'rxjs';
 import { Team } from '../teams-models/team.model';
 import { AuthService } from '../../../../auth/services/auth.service';
 import { TeamRanking } from '../teams-models/team-ranking.model';
@@ -142,5 +142,11 @@ export class TeamService {
   getTeamHistory(teamId: number): Observable<any[]> {
     return this.http.get<any[]>(`${this.api}/${teamId}/history`,
       { headers: this.getHeaders() });
+  }
+  getMlRecommendations(teamId: number): Observable<any> {
+    return this.http.get<any>(
+      `${this.api}/${teamId}/ml-recommend`,
+      { headers: this.getHeaders() }
+    ).pipe(catchError(() => of(null)));
   }
 }

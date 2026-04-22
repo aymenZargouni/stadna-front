@@ -8,7 +8,7 @@ export interface User {
 export interface TeamMember {
   id: number;
   teamId: number;
-  userId: number | undefined;  // autorise undefined pour TypeScript
+  userId: number | undefined;
   user?: User;
   position: string;
   price: number;
