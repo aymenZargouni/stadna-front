@@ -1,150 +1,343 @@
-<div class="mx-auto max-w-7xl space-y-8">
+<div class="mx-auto max-w-7xl space-y-8 px-4 py-8">
 
-  <!-- Header -->
+  <!-- HEADER -->
   <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
     <div>
-      <p class="text-xs font-semibold uppercase tracking-widest text-emerald-300/90">Gestion</p>
-      <h1 class="mt-1 text-2xl font-semibold tracking-tight text-slate-50 sm:text-3xl">Arbitrage</h1>
-      <p class="mt-1 max-w-xl text-sm text-slate-200/60">
-        Back office — gestion des arbitres.
-      </p>
+      <p class="text-xs font-semibold uppercase tracking-widest text-emerald-300/90">Stadna</p>
+      <h1 class="mt-1 text-2xl font-semibold text-slate-50 sm:text-3xl">Arbitres</h1>
+      <p class="mt-1 text-sm text-slate-200/60">Statistiques et gestion des arbitres certifiés</p>
     </div>
-    <div class="flex flex-wrap gap-2">
-      <button type="button" (click)="openCreate()"
-        class="rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400">
-        + Nouvel arbitre
-      </button>
-    </div>
+    <button (click)="openIAForm()"
+      class="flex items-center gap-2 rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-violet-500 transition-colors self-start sm:self-auto">
+      ✦ IA Predict
+    </button>
   </div>
 
-  <!-- Stats cards -->
+  <!-- STATS GLOBAL -->
   <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-    <div class="rounded-2xl border border-white/10 bg-white/5 p-5 shadow-lg shadow-black/20 ring-1 ring-emerald-400/15">
-      <p class="text-xs font-medium text-slate-200/55">Total arbitres</p>
-      <p class="mt-2 text-3xl font-semibold tabular-nums text-slate-50">{{ arbitrages.length }}</p>
-      <p class="mt-1 text-xs text-slate-200/50">Tous les arbitres</p>
+    <div class="rounded-2xl border border-white/10 bg-white/5 p-5">
+      <p class="text-xs text-slate-200/60">Total arbitres</p>
+      <p class="text-3xl font-semibold text-slate-50">{{ stats.total }}</p>
     </div>
-    <div class="rounded-2xl border border-white/10 bg-white/5 p-5 shadow-lg shadow-black/20 ring-1 ring-sky-400/15">
-      <p class="text-xs font-medium text-slate-200/55">Actifs</p>
-      <p class="mt-2 text-3xl font-semibold tabular-nums text-slate-50">
-        {{ arbitrages.length }}
-      </p>
-      <p class="mt-1 text-xs text-slate-200/50">Arbitres disponibles</p>
+    <div class="rounded-2xl border border-white/10 bg-white/5 p-5">
+      <p class="text-xs text-slate-200/60">Expérience moyenne</p>
+      <p class="text-3xl font-semibold text-slate-50">{{ stats.avgExperience }} ans</p>
     </div>
-    <div class="rounded-2xl border border-white/10 bg-white/5 p-5 shadow-lg shadow-black/20 ring-1 ring-amber-400/15">
-      <p class="text-xs font-medium text-slate-200/55">Certification FIFA</p>
-      <p class="mt-2 text-3xl font-semibold tabular-nums text-slate-50">—</p>
-      <p class="mt-1 text-xs text-slate-200/50">Niveau international</p>
+    <div class="rounded-2xl border border-white/10 bg-white/5 p-5">
+      <p class="text-xs text-slate-200/60">Plus expérimenté</p>
+      <p class="text-lg font-semibold text-slate-50 truncate">{{ stats.mostExperienced?.name || '—' }}</p>
+      <p class="text-xs text-slate-200/60">{{ stats.mostExperienced?.experienceYears || 0 }} ans</p>
     </div>
-    <div class="rounded-2xl border border-white/10 bg-white/5 p-5 shadow-lg shadow-black/20 ring-1 ring-rose-400/15">
-      <p class="text-xs font-medium text-slate-200/55">Expérience moy.</p>
-      <p class="mt-2 text-3xl font-semibold tabular-nums text-slate-50">—</p>
-      <p class="mt-1 text-xs text-slate-200/50">Années d'expérience</p>
+    <div class="rounded-2xl border border-white/10 bg-white/5 p-5">
+      <p class="text-xs text-slate-200/60">Actifs</p>
+      <p class="text-3xl font-semibold text-slate-50">{{ stats.active }}</p>
     </div>
   </div>
 
-  <!-- Error -->
-  @if (error) {
-    <div class="rounded-xl border border-rose-400/20 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
-      {{ error }}
-    </div>
-  }
-
-  <!-- Form -->
-  @if (showForm) {
-    <div class="rounded-2xl border border-white/10 bg-white/5 p-6 ring-1 ring-emerald-400/20">
-      <h2 class="mb-4 text-sm font-semibold text-slate-100">
-        {{ editMode ? 'Modifier l\'arbitre' : 'Nouvel arbitre' }}
-      </h2>
-      <div class="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label class="mb-1 block text-xs text-slate-200/60">Nom</label>
-          <input [(ngModel)]="form.name" type="text" placeholder="Nom de l'arbitre"
-            class="w-full rounded-xl border border-white/10 bg-slate-950/60 px-3 py-2 text-sm text-slate-100 placeholder-slate-200/30 focus:outline-none focus:ring-1 focus:ring-emerald-400/50" />
-        </div>
-        <div>
-          <label class="mb-1 block text-xs text-slate-200/60">Niveau de certification</label>
-          <input [(ngModel)]="form.certificationLevel" type="text" placeholder="FIFA, UEFA..."
-            class="w-full rounded-xl border border-white/10 bg-slate-950/60 px-3 py-2 text-sm text-slate-100 placeholder-slate-200/30 focus:outline-none focus:ring-1 focus:ring-emerald-400/50" />
-        </div>
-        <div>
-          <label class="mb-1 block text-xs text-slate-200/60">Années d'expérience</label>
-          <input [(ngModel)]="form.experienceYears" type="number" placeholder="5"
-            class="w-full rounded-xl border border-white/10 bg-slate-950/60 px-3 py-2 text-sm text-slate-100 placeholder-slate-200/30 focus:outline-none focus:ring-1 focus:ring-emerald-400/50" />
-        </div>
-        <div>
-          <label class="mb-1 block text-xs text-slate-200/60">Statut</label>
-          <select [(ngModel)]="form.status"
-            class="w-full rounded-xl border border-white/10 bg-slate-950/60 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:ring-1 focus:ring-emerald-400/50">
-            <option value="ACTIVE">Actif</option>
-            <option value="INACTIVE">Inactif</option>
-            <option value="SUSPENDED">Suspendu</option>
-          </select>
-        </div>
+  <!-- STATUS BARS -->
+  <div class="rounded-2xl border border-white/10 bg-white/5 p-6">
+    <h2 class="mb-4 text-sm font-semibold text-slate-100">Répartition par statut</h2>
+    <div class="mb-4">
+      <div class="flex justify-between text-sm">
+        <span class="text-emerald-300">Actifs</span>
+        <span>{{ stats.active }} / {{ stats.total }}</span>
       </div>
-      <div class="mt-4 flex gap-2">
-        <button type="button" (click)="save()"
-          class="rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400">
-          {{ editMode ? 'Mettre à jour' : 'Créer' }}
+      <div class="h-2 bg-white/10 rounded-full">
+        <div class="h-2 bg-emerald-400 rounded-full"
+          [style.width.%]="stats.total ? (stats.active / stats.total) * 100 : 0"></div>
+      </div>
+    </div>
+    <div class="mb-4">
+      <div class="flex justify-between text-sm">
+        <span class="text-slate-300">Inactifs</span>
+        <span>{{ stats.inactive }} / {{ stats.total }}</span>
+      </div>
+      <div class="h-2 bg-white/10 rounded-full">
+        <div class="h-2 bg-slate-400 rounded-full"
+          [style.width.%]="stats.total ? (stats.inactive / stats.total) * 100 : 0"></div>
+      </div>
+    </div>
+    <div>
+      <div class="flex justify-between text-sm">
+        <span class="text-rose-300">Suspendus</span>
+        <span>{{ stats.suspended }} / {{ stats.total }}</span>
+      </div>
+      <div class="h-2 bg-white/10 rounded-full">
+        <div class="h-2 bg-rose-400 rounded-full"
+          [style.width.%]="stats.total ? (stats.suspended / stats.total) * 100 : 0"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXPERIENCE -->
+  <div class="rounded-2xl border border-white/10 bg-white/5 p-6">
+    <h2 class="mb-4 text-sm font-semibold text-slate-100">Répartition expérience</h2>
+    <div class="grid gap-4 sm:grid-cols-3 text-center">
+      <div>
+        <p class="text-2xl font-bold text-sky-300">{{ stats.junior }}</p>
+        <p class="text-xs text-sky-200">Junior</p>
+      </div>
+      <div>
+        <p class="text-2xl font-bold text-amber-300">{{ stats.senior }}</p>
+        <p class="text-xs text-amber-200">Senior</p>
+      </div>
+      <div>
+        <p class="text-2xl font-bold text-emerald-300">{{ stats.expert }}</p>
+        <p class="text-xs text-emerald-200">Expert</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEARCH -->
+  <div class="rounded-2xl border border-white/10 bg-white/5 p-5">
+    <h2 class="text-sm font-semibold text-slate-100 mb-3">🔍 Recherche par ID</h2>
+    <div class="flex gap-2">
+      <input [(ngModel)]="searchId" type="number" placeholder="ID..."
+        class="w-full rounded-xl bg-slate-950/60 border border-white/10 px-3 py-2 text-white"/>
+      <button (click)="searchById()"
+        class="bg-emerald-500 px-4 py-2 rounded-xl text-black font-semibold">Chercher</button>
+      <button (click)="resetSearch()"
+        class="border border-white/10 px-4 py-2 rounded-xl text-white">Reset</button>
+    </div>
+    <p *ngIf="searchError" class="text-rose-400 text-xs mt-2">{{ searchError }}</p>
+  </div>
+
+  <!-- IA PREDICT PANEL -->
+  <div *ngIf="showIAForm"
+    class="rounded-2xl border border-violet-500/30 bg-violet-500/10 p-6 space-y-5">
+    <div class="flex justify-between items-center">
+      <h2 class="text-sm font-semibold text-violet-300">✦ Prédiction IA — Cet arbitre est-il recommandé ?</h2>
+      <button (click)="closeIAForm()" class="text-slate-400 hover:text-white text-xs">✕ Fermer</button>
+    </div>
+    <div class="grid gap-4 sm:grid-cols-3">
+      <div>
+        <label class="text-xs text-slate-400 block mb-1">Niveau de certification</label>
+        <select [(ngModel)]="iaForm.certificationLevel"
+          class="w-full rounded-xl bg-slate-950/60 border border-white/10 px-3 py-2 text-white text-sm">
+          <option value="">-- Choisir --</option>
+          <option value="NATIONAL">National</option>
+          <option value="REGIONAL">Régional</option>
+          <option value="LOCAL">Local</option>
+          <option value="INTERNATIONAL">International</option>
+        </select>
+      </div>
+      <div>
+        <label class="text-xs text-slate-400 block mb-1">Années d'expérience</label>
+        <input [(ngModel)]="iaForm.experienceYears" type="number" min="0" max="60"
+          class="w-full rounded-xl bg-slate-950/60 border border-white/10 px-3 py-2 text-white text-sm"/>
+      </div>
+      <div>
+        <label class="text-xs text-slate-400 block mb-1">Statut</label>
+        <select [(ngModel)]="iaForm.status"
+          class="w-full rounded-xl bg-slate-950/60 border border-white/10 px-3 py-2 text-white text-sm">
+          <option value="ACTIVE">Actif</option>
+          <option value="INACTIVE">Inactif</option>
+          <option value="SUSPENDED">Suspendu</option>
+        </select>
+      </div>
+    </div>
+    <button (click)="predictIA()" [disabled]="iaPredicting"
+      class="rounded-xl bg-violet-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-violet-500 disabled:opacity-50">
+      {{ iaPredicting ? 'Analyse en cours…' : '✦ Lancer la prédiction' }}
+    </button>
+    <p *ngIf="iaError" class="text-rose-400 text-xs">⚠ {{ iaError }}</p>
+    <div *ngIf="iaResult" class="rounded-xl border p-5 space-y-3"
+      [ngClass]="iaResult.isGoodReferee ? 'border-emerald-500/40 bg-emerald-500/10' : 'border-rose-500/40 bg-rose-500/10'">
+      <p class="text-xl font-semibold"
+        [ngClass]="iaResult.isGoodReferee ? 'text-emerald-300' : 'text-rose-300'">
+        {{ iaResult.isGoodReferee ? '✓ Bon arbitre' : '✗ Non recommandé' }}
+      </p>
+      <p class="text-sm text-slate-300">Score : <span class="font-semibold text-white">{{ iaResult.score * 100 | number:'1.0-0' }}%</span></p>
+      <div class="h-2 bg-white/10 rounded-full">
+        <div class="h-2 rounded-full transition-all duration-700"
+          [style.width.%]="iaResult.score * 100"
+          [ngClass]="iaResult.isGoodReferee ? 'bg-emerald-400' : 'bg-rose-400'"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOADING -->
+  <div *ngIf="loading" class="text-center text-slate-300 py-10">Chargement...</div>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- LIST ARBITRES                                  -->
+  <!-- ══════════════════════════════════════════════ -->
+  <div *ngIf="!loading" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+
+    <div *ngFor="let a of filteredArbitrages"
+      class="rounded-2xl border border-white/10 bg-white/5 p-5 flex flex-col gap-3">
+
+      <!-- Infos -->
+      <div class="flex justify-between">
+        <div>
+          <p class="font-semibold text-white">{{ a.name }}</p>
+          <p class="text-xs text-slate-400">ID: {{ a.id }}</p>
+        </div>
+        <span class="text-xs px-2 py-1 rounded-full h-fit" [ngClass]="statusBadgeClass(a.status)">
+          {{ statusLabel(a.status) }}
+        </span>
+      </div>
+
+      <p class="text-sm text-slate-300">{{ a.certificationLevel }}</p>
+      <p class="text-xs text-slate-400">{{ a.experienceYears }} ans d'expérience</p>
+
+      <!-- Badge signe -->
+      <span *ngIf="a.signed"
+        class="text-xs px-2 py-1 rounded-full bg-emerald-500/20 text-emerald-300 w-fit">
+        ✓ Contrat signé
+      </span>
+      <span *ngIf="!a.signed"
+        class="text-xs px-2 py-1 rounded-full bg-amber-500/20 text-amber-300 w-fit">
+        En attente de signature
+      </span>
+
+      <!-- Boutons actions -->
+      <div class="flex flex-wrap gap-2 mt-auto pt-2 border-t border-white/10">
+
+        <!-- Modifier -->
+        <button (click)="ouvrirModifier(a)"
+          class="rounded-lg border border-white/10 px-3 py-1.5 text-xs text-slate-200 hover:bg-white/10 transition-colors">
+          ✏ Modifier
         </button>
-        <button type="button" (click)="cancel()"
-          class="rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-sm font-medium text-slate-100 hover:bg-white/10">
+
+        <!-- Supprimer -->
+        <button (click)="supprimer(a.id!)"
+          class="rounded-lg border border-rose-400/20 bg-rose-500/10 px-3 py-1.5 text-xs text-rose-300 hover:bg-rose-500/20 transition-colors">
+          🗑 Supprimer
+        </button>
+
+        <!-- Signer -->
+        <button (click)="ouvrirSignature(a)" [disabled]="a.signed"
+          class="rounded-lg border border-emerald-400/20 bg-emerald-500/10 px-3 py-1.5 text-xs text-emerald-300 hover:bg-emerald-500/20 transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+          ✍ {{ a.signed ? 'Signé' : 'Signer' }}
+        </button>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- MODAL MODIFIER                                 -->
+  <!-- ══════════════════════════════════════════════ -->
+  <div *ngIf="showModifierForm"
+    class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl border border-white/10 bg-slate-900 p-6 space-y-4 shadow-2xl">
+
+      <div class="flex justify-between items-center">
+        <h2 class="text-sm font-semibold text-slate-100">Modifier l'arbitre</h2>
+        <button (click)="fermerModifier()" class="text-slate-400 hover:text-white text-xs">✕</button>
+      </div>
+
+      <div>
+        <label class="text-xs text-slate-400 block mb-1">Nom</label>
+        <input [(ngModel)]="form.name" type="text"
+          class="w-full rounded-xl bg-slate-950/60 border border-white/10 px-3 py-2 text-white text-sm"/>
+      </div>
+
+      <div>
+        <label class="text-xs text-slate-400 block mb-1">Niveau certification</label>
+        <select [(ngModel)]="form.certificationLevel"
+          class="w-full rounded-xl bg-slate-950/60 border border-white/10 px-3 py-2 text-white text-sm">
+          <option value="NATIONAL">National</option>
+          <option value="REGIONAL">Régional</option>
+          <option value="LOCAL">Local</option>
+          <option value="INTERNATIONAL">International</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="text-xs text-slate-400 block mb-1">Années d'expérience</label>
+        <input [(ngModel)]="form.experienceYears" type="number" min="0"
+          class="w-full rounded-xl bg-slate-950/60 border border-white/10 px-3 py-2 text-white text-sm"/>
+      </div>
+
+      <div>
+        <label class="text-xs text-slate-400 block mb-1">Statut</label>
+        <select [(ngModel)]="form.status"
+          class="w-full rounded-xl bg-slate-950/60 border border-white/10 px-3 py-2 text-white text-sm">
+          <option value="ACTIVE">Actif</option>
+          <option value="INACTIVE">Inactif</option>
+          <option value="SUSPENDED">Suspendu</option>
+        </select>
+      </div>
+
+      <div class="flex gap-2 pt-2">
+        <button (click)="sauvegarderModification()"
+          class="rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400">
+          Sauvegarder
+        </button>
+        <button (click)="fermerModifier()"
+          class="rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-sm text-slate-100 hover:bg-white/10">
           Annuler
         </button>
       </div>
     </div>
-  }
+  </div>
 
-  <!-- Table -->
-  <div class="overflow-hidden rounded-2xl border border-white/10 bg-white/5">
-    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-5 py-4">
-      <h2 class="text-sm font-semibold text-slate-100">Liste des arbitres</h2>
-      <span class="rounded-full bg-white/5 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-slate-200/50">
-        {{ arbitrages.length }} entrées
-      </span>
-    </div>
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- MODAL SIGNATURE                                -->
+  <!-- ══════════════════════════════════════════════ -->
+  <div *ngIf="showSignatureForm"
+    class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-2xl border border-white/10 bg-slate-900 p-6 space-y-4 shadow-2xl">
 
-    <!-- Loading -->
-    @if (loading) {
-      <div class="px-5 py-8 text-center text-sm text-slate-200/40">Chargement...</div>
-    }
-
-    <!-- Rows -->
-    @if (!loading) {
-      <div class="divide-y divide-white/5">
-        @for (arbitrage of arbitrages; track arbitrage.id) {
-          <div class="flex items-center gap-4 px-5 py-4 hover:bg-white/[0.03]">
-            <span class="text-xl" aria-hidden="true">🧑‍⚖️</span>
-            <div class="min-w-0 flex-1 grid sm:grid-cols-2 gap-1">
-              <div>
-                <p class="truncate text-sm font-medium text-slate-100">{{ arbitrage.name }}</p>
-                <p class="text-xs text-slate-200/45">{{ arbitrage.certificationLevel }}</p>
-              </div>
-              <div>
-                <p class="text-xs text-slate-200/60">{{ arbitrage.experienceYears }} ans d'expérience</p>
-                <span class="inline-block rounded-full px-2 py-0.5 text-[10px] font-medium ring-1"
-                  [ngClass]="statusBadgeClass(arbitrage.status)">
-                  {{ statusLabel(arbitrage.status) }}
-                </span>
-              </div>
-            </div>
-            <div class="flex shrink-0 gap-2">
-              <button type="button" (click)="openEdit(arbitrage)"
-                class="rounded-lg border border-white/10 px-3 py-1 text-xs text-slate-200 hover:bg-white/10">
-                Modifier
-              </button>
-              <button type="button" (click)="delete(arbitrage.id!)"
-                class="rounded-lg border border-rose-400/20 bg-rose-500/10 px-3 py-1 text-xs text-rose-300 hover:bg-rose-500/20">
-                Supprimer
-              </button>
-            </div>
-          </div>
-        }
-        @empty {
-          <div class="px-5 py-8 text-center text-sm text-slate-200/40">Aucun arbitre trouvé.</div>
-        }
+      <div class="flex justify-between items-center">
+        <h2 class="text-sm font-semibold text-slate-100">Signer le contrat — {{ selectedArbitre?.name }}</h2>
+        <button (click)="fermerSignature()" class="text-slate-400 hover:text-white text-xs">✕</button>
       </div>
-    }
+
+      <!-- Infos arbitre -->
+      <div class="rounded-xl border border-white/10 bg-white/5 p-4 text-sm space-y-1">
+        <p class="text-slate-200"><span class="text-slate-400">Certification :</span> {{ selectedArbitre?.certificationLevel }}</p>
+        <p class="text-slate-200"><span class="text-slate-400">Expérience :</span> {{ selectedArbitre?.experienceYears }} ans</p>
+        <p class="text-slate-200"><span class="text-slate-400">Statut :</span> {{ statusLabel(selectedArbitre?.status || '') }}</p>
+      </div>
+
+      <!-- Canvas signature -->
+      <div>
+        <p class="text-xs text-slate-400 mb-2">Signez dans le cadre ci-dessous :</p>
+        <canvas #signatureCanvas
+          width="500" height="180"
+          class="rounded-xl bg-white cursor-crosshair w-full"
+          (mousedown)="startDraw($event)"
+          (mousemove)="draw($event)"
+          (mouseup)="stopDraw()"
+          (mouseleave)="stopDraw()"
+          (touchstart)="startDrawTouch($event)"
+          (touchmove)="drawTouch($event)"
+          (touchend)="stopDraw()">
+        </canvas>
+      </div>
+
+      <!-- Boutons -->
+      <div class="flex gap-2">
+        <button (click)="clearSignature()"
+          class="rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-sm text-slate-100 hover:bg-white/10">
+          Effacer
+        </button>
+        <button (click)="submitSignature()"
+          class="rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400">
+          ✍ Signer et envoyer
+        </button>
+        <button (click)="fermerSignature()"
+          class="rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-sm text-slate-100 hover:bg-white/10 ml-auto">
+          Annuler
+        </button>
+      </div>
+
+      <!-- Success -->
+      <div *ngIf="success"
+        class="rounded-xl bg-emerald-500/10 border border-emerald-400/20 px-4 py-3 text-emerald-300 text-sm">
+        Contrat signé ! PDF envoyé par email.
+      </div>
+
+      <!-- Error -->
+      <div *ngIf="error"
+        class="rounded-xl bg-rose-500/10 border border-rose-400/20 px-4 py-3 text-rose-300 text-sm">
+        {{ error }}
+      </div>
+
+    </div>
   </div>
 
 </div>

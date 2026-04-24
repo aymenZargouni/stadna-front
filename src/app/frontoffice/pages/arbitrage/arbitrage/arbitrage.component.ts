@@ -1,73 +1,125 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { finalize } from 'rxjs';
-import { Arbitrage, ArbitrageService } from '../../../../shared/services/arbitrageservice.service'
+import { Arbitrage, ArbitrageService, ArbitrageStats } from '../../../../shared/services/arbitrageservice.service';
 
 @Component({
   selector: 'app-arbitrage',
   templateUrl: './arbitrage.component.html',
-  styleUrl: './arbitrage.component.css'
+  styleUrls: ['./arbitrage.component.css']
 })
 export class ArbitrageComponent implements OnInit {
+
   private readonly arbitrageApi = inject(ArbitrageService);
 
   arbitrages: Arbitrage[] = [];
   filteredArbitrages: Arbitrage[] = [];
+
   loading = false;
   error: string | null = null;
 
-  // Recherche par id
   searchId: string = '';
-  searchResult: Arbitrage | null = null;
   searchError: string | null = null;
   searchLoading = false;
+
+  // ✅ STATS BACKEND
+  stats: ArbitrageStats = {
+    total: 0,
+    active: 0,
+    inactive: 0,
+    suspended: 0,
+    junior: 0,
+    senior: 0,
+    expert: 0,
+    avgExperience: 0,
+    mostExperienced: null
+  };
+
+  form: Arbitrage = {
+    name: '',
+    certificationLevel: '',
+    experienceYears: 0,
+    status: 'ACTIVE'
+  };
 
   ngOnInit(): void {
     this.load();
   }
 
+  // 🔄 LOAD DATA
   load(): void {
     this.loading = true;
     this.error = null;
-    this.arbitrageApi
-      .getAll()
-      .pipe(finalize(() => (this.loading = false)))
+
+    this.arbitrageApi.getAll()
+      .pipe(finalize(() => this.loading = false))
       .subscribe({
-        next: (list: Arbitrage[]) => {
-          this.arbitrages = [...list].sort((a, b) => (a.id ?? 0) - (b.id ?? 0));
-          this.filteredArbitrages = [...this.arbitrages];
+        next: (list) => {
+          this.arbitrages = list;
+          this.filteredArbitrages = list;
+
+          this.loadStats(); // 🔥 IMPORTANT
         },
-        error: (err: any) => {
-          const msg = err?.error?.message || err?.statusText || 'Failed to load arbitrages';
-          this.error = String(msg);
+        error: (err) => {
+          this.error = err?.error?.message || 'Erreur de chargement';
         }
       });
   }
 
+  // 📊 LOAD STATS FROM BACKEND
+  loadStats(): void {
+    this.arbitrageApi.getStats().subscribe({
+      next: (data) => {
+        this.stats = data;
+      },
+      error: (err) => {
+        console.error('Stats error', err);
+      }
+    });
+  }
+
+  // 🔥 STATUS NORMALIZATION
+  normalizeStatus(status: string): string {
+    return (status || '').toUpperCase().trim();
+  }
+
+  // 🏷 LABEL
+  statusLabel(status: string): string {
+    switch (this.normalizeStatus(status)) {
+      case 'ACTIVE': return 'Actif';
+      case 'INACTIVE': return 'Inactif';
+      case 'SUSPENDED': return 'Suspendu';
+      default: return 'Inconnu';
+    }
+  }
+
+  // 🎨 BADGE
+  statusBadgeClass(status: string): string {
+    switch (this.normalizeStatus(status)) {
+      case 'ACTIVE': return 'bg-emerald-500/20 text-emerald-200';
+      case 'INACTIVE': return 'bg-red-500/20 text-red-200';
+      case 'SUSPENDED': return 'bg-amber-500/20 text-amber-200';
+      default: return 'bg-white/10 text-slate-200';
+    }
+  }
+
+  // 🔍 SEARCH
   searchById(): void {
     if (!this.searchId || isNaN(Number(this.searchId))) {
-      this.searchError = 'Veuillez entrer un ID valide';
-      this.searchResult = null;
+      this.searchError = 'ID invalide';
       return;
     }
 
     this.searchLoading = true;
     this.searchError = null;
-    this.searchResult = null;
 
-    this.arbitrageApi
-      .getById(Number(this.searchId))
-      .pipe(finalize(() => (this.searchLoading = false)))
+    this.arbitrageApi.getById(Number(this.searchId))
+      .pipe(finalize(() => this.searchLoading = false))
       .subscribe({
-        next: (arbitrage: Arbitrage) => {
-          this.searchResult = arbitrage;
-          this.filteredArbitrages = [arbitrage];
+        next: (data) => {
+          this.filteredArbitrages = [data];
         },
-        error: (err: any) => {
-          if (err?.status === 404) {
-            this.searchError = `Aucun arbitre trouvé avec l'ID ${this.searchId}`;
-          } else {
-            this.searchError = err?.error?.message || 'Erreur lors de la recherche';
-          }
+        error: () => {
+          this.searchError = 'Arbitre non trouvé';
           this.filteredArbitrages = [];
         }
       });
@@ -75,26 +127,7 @@ export class ArbitrageComponent implements OnInit {
 
   resetSearch(): void {
     this.searchId = '';
-    this.searchResult = null;
     this.searchError = null;
-    this.filteredArbitrages = [...this.arbitrages];
-  }
-
-  statusLabel(status: string): string {
-    switch (status) {
-      case 'ACTIVE':    return 'Actif';
-      case 'INACTIVE':  return 'Inactif';
-      case 'SUSPENDED': return 'Suspendu';
-      default:          return status;
-    }
-  }
-
-  statusBadgeClass(status: string): string {
-    switch (status) {
-      case 'ACTIVE':    return 'bg-emerald-500/20 text-emerald-200 ring-emerald-400/25';
-      case 'INACTIVE':  return 'bg-red-500/20 text-red-200 ring-red-400/25';
-      case 'SUSPENDED': return 'bg-amber-500/20 text-amber-200 ring-amber-400/25';
-      default:          return 'bg-white/10 text-slate-200 ring-white/10';
-    }
+    this.filteredArbitrages = this.arbitrages;
   }
 }
