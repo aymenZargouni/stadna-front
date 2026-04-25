@@ -5,6 +5,7 @@ import { API_CONFIG } from '../../shared/services/api.config';
 import type {
   AuthResponse,
   AuthSession,
+  FaceLoginRequest,
   LoginRequest,
   RegisterRequest,
   MeResponse,
@@ -48,6 +49,21 @@ export class AuthService {
       map((res) => this.toSession(res)),
       tap((session) => this.persistSession(session, remember))
     );
+  }
+
+  loginWithFace(payload: FaceLoginRequest, remember: boolean): Observable<AuthSession> {
+    return this.http.post<AuthResponse>(`${this.apiBase}/users/login-face`, payload).pipe(
+      map((res) => this.toSession(res)),
+      tap((session) => this.persistSession(session, remember))
+    );
+  }
+
+  enrollFace(descriptor: number[]): Observable<void> {
+    return this.http.post<void>(`${this.apiBase}/users/me/face`, { descriptor });
+  }
+
+  removeFaceLogin(): Observable<void> {
+    return this.http.delete<void>(`${this.apiBase}/users/me/face`);
   }
 
   register(payload: RegisterRequest): Observable<unknown> {

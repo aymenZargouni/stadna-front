@@ -9,8 +9,8 @@
         <p class="mt-1 text-sm text-slate-200/60">Join FootHub — stadiums, teams, and tournaments.</p>
       </div>
 
-      @if (demoMessage) {
-        <p class="mt-6 rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-100/90">{{ demoMessage }}</p>
+      @if (serverError) {
+        <p class="mt-6 rounded-xl border border-rose-400/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-100/90">{{ serverError }}</p>
       }
 
       <form [formGroup]="form" (ngSubmit)="onSubmit()" class="mt-6 space-y-4">
@@ -36,12 +36,15 @@
             type="text"
             autocomplete="username"
             formControlName="username"
+            (input)="serverError = null"
             class="mt-1 w-full rounded-xl border border-white/10 bg-slate-950/50 px-4 py-2.5 text-sm text-slate-100 placeholder:text-slate-200/40 focus:border-emerald-400/50 focus:outline-none focus:ring-1 focus:ring-emerald-400/30"
             placeholder="Choose a username"
           />
           @if (submitted || form.controls.username.touched) {
             @if (form.controls.username.errors?.['required']) {
               <p class="mt-1 text-xs text-rose-300">Username is required.</p>
+            } @else if (form.controls.username.errors?.['maxlength']) {
+              <p class="mt-1 text-xs text-rose-300">Username is too long (max 60).</p>
             }
           }
         </div>
@@ -53,6 +56,7 @@
             type="email"
             autocomplete="email"
             formControlName="email"
+            (input)="serverError = null"
             class="mt-1 w-full rounded-xl border border-white/10 bg-slate-950/50 px-4 py-2.5 text-sm text-slate-100 placeholder:text-slate-200/40 focus:border-emerald-400/50 focus:outline-none focus:ring-1 focus:ring-emerald-400/30"
             placeholder="you@example.com"
           />
@@ -72,14 +76,54 @@
             type="password"
             autocomplete="new-password"
             formControlName="password"
+            (input)="serverError = null"
             class="mt-1 w-full rounded-xl border border-white/10 bg-slate-950/50 px-4 py-2.5 text-sm text-slate-100 placeholder:text-slate-200/40 focus:border-emerald-400/50 focus:outline-none focus:ring-1 focus:ring-emerald-400/30"
-            placeholder="At least 8 characters"
+            placeholder="8+ chars, mixed case, numbers, symbols"
           />
+          @if (form.controls.password.value.length > 0) {
+            @let s = passwordStrength();
+            <div class="mt-2 space-y-1.5" aria-live="polite">
+              <div class="flex gap-1" role="presentation">
+                @for (i of [1, 2, 3]; track i) {
+                  <div
+                    class="h-1 flex-1 rounded-full transition-colors duration-200"
+                    [ngClass]="{
+                      'bg-slate-600': i > s.meter,
+                      'bg-rose-500': s.level === 'weak' && !(i > s.meter),
+                      'bg-amber-400': s.level === 'medium' && !(i > s.meter),
+                      'bg-emerald-400': s.level === 'strong' && !(i > s.meter)
+                    }"
+                  ></div>
+                }
+              </div>
+              <p class="text-xs font-medium" [ngClass]="{
+                'text-rose-300': s.level === 'weak',
+                'text-amber-200': s.level === 'medium',
+                'text-emerald-300': s.level === 'strong'
+              }">
+                @switch (s.level) {
+                  @case ('weak') {
+                    <span>Weak password</span>
+                  }
+                  @case ('medium') {
+                    <span>Medium strength</span>
+                  }
+                  @case ('strong') {
+                    <span>Strong password</span>
+                  }
+                }
+              </p>
+            </div>
+          }
           @if (submitted || form.controls.password.touched) {
             @if (form.controls.password.errors?.['required']) {
               <p class="mt-1 text-xs text-rose-300">Password is required.</p>
             } @else if (form.controls.password.errors?.['minlength']) {
               <p class="mt-1 text-xs text-rose-300">Use at least 8 characters.</p>
+            } @else if (form.controls.password.errors?.['passwordTooWeak']) {
+              <p class="mt-1 text-xs text-rose-300">
+                Password is too weak. Use at least medium strength (e.g. upper and lower case, numbers, symbols).
+              </p>
             }
           }
         </div>

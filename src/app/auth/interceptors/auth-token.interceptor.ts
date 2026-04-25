@@ -20,6 +20,13 @@ export class AuthTokenInterceptor implements HttpInterceptor {
     // Only attach token to our API calls.
     if (!req.url.startsWith(API_CONFIG.baseUrl)) return next.handle(req);
 
+    // Never send JWT on public auth endpoints (avoids Spring Security treating the request
+    // as an authenticated non-admin hitting /api/users/** → 403 instead of running login).
+    const pathAfterBase = req.url.slice(API_CONFIG.baseUrl.length);
+    if (pathAfterBase.startsWith('/users/login') || pathAfterBase.startsWith('/users/register')) {
+      return next.handle(req);
+    }
+
     return next.handle(
       req.clone({
         setHeaders: {
