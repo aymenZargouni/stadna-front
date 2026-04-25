@@ -18,13 +18,13 @@ export interface AppNotification {
 })
 export class NotificationService {
   private readonly apiUrl = `${API_CONFIG.baseUrl}/notifications`;
-  
+
   private notifications = new BehaviorSubject<AppNotification[]>([]);
   notifications$ = this.notifications.asObservable();
-  
+
   private unreadCount = new BehaviorSubject<number>(0);
   unreadCount$ = this.unreadCount.asObservable();
-  
+
   private eventSource: EventSource | null = null;
 
   constructor(
@@ -46,7 +46,7 @@ export class NotificationService {
     this.http.get<AppNotification[]>(`${this.apiUrl}/user/${userId}`).subscribe(data => {
       this.notifications.next(data);
     });
-    
+
     this.http.get<number>(`${this.apiUrl}/user/${userId}/unread-count`).subscribe(count => {
       this.unreadCount.next(count);
     });

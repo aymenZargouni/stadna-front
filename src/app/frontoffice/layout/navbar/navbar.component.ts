@@ -32,10 +32,15 @@ export class NavbarComponent {
   toggleUserMenu(ev: MouseEvent): void {
     ev.stopPropagation();
     this.userMenuOpen = !this.userMenuOpen;
+    this.notificationMenuOpen = false;
   }
 
   closeUserMenu(): void {
     this.userMenuOpen = false;
+  }
+
+  closeNotificationMenu(): void {
+    this.notificationMenuOpen = false;
   }
 
   @HostListener('document:click', ['$event'])

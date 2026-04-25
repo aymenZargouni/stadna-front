@@ -141,7 +141,7 @@ export class ForumComponent implements OnInit {
     const s = this.auth.session;
     if (!s) return false;
     if (f.authorId === s.userId) return true;
-    return s.role === 'ADMIN' || s.role === 'MODERATOR';
+    return s.role === 'ADMIN' || s.role === 'STADIUM_OWNER';
   }
 
   startEdit(f: ForumThread): void {

@@ -1,0 +1,107 @@
+/* Component-specific styles */
+.container {
+  max-width: 1200px;
+}
+
+/* Match card hover effects */
+.bg-white:hover {
+  transform: translateY(-1px);
+}
+
+/* Status badge styles */
+.text-blue-600.bg-blue-50 {
+  color: #2563eb;
+  background-color: rgba(59, 130, 246, 0.1);
+}
+
+.text-green-600.bg-green-50 {
+  color: #16a34a;
+  background-color: rgba(34, 197, 94, 0.1);
+}
+
+.text-red-600.bg-red-50 {
+  color: #dc2626;
+  background-color: rgba(239, 68, 68, 0.1);
+}
+
+.text-gray-600.bg-gray-50 {
+  color: #4b5563;
+  background-color: rgba(107, 114, 128, 0.1);
+}
+
+/* Loading spinner */
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Team avatar hover effect */
+.w-16:hover {
+  transform: scale(1.05);
+  transition: transform 0.2s ease-in-out;
+}
+
+#map-container {
+  min-height: 400px;
+  background: #0f172a; /* matches slate-900 */
+}
+
+/* Custom Marker Styles */
+.custom-div-icon {
+  background: transparent;
+  border: none;
+}
+
+.leaflet-popup-content-wrapper {
+  background: #1e293b !important; /* slate-800 */
+  color: #f1f5f9 !important; /* slate-100 */
+  border-radius: 12px !important;
+  border: 1px solid rgba(255,255,255,0.1);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.4);
+}
+
+.leaflet-popup-tip {
+  background: #1e293b !important;
+}
+
+.leaflet-container {
+  font-family: inherit;
+}
+
+.leaflet-bar a {
+  background-color: #1e293b !important;
+  color: #94a3b8 !important;
+  border-bottom: 1px solid #334155 !important;
+}
+
+.leaflet-bar a:hover {
+  background-color: #334155 !important;
+  color: #f1f5f9 !important;
+}
+
+.animate-in {
+  animation-duration: 0.5s;
+}
+
+@keyframes slideInFromTop {
+  from {
+    transform: translateY(-20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.slide-in-from-top-4 {
+  animation-name: slideInFromTop;
+}

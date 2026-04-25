@@ -7,6 +7,8 @@ import { MyBookingsComponent } from './pages/my-bookings/my-bookings.component';
 import { BookingManagementComponent } from './pages/booking-management/booking-management.component';
 import { TeamsComponent } from './pages/teams/teams.component';
 import { TournamentsComponent } from './pages/tournaments/tournaments.component';
+import { TournamentListComponent } from './pages/tournaments/tournament-list.component';
+import { TournamentDetailComponent } from './pages/tournaments/tournament-detail.component';
 import { StoreComponent } from './pages/store/store.component';
 import { NewsComponent } from './pages/news/news.component';
 import { ForumComponent } from './pages/forum/forum.component';
@@ -18,6 +20,8 @@ import { PaymentSuccessComponent } from './pages/payment-success/payment-success
 import { PaymentCancelComponent } from './pages/payment-cancel/payment-cancel.component';
 import { TeamCalendarComponent } from './pages/teams/team-calendar/team-calendar.component';
 
+import { MatchListComponent } from './pages/matches/match-list.component';
+import { MatchDetailComponent } from './pages/matches/match-detail.component';
 
 const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -29,14 +33,18 @@ const routes: Routes = [
   { path: 'booking-management', component: BookingManagementComponent },
   { path: 'teams/calendar',  component: TeamCalendarComponent },
   { path: 'teams', component: TeamsComponent },
-  { path: 'tournaments', component: TournamentsComponent },
+  { path: 'tournaments', component: TournamentListComponent },
+  { path: 'tournaments/legacy', component: TournamentsComponent },
+  { path: 'tournaments/:id', component: TournamentDetailComponent },
   { path: 'store', component: StoreComponent },
   { path: 'news', component: NewsComponent },
   { path: 'forum', component: ForumComponent },
   { path: 'games', component: GamesComponent },
   { path: 'games/fantasy', component: FantasyListComponent },
   { path: 'games/:id/play', component: GamePlayComponent },
-  { path: 'games/:id/squad', component: SquadBuilderComponent }
+  { path: 'games/:id/squad', component: SquadBuilderComponent },
+  { path: 'matches', component: MatchListComponent },
+  { path: 'matches/:id', component: MatchDetailComponent }
 ];
 
 @NgModule({

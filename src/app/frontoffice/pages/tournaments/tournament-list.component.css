@@ -1,0 +1,56 @@
+/* Tournament card hover effects */
+.bg-white.shadow.rounded-lg {
+  transition: all 0.3s ease;
+}
+
+.bg-white.shadow.rounded-lg:hover {
+  transform: translateY(-2px);
+}
+
+/* Match card styling */
+.border.border-gray-200.rounded-lg {
+  transition: all 0.2s ease;
+}
+
+.border.border-gray-200.rounded-lg:hover {
+  border-color: #3b82f6;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+}
+
+/* Status badge styling */
+.inline-flex.items-center.px-2\.5.py-0\.5.rounded-full {
+  font-weight: 600;
+  letter-spacing: 0.025em;
+}
+
+/* Loading spinner animation */
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+
+/* Responsive adjustments */
+@media (max-width: 640px) {
+  .container.mx-auto.px-4.py-8 {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+  
+  .text-2xl.font-bold {
+    font-size: 1.5rem;
+  }
+  
+  .flex.items-center.justify-between {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+}

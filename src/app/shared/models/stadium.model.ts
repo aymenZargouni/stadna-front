@@ -11,6 +11,8 @@ export interface Stadium {
   isActive?: boolean;
   createdAt?: string;
   updatedAt?: string;
+    latitude?: number;
+  longitude?: number;
 }
 
 export interface CreateStadiumRequest {
@@ -22,4 +24,7 @@ export interface CreateStadiumRequest {
   closingTime: string;
   surfaceType?: string;
   imageUrl?: string;
+  latitude?: number;
+  longitude?: number;
+  isActive?: boolean;
 }

@@ -16,7 +16,7 @@ export class StadiumService {
     const headers = new HttpHeaders({
       'Content-Type': 'application/json'
     });
-    
+
     return this.http.post<Stadium>(this.apiUrl, stadium, { headers });
   }
 
@@ -32,6 +32,7 @@ export class StadiumService {
     return this.http.get<Stadium>(`${this.apiUrl}/${id}`);
   }
 
+
   getStadiumByIdWithInactive(id: number): Observable<Stadium> {
     return this.http.get<Stadium[]>(`${this.apiUrl}/all`).pipe(
       map((stadiums: Stadium[]) => stadiums.find((s: Stadium) => s.id === id)!)
@@ -42,7 +43,7 @@ export class StadiumService {
     const headers = new HttpHeaders({
       'Content-Type': 'application/json'
     });
-    
+
     return this.http.put<Stadium>(`${this.apiUrl}/${id}`, stadium, { headers });
   }
 
@@ -65,4 +66,5 @@ export class StadiumService {
   getAiRecommendations(userId: number): Observable<any> {
     return this.http.get<any>(`${API_CONFIG.baseUrl}/ai/recommendations/${userId}`);
   }
+
 }

@@ -1,0 +1,115 @@
+.bracket-container {
+  background: radial-gradient(circle at 50% 50%, #0f172a 0%, #020617 100%);
+  min-height: 800px;
+}
+
+.bracket-wrapper {
+  perspective: 1000px;
+}
+
+.bracket-column {
+  position: relative;
+}
+
+.bracket-match {
+  filter: drop-shadow(0 0 20px rgba(0, 0, 0, 0.5));
+}
+
+/* Base connector styles */
+.bracket-connector {
+  min-width: 40px;
+  position: relative;
+}
+
+.connector-line {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: #334155;
+  /* slate-700 */
+}
+
+/* Branching logic */
+.connector-line.branch {
+  height: calc(100% + 2px);
+  /* Spans between pairs */
+}
+
+/* Even matches have a bottom-right corner */
+.connector-line.branch.even {
+  height: 50%;
+  top: 50%;
+  border-right: 2px solid #334155;
+  border-top: 2px solid #334155;
+  border-top-right-radius: 12px;
+}
+
+/* Odd matches have a top-right corner */
+.connector-line.branch.odd {
+  height: 50%;
+  top: 0;
+  border-right: 2px solid #334155;
+  border-bottom: 2px solid #334155;
+  border-bottom-right-radius: 12px;
+}
+
+/* Winner states for lines */
+.connector-line.winner {
+  border-color: #10b981 !important;
+  /* emerald-500 */
+  background-color: #10b981 !important;
+  z-index: 5;
+}
+
+.connector-line.winner::after {
+  content: '';
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  bottom: -2px;
+  left: -2px;
+  box-shadow: 0 0 15px rgba(16, 185, 129, 0.2);
+  border-radius: inherit;
+}
+
+/* Horizontal connectors for the receiving side */
+/* We'll use a pseudo-element on the column itself or the match wrapper */
+.bracket-column:not(:first-child) .bracket-match-wrapper::before {
+  content: '';
+  position: absolute;
+  left: -20px;
+  top: 50%;
+  width: 20px;
+  height: 2px;
+  background: #334155;
+}
+
+/* Animation for the winner box */
+@keyframes pulse-slow {
+
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.8;
+    transform: scale(0.98);
+  }
+}
+
+.animate-pulse-slow {
+  animation: pulse-slow 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Responsive adjustments */
+.is-final-round {
+  width: 300px !important;
+}
+
+.round-title {
+  text-shadow: 0 0 10px rgba(59, 130, 246, 0.3);
+}
