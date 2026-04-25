@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
@@ -11,6 +12,7 @@ import { FooterComponent } from './frontoffice/layout/footer/footer.component';
 import { SharedModule } from './shared/shared.module';
 import { AuthTokenInterceptor } from './auth/interceptors/auth-token.interceptor';
 import { AuthModule } from './auth/auth.module';
+import { DialogComponent } from './shared/components/dialog/dialog.component';
 
 @NgModule({
   declarations: [
@@ -20,12 +22,14 @@ import { AuthModule } from './auth/auth.module';
   ],
   imports: [
     BrowserModule,
+    BrowserAnimationsModule,
     HttpClientModule,
     ReactiveFormsModule,
     RouterModule,
     AppRoutingModule,
     SharedModule,
-    AuthModule
+    AuthModule,
+    DialogComponent
   ],
   providers: [
     { provide: HTTP_INTERCEPTORS, useClass: AuthTokenInterceptor, multi: true }

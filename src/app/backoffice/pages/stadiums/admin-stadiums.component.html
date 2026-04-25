@@ -3,54 +3,243 @@
     <div>
       <p class="text-xs font-semibold uppercase tracking-widest text-emerald-300/90">Stadium ops</p>
       <h1 class="mt-1 text-2xl font-semibold text-slate-50">Venues & pitches</h1>
-      <p class="mt-1 text-sm text-slate-200/60">Capacity, surfaces, pricing blocks — admin view mirrors your public discovery layer.</p>
+      <p class="mt-1 text-sm text-slate-200/60">Manage all stadiums: edit, activate, deactivate, or permanently delete.</p>
     </div>
-    <button type="button" class="rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400">Add venue</button>
   </div>
 
-  <div class="flex flex-wrap gap-2">
-    <input type="search" placeholder="Filter venues…" class="min-w-[200px] flex-1 rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm text-slate-100 placeholder:text-slate-200/35 focus:border-emerald-400/40 focus:outline-none focus:ring-1 focus:ring-emerald-400/30 md:max-w-xs" />
-    <select class="rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm text-slate-100 focus:border-emerald-400/40 focus:outline-none">
-      <option>All surfaces</option>
-      <option>Artificial</option>
-      <option>Natural</option>
+  <!-- Search and Filter Controls -->
+  <div class="flex flex-wrap gap-3">
+    <div class="flex-1 min-w-[200px] max-w-md">
+      <input 
+        type="search" 
+        [(ngModel)]="searchQuery" 
+        (input)="onSearchChange()"
+        placeholder="Search by name or location..." 
+        class="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm text-slate-100 placeholder:text-slate-200/35 focus:border-emerald-400/40 focus:outline-none focus:ring-1 focus:ring-emerald-400/30" 
+      />
+    </div>
+    <select 
+      [(ngModel)]="statusFilter" 
+      (change)="onStatusFilterChange()"
+      class="rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm text-slate-100 focus:border-emerald-400/40 focus:outline-none"
+    >
+      <option value="all">All Stadiums</option>
+      <option value="active">Active Only</option>
+      <option value="inactive">Inactive Only</option>
     </select>
   </div>
 
-  <div class="overflow-hidden rounded-2xl border border-white/10">
-    <table class="w-full text-left text-sm">
-      <thead class="border-b border-white/10 bg-white/5 text-xs uppercase tracking-wide text-slate-200/50">
-        <tr>
-          <th class="px-5 py-3 font-medium">Venue</th>
-          <th class="hidden px-5 py-3 font-medium md:table-cell">Pitches</th>
-          <th class="hidden px-5 py-3 font-medium lg:table-cell">Tonight</th>
-          <th class="px-5 py-3 font-medium">Status</th>
-          <th class="px-5 py-3 font-medium text-right">Actions</th>
-        </tr>
-      </thead>
-      <tbody class="divide-y divide-white/5">
-        @for (r of [
-          { name: 'Arena North', pitches: 3, tonight: '87% booked', status: 'Live', ok: true },
-          { name: 'City Sports Park', pitches: 5, tonight: '62%', status: 'Live', ok: true },
-          { name: 'Riverside Ground', pitches: 2, tonight: 'Closed maint.', status: 'Paused', ok: false }
-        ]; track r.name) {
-          <tr class="hover:bg-white/[0.03]">
-            <td class="px-5 py-4 font-medium text-slate-100">{{ r.name }}</td>
-            <td class="hidden px-5 py-4 text-slate-200/65 md:table-cell">{{ r.pitches }}</td>
-            <td class="hidden px-5 py-4 text-slate-200/65 lg:table-cell">{{ r.tonight }}</td>
-            <td class="px-5 py-4">
-              @if (r.ok) {
-                <span class="rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs text-emerald-200 ring-1 ring-emerald-400/25">{{ r.status }}</span>
+  <!-- Results Count -->
+  <div class="text-sm text-slate-200/60">
+    Showing {{ filteredStadiums.length }} of {{ stadiums.length }} stadiums
+  </div>
+
+  <!-- Edit Form Modal -->
+  @if (showEditForm) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+      <div class="w-full max-w-2xl rounded-2xl border border-white/10 bg-slate-950/95 p-6 backdrop-blur-md">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-semibold text-slate-100">Edit Stadium: {{ editingStadium?.name }}</h3>
+          <button 
+            type="button" 
+            (click)="closeEditForm()"
+            class="text-slate-200/60 hover:text-slate-100"
+          >
+            ✕
+          </button>
+        </div>
+        
+        <form (ngSubmit)="updateStadium()" class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label class="mb-1 block text-sm font-medium text-slate-200/80">Stadium Name *</label>
+            <input
+              type="text"
+              [(ngModel)]="editStadiumData.name"
+              name="name"
+              required
+              class="w-full rounded-lg border border-white/10 bg-slate-950/40 px-3 py-2 text-sm text-slate-100 placeholder-slate-200/40 focus:border-emerald-400/30 focus:outline-none"
+              placeholder="Enter stadium name"
+            />
+          </div>
+          
+          <div>
+            <label class="mb-1 block text-sm font-medium text-slate-200/80">Location *</label>
+            <input
+              type="text"
+              [(ngModel)]="editStadiumData.location"
+              name="location"
+              required
+              class="w-full rounded-lg border border-white/10 bg-slate-950/40 px-3 py-2 text-sm text-slate-100 placeholder-slate-200/40 focus:border-emerald-400/30 focus:outline-none"
+              placeholder="Enter location"
+            />
+          </div>
+          
+          <div>
+            <label class="mb-1 block text-sm font-medium text-slate-200/80">Capacity *</label>
+            <input
+              type="number"
+              [(ngModel)]="editStadiumData.capacity"
+              name="capacity"
+              required
+              min="1"
+              class="w-full rounded-lg border border-white/10 bg-slate-950/40 px-3 py-2 text-sm text-slate-100 placeholder-slate-200/40 focus:border-emerald-400/30 focus:outline-none"
+              placeholder="Enter capacity"
+            />
+          </div>
+          
+          <div>
+            <label class="mb-1 block text-sm font-medium text-slate-200/80">Price per Hour ($) *</label>
+            <input
+              type="number"
+              [(ngModel)]="editStadiumData.pricePerHour"
+              name="pricePerHour"
+              required
+              min="0"
+              step="0.01"
+              class="w-full rounded-lg border border-white/10 bg-slate-950/40 px-3 py-2 text-sm text-slate-100 placeholder-slate-200/40 focus:border-emerald-400/30 focus:outline-none"
+              placeholder="Enter price per hour"
+            />
+          </div>
+          
+          <div>
+            <label class="mb-1 block text-sm font-medium text-slate-200/80">Opening Time *</label>
+            <input
+              type="time"
+              [(ngModel)]="editStadiumData.openingTime"
+              name="openingTime"
+              required
+              class="w-full rounded-lg border border-white/10 bg-slate-950/40 px-3 py-2 text-sm text-slate-100 focus:border-emerald-400/30 focus:outline-none"
+            />
+          </div>
+          
+          <div>
+            <label class="mb-1 block text-sm font-medium text-slate-200/80">Closing Time *</label>
+            <input
+              type="time"
+              [(ngModel)]="editStadiumData.closingTime"
+              name="closingTime"
+              required
+              class="w-full rounded-lg border border-white/10 bg-slate-950/40 px-3 py-2 text-sm text-slate-100 focus:border-emerald-400/30 focus:outline-none"
+            />
+          </div>
+          
+          <div>
+            <label class="mb-1 block text-sm font-medium text-slate-200/80">Surface Type</label>
+            <select
+              [(ngModel)]="editStadiumData.surfaceType"
+              name="surfaceType"
+              class="w-full rounded-lg border border-white/10 bg-slate-950/40 px-3 py-2 text-sm text-slate-100 focus:border-emerald-400/30 focus:outline-none"
+            >
+              <option value="">Select surface</option>
+              <option value="Natural Grass">Natural Grass</option>
+              <option value="Artificial Turf">Artificial Turf</option>
+              <option value="Hybrid">Hybrid</option>
+            </select>
+          </div>
+          
+          <div class="sm:col-span-2 flex gap-3">
+            <button
+              type="submit"
+              [disabled]="isLoading"
+              class="rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400 disabled:opacity-50"
+            >
+              @if (isLoading) {
+                Updating...
               } @else {
-                <span class="rounded-full bg-amber-500/15 px-2 py-0.5 text-xs text-amber-200 ring-1 ring-amber-400/25">{{ r.status }}</span>
+                Update Stadium
               }
-            </td>
-            <td class="px-5 py-4 text-right">
-              <button type="button" class="text-xs font-medium text-emerald-300 hover:text-emerald-200">Edit</button>
-            </td>
-          </tr>
+            </button>
+            <button
+              type="button"
+              (click)="closeEditForm()"
+              [disabled]="isLoading"
+              class="rounded-lg border border-white/10 bg-slate-950/40 px-4 py-2 text-sm font-medium text-slate-100 hover:bg-white/10 disabled:opacity-50"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- Stadiums Table -->
+  <div class="overflow-hidden rounded-2xl border border-white/10">
+    @if (isLoading && filteredStadiums.length === 0) {
+      <div class="p-8 text-center text-slate-200/60">
+        Loading stadiums...
+      </div>
+    } @else if (filteredStadiums.length === 0) {
+      <div class="p-8 text-center text-slate-200/60">
+        @if (stadiums.length === 0) {
+          No stadiums found.
+        } @else {
+          No stadiums match your search criteria.
         }
-      </tbody>
-    </table>
+      </div>
+    } @else {
+      <table class="w-full text-left text-sm">
+        <thead class="border-b border-white/10 bg-white/5 text-xs uppercase tracking-wide text-slate-200/50">
+          <tr>
+            <th class="px-5 py-3 font-medium">Venue</th>
+            <th class="hidden px-5 py-3 font-medium md:table-cell">Location</th>
+            <th class="hidden px-5 py-3 font-medium lg:table-cell">Capacity</th>
+            <th class="hidden px-5 py-3 font-medium lg:table-cell">Price/Hour</th>
+            <th class="px-5 py-3 font-medium">Status</th>
+            <th class="px-5 py-3 font-medium text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-white/5">
+          @for (stadium of filteredStadiums; track stadium.id) {
+            <tr class="hover:bg-white/[0.03]">
+              <td class="px-5 py-4">
+                <div class="font-medium text-slate-100">{{ stadium.name }}</div>
+                <div class="text-xs text-slate-200/60">{{ stadium.surfaceType || 'No surface specified' }}</div>
+              </td>
+              <td class="hidden px-5 py-4 text-slate-200/65 md:table-cell">{{ stadium.location }}</td>
+              <td class="hidden px-5 py-4 text-slate-200/65 lg:table-cell">{{ stadium.capacity }} people</td>
+              <td class="hidden px-5 py-4 text-slate-200/65 lg:table-cell">${{ stadium.pricePerHour }}/hr</td>
+              <td class="px-5 py-4">
+                @if (stadium.isActive) {
+                  <span class="rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs text-emerald-200 ring-1 ring-emerald-400/25">Active</span>
+                } @else {
+                  <span class="rounded-full bg-rose-500/15 px-2 py-0.5 text-xs text-rose-200 ring-1 ring-rose-400/25">Inactive</span>
+                }
+              </td>
+              <td class="px-5 py-4 text-right">
+                <div class="flex justify-end gap-2">
+                  <button 
+                    type="button" 
+                    (click)="openEditForm(stadium)"
+                    [disabled]="isLoading"
+                    class="text-xs font-medium text-emerald-300 hover:text-emerald-200 disabled:opacity-50"
+                  >
+                    Edit
+                  </button>
+                  <button 
+                    type="button" 
+                    (click)="softDeleteStadium(stadium)"
+                    [disabled]="isLoading"
+                    [class]="stadium.isActive 
+                      ? 'text-xs font-medium text-amber-300 hover:text-amber-200 disabled:opacity-50'
+                      : 'text-xs font-medium text-emerald-300 hover:text-emerald-200 disabled:opacity-50'"
+                  >
+                    {{ stadium.isActive ? 'Deactivate' : 'Activate' }}
+                  </button>
+                  <button 
+                    type="button" 
+                    (click)="hardDeleteStadium(stadium)"
+                    [disabled]="isLoading"
+                    class="text-xs font-medium text-red-400 hover:text-red-300 disabled:opacity-50"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
   </div>
 </div>

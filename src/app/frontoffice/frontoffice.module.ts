@@ -5,6 +5,9 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { FrontofficeRoutingModule } from './frontoffice-routing.module';
 import { HomeComponent } from './pages/home/home.component';
 import { StadiumsComponent } from './pages/stadiums/stadiums.component';
+import { MyStadiumsComponent } from './pages/my-stadiums/my-stadiums.component';
+import { MyBookingsComponent } from './pages/my-bookings/my-bookings.component';
+import { BookingManagementComponent } from './pages/booking-management/booking-management.component';
 import { TeamsComponent } from './pages/teams/teams.component';
 import { TournamentsComponent } from './pages/tournaments/tournaments.component';
 import { StoreComponent } from './pages/store/store.component';
@@ -15,11 +18,15 @@ import { GamePlayComponent } from './pages/games/game-play/game-play.component';
 import { FantasyListComponent } from './pages/games/fantasy-list/fantasy-list.component';
 import { SquadBuilderComponent } from './pages/games/squad-builder/squad-builder.component';
 import { SharedModule } from '../shared/shared.module';
+import { FullCalendarModule } from '@fullcalendar/angular';
 
 @NgModule({
   declarations: [
     HomeComponent,
     StadiumsComponent,
+    MyStadiumsComponent,
+    MyBookingsComponent,
+    BookingManagementComponent,
     TeamsComponent,
     TournamentsComponent,
     StoreComponent,
@@ -35,7 +42,8 @@ import { SharedModule } from '../shared/shared.module';
     FormsModule,
     ReactiveFormsModule,
     FrontofficeRoutingModule,
-    SharedModule
+    SharedModule,
+    FullCalendarModule
   ]
 })
 export class FrontofficeModule { }
