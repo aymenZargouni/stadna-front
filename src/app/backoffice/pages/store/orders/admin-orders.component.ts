@@ -14,7 +14,21 @@ export class AdminOrdersComponent implements OnInit {
   /** Hide open shopping carts from the main table */
   hideCartRows = true;
 
-  readonly statusOptions: OrderStatus[] = ['CART', 'PENDING', 'COMPLETED', 'CANCELLED'];
+  readonly allStatuses: OrderStatus[] = [
+    'CART',
+    'PLACED',
+    'CONFIRMED',
+    'PREPARING',
+    'DELIVERED',
+    'CANCELLED'
+  ];
+
+  statusOptionsFor(o: StoreOrder): OrderStatus[] {
+    if (o.status === 'CART') {
+      return ['CART', 'PLACED', 'CANCELLED'];
+    }
+    return this.allStatuses.filter((s) => s !== 'CART');
+  }
 
   constructor(private readonly orderService: OrderService) {}
 
@@ -50,6 +64,29 @@ export class AdminOrdersComponent implements OnInit {
       .join(' · ');
   }
 
+  deletingId: number | null = null;
+
+  confirmDelete(o: StoreOrder): void {
+    const id = o.id;
+    if (id == null) return;
+    const label = `#${id}${o.status ? ' (' + o.status + ')' : ''}`;
+    if (!confirm(`Delete order ${label} permanently? This cannot be undone.`)) {
+      return;
+    }
+    this.error = '';
+    this.deletingId = id;
+    this.orderService.delete(id).subscribe({
+      next: () => {
+        this.orders = this.orders.filter((x) => x.id !== id);
+        this.deletingId = null;
+      },
+      error: () => {
+        this.deletingId = null;
+        this.error = `Could not delete order #${id}. Are you logged in as admin?`;
+      }
+    });
+  }
+
   onStatusChange(o: StoreOrder, ev: Event): void {
     const sel = ev.target as HTMLSelectElement;
     const next = sel.value as OrderStatus;
@@ -65,7 +102,7 @@ export class AdminOrdersComponent implements OnInit {
       },
       error: () => {
         sel.value = prev;
-        this.error = `Failed to update order #${id}.`;
+        this.error = `Invalid transition or permission denied for order #${id}.`;
       }
     });
   }
@@ -73,9 +110,12 @@ export class AdminOrdersComponent implements OnInit {
   statusClass(s?: OrderStatus): string {
     const base = 'rounded-full px-2 py-0.5 text-xs font-medium ring-1';
     switch (s) {
-      case 'PENDING':
+      case 'PLACED':
         return `${base} bg-amber-500/20 text-amber-100 ring-amber-400/35`;
-      case 'COMPLETED':
+      case 'CONFIRMED':
+      case 'PREPARING':
+        return `${base} bg-sky-500/20 text-sky-100 ring-sky-400/35`;
+      case 'DELIVERED':
         return `${base} bg-emerald-500/20 text-emerald-100 ring-emerald-400/35`;
       case 'CANCELLED':
         return `${base} bg-rose-500/20 text-rose-100 ring-rose-400/35`;

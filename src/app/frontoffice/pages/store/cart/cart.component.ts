@@ -14,6 +14,10 @@ export class CartComponent implements OnInit, OnDestroy {
   cart: StoreOrder | null = null;
   loading = false;
 
+  remainingTime = 30 * 60; // 30 min in seconds
+  private timerInterval?: any;
+
+
   private sessionSub?: Subscription;
 
   constructor(
@@ -26,15 +30,67 @@ export class CartComponent implements OnInit, OnDestroy {
       if (this.authService.isAuthenticated) {
         this.load();
         this.cartService.refreshCount();
+         this.startTimer();
       } else {
         this.cart = null;
         this.cartService.clearCount();
+        this.clearTimer();
       }
     });
   }
 
   ngOnDestroy(): void {
     this.sessionSub?.unsubscribe();
+        this.clearTimer();
+
+  }
+  startTimer(): void {
+    this.clearTimer();
+
+    // restore from localStorage if exists
+    const saved = localStorage.getItem('cart_expiry');
+    const now = Date.now();
+
+    if (saved) {
+      const expiry = Number(saved);
+      this.remainingTime = Math.max(0, Math.floor((expiry - now) / 1000));
+    } else {
+      const expiry = now + 30 * 60 * 1000;
+      localStorage.setItem('cart_expiry', expiry.toString());
+      this.remainingTime = 30 * 60;
+    }
+
+    this.timerInterval = setInterval(() => {
+      if (this.remainingTime > 0) {
+        this.remainingTime--;
+      } else {
+        this.expireCart();
+      }
+    }, 1000);
+  }
+
+  clearTimer(): void {
+    if (this.timerInterval) {
+      clearInterval(this.timerInterval);
+    }
+  }
+
+  expireCart(): void {
+    this.clearTimer();
+    localStorage.removeItem('cart_expiry');
+
+    // clear cart via API 
+    {
+      this.cart = null;
+      this.cartService.clearCount();
+    };
+  }
+
+  // reset timer when user interacts
+  resetTimer(): void {
+    const expiry = Date.now() + 30 * 60 * 1000;
+    localStorage.setItem('cart_expiry', expiry.toString());
+    this.remainingTime = 30 * 60;
   }
 
   load(): void {
@@ -69,6 +125,7 @@ export class CartComponent implements OnInit, OnDestroy {
   }
 
   changeQty(line: OrderItemLine, next: number): void {
+    this.resetTimer();
     const pid = this.lineProductId(line);
     if (pid == null) return;
     if (next < 1) {
@@ -84,6 +141,7 @@ export class CartComponent implements OnInit, OnDestroy {
   }
 
   removeLine(line: OrderItemLine): void {
+    this.resetTimer();
     const pid = this.lineProductId(line);
     if (pid == null) return;
     this.cartService.removeItem(pid).subscribe({
@@ -91,4 +149,9 @@ export class CartComponent implements OnInit, OnDestroy {
       error: () => this.load()
     });
   }
+  get formattedTime(): string {
+  const min = Math.floor(this.remainingTime / 60);
+  const sec = this.remainingTime % 60;
+  return `${min}:${sec < 10 ? '0' + sec : sec}`;
+}
 }

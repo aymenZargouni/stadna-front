@@ -1,10 +1,22 @@
 <div class="mx-auto max-w-7xl space-y-8">
   <header class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-    <div>
+    <div class="max-w-3xl space-y-3">
       <h1 class="text-2xl font-bold tracking-tight text-white">Store orders</h1>
-      <p class="mt-1 text-sm text-slate-400">
-        Monitor checkout flow, update fulfillment status, and review recent changes you make in this session.
+      <p class="text-sm leading-relaxed text-slate-300">
+        When someone buys from your shop, the order appears in this list. Use the status menu to move it forward — only
+        <strong class="text-slate-100">one step at a time</strong>, in order. You can also remove an order with
+        <strong class="text-slate-100">Delete</strong> if it was a mistake (this cannot be undone).
       </p>
+      <div class="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-slate-300">
+        <p class="font-medium text-slate-100">What each status means</p>
+        <ul class="mt-2 list-inside list-disc space-y-1.5 text-slate-400">
+          <li><span class="text-slate-200">Placed</span> — the customer finished checkout; you have not confirmed yet.</li>
+          <li><span class="text-slate-200">Confirmed</span> — you accepted the order and will prepare it.</li>
+          <li><span class="text-slate-200">Preparing</span> — you are packing or getting the items ready.</li>
+          <li><span class="text-slate-200">Delivered</span> — the customer has received the order.</li>
+          <li><span class="text-slate-200">Cancelled</span> — the order will not be completed (only for orders not yet delivered).</li>
+        </ul>
+      </div>
     </div>
     <button
       type="button"
@@ -24,7 +36,7 @@
   <div class="flex flex-wrap items-center gap-4 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3">
     <label class="flex cursor-pointer items-center gap-2 text-sm text-slate-300">
       <input type="checkbox" [(ngModel)]="hideCartRows" class="rounded border-white/20 bg-white/5" />
-      Hide open carts (CART)
+      Hide unfinished carts (not checked out yet)
     </label>
     <span class="text-xs text-slate-500">Showing {{ visibleOrders.length }} / {{ orders.length }} rows</span>
   </div>
@@ -47,6 +59,7 @@
             <th class="px-4 py-3 font-semibold">Total</th>
             <th class="px-4 py-3 font-semibold min-w-[14rem]">Lines</th>
             <th class="px-4 py-3 font-semibold">Set status</th>
+            <th class="px-4 py-3 font-semibold w-[7rem]">Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -66,10 +79,20 @@
                   [value]="o.status"
                   (change)="onStatusChange(o, $event)"
                 >
-                  @for (st of statusOptions; track st) {
+                  @for (st of statusOptionsFor(o); track st) {
                     <option [value]="st">{{ st }}</option>
                   }
                 </select>
+              </td>
+              <td class="px-4 py-3">
+                <button
+                  type="button"
+                  [disabled]="o.id == null || deletingId === o.id"
+                  (click)="confirmDelete(o)"
+                  class="rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1.5 text-xs font-medium text-rose-100 hover:bg-rose-500/20 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {{ deletingId === o.id ? '…' : 'Delete' }}
+                </button>
               </td>
             </tr>
           }
