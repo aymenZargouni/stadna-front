@@ -1,0 +1,440 @@
+<div class="relative border-b border-white/10 bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950">
+  <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(16,185,129,0.1),transparent_50%)]"></div>
+  <div class="relative mx-auto max-w-7xl px-6 py-12 sm:py-16">
+    <div class="flex items-center gap-3 text-sm">
+      <a routerLink="/" class="flex items-center gap-2 text-slate-200/60 transition-colors hover:text-emerald-300">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+        </svg>
+        Home
+      </a>
+      <span class="text-slate-200/40">/</span>
+      <span class="text-emerald-300/90 font-medium">My Bookings</span>
+    </div>
+    
+    <div class="mt-6 space-y-4">
+      <h1 class="text-4xl font-bold tracking-tight text-slate-50 sm:text-5xl lg:text-6xl">
+        Your
+        <span class="bg-gradient-to-r from-emerald-400 to-emerald-600 bg-clip-text text-transparent"> Bookings</span>
+      </h1>
+      <p class="max-w-3xl text-lg text-slate-200/70 leading-relaxed">
+        Manage your stadium reservations, view booking details, and modify your upcoming games.
+      </p>
+    </div>
+    
+    <div class="mt-8 flex flex-wrap gap-3">
+      <div class="flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/5 px-4 py-2 text-sm text-emerald-300">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+        </svg>
+        Booking Management
+      </div>
+      <div class="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-slate-200/80">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+        </svg>
+        {{ bookings.length }} Reservations
+      </div>
+      <div class="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-slate-200/80">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        Active Schedule
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="mx-auto max-w-7xl px-6 py-8">
+  <div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <p class="text-sm font-medium uppercase tracking-wide text-emerald-300/90">Booking History</p>
+      <p class="text-slate-200/60">View and manage your stadium reservations</p>
+    </div>
+  </div>
+
+  <!-- Edit Booking Form Modal -->
+  @if (showEditForm) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+      <div class="w-full max-w-md rounded-2xl border border-white/10 bg-slate-950/95 p-6 backdrop-blur-md">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-semibold text-slate-100">Edit Booking</h3>
+          <button 
+            type="button" 
+            (click)="closeEditForm()"
+            class="text-slate-200/60 hover:text-slate-100"
+          >
+            ✕
+          </button>
+        </div>
+        
+        <div class="mb-4 p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
+          <div class="text-sm text-emerald-200">
+            <div class="font-medium">{{ getStadiumName(editBookingData.stadiumId) }}</div>
+            <div class="text-xs text-emerald-200/80">Booking ID: {{ editingBooking?.id }}</div>
+          </div>
+        </div>
+        
+        <form (ngSubmit)="updateBooking()" class="space-y-4">
+          <div>
+            <label class="mb-1 block text-sm font-medium text-slate-200/80">Booking Date *</label>
+            <input
+              type="date"
+              [(ngModel)]="editBookingData.bookingDate"
+              name="bookingDate"
+              required
+              class="w-full rounded-lg border border-white/10 bg-slate-950/40 px-3 py-2 text-sm text-slate-100 focus:border-emerald-400/30 focus:outline-none"
+            />
+          </div>
+          
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="mb-1 block text-sm font-medium text-slate-200/80">Start Time *</label>
+              <input
+                type="time"
+                [(ngModel)]="editBookingData.startTime"
+                name="startTime"
+                required
+                (change)="onEditTimeChange()"
+                class="w-full rounded-lg border border-white/10 bg-slate-950/40 px-3 py-2 text-sm text-slate-100 focus:border-emerald-400/30 focus:outline-none"
+              />
+            </div>
+            
+            <div>
+              <label class="mb-1 block text-sm font-medium text-slate-200/80">End Time *</label>
+              <input
+                type="time"
+                [(ngModel)]="editBookingData.endTime"
+                name="endTime"
+                required
+                (change)="onEditTimeChange()"
+                class="w-full rounded-lg border border-white/10 bg-slate-950/40 px-3 py-2 text-sm text-slate-100 focus:border-emerald-400/30 focus:outline-none"
+              />
+            </div>
+          </div>
+          
+          @if (editBookingData.totalPrice > 0) {
+            <div class="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
+              <div class="text-sm font-medium text-emerald-200">
+                Total Price: ${{ editBookingData.totalPrice.toFixed(2) }}
+              </div>
+            </div>
+          }
+          
+          <div class="flex gap-3">
+            <button
+              type="submit"
+              [disabled]="isLoading"
+              class="flex-1 rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400 disabled:opacity-50"
+            >
+              @if (isLoading) {
+                Updating...
+              } @else {
+                Update Booking
+              }
+            </button>
+            <button
+              type="button"
+              (click)="closeEditForm()"
+              [disabled]="isLoading"
+              class="rounded-lg border border-white/10 bg-slate-950/40 px-4 py-2 text-sm font-medium text-slate-100 hover:bg-white/10 disabled:opacity-50"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- Queue Entries List -->
+  <div class="mt-8">
+    <h2 class="text-2xl font-bold text-slate-100 mb-4">Queue Entries</h2>
+    @if (queueEntries.length === 0) {
+      <div class="text-center py-8 text-slate-200/60">
+        <div class="inline-flex items-center gap-3 text-amber-400">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span class="text-sm font-medium">No queue entries</span>
+        </div>
+        <p class="mt-2 text-sm text-slate-200/60">You don't have any queue entries. When you book a time slot that's already taken, you'll be added to the queue automatically.</p>
+      </div>
+    } @else {
+      <div class="space-y-4">
+        @for (queueEntry of queueEntries; track queueEntry.id) {
+          <article class="group relative rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.08] to-white/[0.02] p-6 transition-all duration-300 hover:border-amber-400/30 hover:bg-gradient-to-br hover:from-amber-500/5 hover:to-transparent hover:shadow-lg hover:shadow-amber-500/10">
+            <!-- Queue Status Badge -->
+            <div class="absolute top-4 right-4">
+              <span 
+                class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ring-1 transition-all"
+                [ngClass]="{
+                  'bg-amber-400 text-amber-200 ring-amber-400/20': queueEntry.status.toLowerCase() === 'waiting',
+                  'bg-emerald-400 text-emerald-200 ring-emerald-400/20': queueEntry.status.toLowerCase() === 'promoted',
+                  'bg-rose-400 text-rose-200 ring-rose-400/20': queueEntry.status.toLowerCase() === 'cancelled',
+                  'bg-slate-400 text-slate-200 ring-slate-400/20': queueEntry.status.toLowerCase() === 'expired'
+                }"
+              >
+                @if (queueEntry.status.toLowerCase() === 'waiting') {
+                  <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <span>Position {{ queueEntry.queuePosition }}</span>
+                } @else if (queueEntry.status.toLowerCase() === 'promoted') {
+                  <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L5 13l-2-2h6a2 2 0 002-2v2a2 2 0 002 2h2a2 2 0 002 2z" />
+                  </svg>
+                  <span>Promoted</span>
+                } @else {
+                  <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                  <span>{{ queueEntry.status }}</span>
+                }
+              </span>
+            </div>
+
+            <!-- Queue Entry Content -->
+            <div class="space-y-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="text-lg font-semibold text-slate-100">
+                    {{ queueEntry.stadium.name }}
+                  </h3>
+                  <p class="text-sm text-slate-200/60">
+                    Queue Position: {{ queueEntry.queuePosition }}
+                  </p>
+                </div>
+                <div class="text-right">
+                  <span 
+                    class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium"
+                    [ngClass]="getQueueStatusColor(queueEntry.status)"
+                  >
+                    {{ queueEntry.status }}
+                  </span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-4 text-sm">
+                <div>
+                  <div class="text-slate-200/60">Date</div>
+                  <div class="font-medium text-slate-100">{{ queueEntry.bookingDate | date:'mediumDate' }}</div>
+                </div>
+                <div>
+                  <div class="text-slate-200/60">Time</div>
+                  <div class="font-medium text-slate-100">{{ queueEntry.startTime }} - {{ queueEntry.endTime }}</div>
+                </div>
+                <div>
+                  <div class="text-slate-200/60">Price</div>
+                  <div class="font-medium text-emerald-300">${{ queueEntry.totalPrice.toFixed(2) }}</div>
+                </div>
+              </div>
+
+              <!-- Queue Entry Actions -->
+              <div class="mt-4 flex gap-3">
+                <button
+                  type="button"
+                  (click)="cancelQueueEntry(queueEntry)"
+                  [disabled]="isLoading"
+                  class="w-full rounded-lg bg-rose-500 px-4 py-2 text-sm font-semibold text-slate-950 transition-all hover:bg-rose-400 hover:shadow-lg hover:shadow-rose-500/25 disabled:opacity-50"
+                >
+                  <svg class="h-4 w-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 011-1h2a1 1 0 011 1v3M4 7h16" />
+                  </svg>
+                  Cancel Queue Entry
+                </button>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </div>
+
+  
+  <!-- Bookings List -->
+  <div class="grid gap-6">
+    @if (isLoading && bookings.length === 0) {
+      <div class="text-center py-16">
+        <div class="inline-flex items-center gap-3 text-slate-200/60">
+          <div class="h-8 w-8 animate-spin rounded-full border-2 border-emerald-500/30 border-t-emerald-500"></div>
+          <span>Loading your bookings...</span>
+        </div>
+      </div>
+    } @else if (bookings.length === 0) {
+      <div class="text-center py-16">
+        <div class="inline-flex flex-col items-center gap-4">
+          <div class="rounded-full border border-white/10 bg-white/5 p-4">
+            <svg class="h-8 w-8 text-slate-200/40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <div>
+            <p class="text-slate-200/60 mb-2">No bookings found</p>
+            <a 
+              routerLink="/stadiums"
+              class="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 transition-all hover:bg-emerald-400 hover:shadow-lg hover:shadow-emerald-500/25"
+            >
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+              </svg>
+              Browse Stadiums
+            </a>
+          </div>
+        </div>
+      </div>
+    } @else {
+      @for (booking of bookings; track booking.id) {
+        <article class="group relative rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.08] to-white/[0.02] p-6 transition-all duration-300 hover:border-emerald-400/30 hover:bg-gradient-to-br hover:from-emerald-500/5 hover:to-transparent hover:shadow-lg hover:shadow-emerald-500/10">
+          <!-- Status Badge -->
+          <div class="absolute top-4 right-4">
+            <span 
+              class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ring-1 transition-all"
+              [class]="getStatusColor(booking.status)"
+            >
+              <div 
+                class="h-1.5 w-1.5 rounded-full"
+                [ngClass]="{
+                  'bg-emerald-400': booking.status.toLowerCase() === 'confirmed',
+                  'bg-amber-400': booking.status.toLowerCase() === 'pending',
+                  'bg-rose-400': booking.status.toLowerCase() === 'cancelled',
+                  'bg-slate-400': booking.status.toLowerCase() === 'completed',
+                  'bg-blue-400': booking.status.toLowerCase() === 'declined'
+                }"
+              ></div>
+              {{ booking.status }}
+            </span>
+          </div>
+
+          <!-- Booking Info -->
+          <div class="space-y-4">
+            <div>
+              <h3 class="text-xl font-semibold text-slate-100 group-hover:text-emerald-300 transition-colors">
+                {{ getStadiumName(booking.stadiumId) }}
+              </h3>
+              <div class="mt-2 flex items-center gap-2 text-sm text-slate-200/70">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                {{ getStadiumLocation(booking.stadiumId) }}
+              </div>
+            </div>
+
+            <!-- Booking Details Grid -->
+            <div class="grid grid-cols-2 gap-4 text-sm">
+              <div class="space-y-2">
+                <div class="flex items-center gap-2 text-slate-200/60">
+                  <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  </svg>
+                  <span>Date</span>
+                </div>
+                <p class="font-medium text-slate-200">{{ booking.bookingDate | date:'mediumDate' }}</p>
+              </div>
+              
+              <div class="space-y-2">
+                <div class="flex items-center gap-2 text-slate-200/60">
+                  <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <span>Time</span>
+                </div>
+                <p class="font-medium text-slate-200">{{ booking.startTime }} - {{ booking.endTime }}</p>
+              </div>
+              
+              <div class="space-y-2">
+                <div class="flex items-center gap-2 text-slate-200/60">
+                  <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
+                  </svg>
+                  <span>Price</span>
+                </div>
+                <p class="font-medium text-emerald-300">${{ booking.totalPrice.toFixed(2) }}</p>
+              </div>
+              
+              <div class="space-y-2">
+                <div class="flex items-center gap-2 text-slate-200/60">
+                  <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <span>Booked</span>
+                </div>
+                <p class="font-medium text-slate-200">{{ booking.createdAt | date:'shortDate' }}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="mt-6 flex flex-col gap-3">
+            @if (booking.status.toLowerCase() === 'pending') {
+              <div class="flex items-center justify-between rounded-xl bg-amber-500/10 border border-amber-500/20 p-4">
+                <div class="flex items-center gap-3">
+                  <div class="flex h-10 w-10 items-center justify-center rounded-full bg-amber-500/20 text-amber-400">
+                    <svg class="h-6 w-6 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <p class="text-xs font-medium uppercase tracking-wider text-amber-400/80">Time Remaining</p>
+                    <p class="text-lg font-bold font-mono text-amber-200">{{ getTimeRemaining(booking.createdAt) }}</p>
+                  </div>
+                </div>
+                
+                <button
+                  type="button"
+                  (click)="confirmPayment(booking)"
+                  [disabled]="isLoading || isExpired(booking.createdAt)"
+                  class="rounded-lg bg-emerald-500 px-6 py-2.5 text-sm font-bold text-slate-950 transition-all hover:bg-emerald-400 hover:shadow-[0_0_20px_rgba(16,185,129,0.4)] disabled:opacity-50"
+                >
+                  Confirm & Pay
+                </button>
+              </div>
+            }
+
+            <div class="flex gap-3">
+              @if (isBookingEditable(booking)) {
+                <button
+                  type="button"
+                  (click)="openEditForm(booking)"
+                  [disabled]="isLoading"
+                  class="flex-1 rounded-lg bg-white/5 border border-white/10 px-4 py-2 text-sm font-semibold text-slate-200 transition-all hover:bg-white/10 disabled:opacity-50"
+                >
+                  <svg class="h-4 w-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002 2z" />
+                  </svg>
+                  Edit Slot
+                </button>
+                <button
+                  type="button"
+                  (click)="cancelBooking(booking)"
+                  [disabled]="isLoading"
+                  class="rounded-lg bg-rose-500/10 border border-rose-500/20 px-4 py-2 text-sm font-semibold text-rose-300 transition-all hover:bg-rose-500/20 disabled:opacity-50"
+                >
+                  <svg class="h-4 w-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 011-1h2a1 1 0 011 1v3M4 7h16" />
+                  </svg>
+                  Cancel
+                </button>
+              } @else {
+                <div class="text-sm text-slate-200/60 px-4 py-2">
+                  <span 
+                    [ngClass]="{
+                      'text-emerald-300': booking.status.toLowerCase() === 'confirmed',
+                      'text-amber-300': booking.status.toLowerCase() === 'pending',
+                      'text-rose-300': booking.status.toLowerCase() === 'cancelled',
+                      'text-slate-300': booking.status.toLowerCase() === 'completed',
+                      'text-blue-300': booking.status.toLowerCase() === 'declined'
+                    }"
+                  >
+                    {{ booking.status }} - No actions available
+                  </span>
+                </div>
+              }
+            </div>
+          </div>
+        </article>
+      }
+    }
+  </div>
+</div>
