@@ -178,21 +178,27 @@
             <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-4">Game Details</h3>
 
             <div>
-              <label class="block text-sm font-medium text-slate-400 mb-1">Team Name</label>
-              <input type="text" [(ngModel)]="casualMatchForm.teamName"
-                class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-purple-500 outline-none"
+              <label class="block text-sm font-medium text-slate-400 mb-1">Team Name <span class="text-rose-500">*</span></label>
+              <input type="text" [(ngModel)]="casualMatchForm.teamName" name="teamName"
+                [class.border-rose-500]="!casualMatchForm.teamName && casualMatchForm.teamName !== undefined"
+                [class.border-emerald-500]="casualMatchForm.teamName && casualMatchForm.teamName.trim() !== ''"
+                class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-purple-500 outline-none transition-colors"
                 placeholder="Enter your team name">
+              <p *ngIf="!casualMatchForm.teamName" class="text-[10px] text-rose-400 mt-1">Team name is required</p>
             </div>
 
             <div>
-              <label class="block text-sm font-medium text-slate-400 mb-1">Match Date & Time</label>
-              <input type="datetime-local" [(ngModel)]="casualMatchForm.matchDate" [min]="minMatchDate"
-                class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-purple-500 outline-none">
+              <label class="block text-sm font-medium text-slate-400 mb-1">Match Date & Time <span class="text-rose-500">*</span></label>
+              <input type="datetime-local" [(ngModel)]="casualMatchForm.matchDate" name="matchDate" [min]="minMatchDate"
+                [class.border-rose-500]="!casualMatchForm.matchDate"
+                [class.border-emerald-500]="casualMatchForm.matchDate"
+                class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-purple-500 outline-none transition-colors">
+              <p *ngIf="!casualMatchForm.matchDate" class="text-[10px] text-rose-400 mt-1">Please select a future date</p>
             </div>
 
             <div>
               <label class="block text-sm font-medium text-slate-400 mb-1">Skill Level</label>
-              <select [(ngModel)]="casualMatchForm.skillLevel"
+              <select [(ngModel)]="casualMatchForm.skillLevel" name="skillLevel"
                 class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-purple-500 outline-none">
                 <option value="ANY">Any Skill Level</option>
                 <option value="BEGINNER">Beginner</option>
@@ -203,17 +209,19 @@
 
             <div class="pt-4 border-t border-slate-800">
               <div class="flex items-center mb-2">
-                <input type="checkbox" [(ngModel)]="casualMatchForm.isPrivate"
+                <input type="checkbox" [(ngModel)]="casualMatchForm.isPrivate" name="isPrivate"
                   class="w-4 h-4 text-purple-600 bg-slate-800 border-slate-700 rounded focus:ring-purple-500">
                 <label class="ml-2 text-sm text-slate-300">Private Match</label>
               </div>
 
               <div *ngIf="casualMatchForm.isPrivate" class="animate-in slide-in-from-top-2 duration-200">
-                <label class="block text-xs font-medium text-slate-500 mb-1 uppercase">Access Code</label>
-                <input type="text" [(ngModel)]="casualMatchForm.matchCode"
-                  class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-purple-500 outline-none"
+                <label class="block text-xs font-medium text-slate-500 mb-1 uppercase">Access Code <span class="text-rose-500">*</span></label>
+                <input type="text" [(ngModel)]="casualMatchForm.matchCode" name="matchCode"
+                  [class.border-rose-500]="!casualMatchForm.matchCode"
+                  [class.border-emerald-500]="casualMatchForm.matchCode"
+                  class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-purple-500 outline-none transition-colors"
                   placeholder="Enter a secret code">
-                <p class="mt-1 text-[10px] text-slate-500 italic">Players will need this code to join your match.</p>
+                <p *ngIf="!casualMatchForm.matchCode" class="text-[10px] text-rose-400 mt-1">Access code is mandatory for private matches</p>
               </div>
             </div>
           </div>
@@ -223,21 +231,22 @@
             <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-4">Location & AI Search</h3>
 
             <div>
-              <label class="block text-sm font-medium text-slate-400 mb-1">Select Stadium</label>
-              <select [(ngModel)]="casualMatchForm.stadiumId" (change)="onStadiumChange()"
-                class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-purple-500 outline-none">
+              <label class="block text-sm font-medium text-slate-400 mb-1">Select Stadium <span class="text-rose-500">*</span></label>
+              <select [(ngModel)]="casualMatchForm.stadiumId" name="stadiumId" (change)="onStadiumChange()"
+                [class.border-rose-500]="!casualMatchForm.stadiumId"
+                [class.border-emerald-500]="casualMatchForm.stadiumId"
+                class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-purple-500 outline-none transition-colors">
                 <option [ngValue]="null">Select a stadium...</option>
                 <option *ngFor="let stadium of stadiums" [ngValue]="stadium.id">
                   {{ stadium.name }} ({{ stadium.location }})
                 </option>
               </select>
+              <p *ngIf="!casualMatchForm.stadiumId" class="text-[10px] text-rose-400 mt-1">You must select a stadium</p>
             </div>
-
-
 
             <div>
               <label class="block text-sm font-medium text-slate-400 mb-1">Description</label>
-              <textarea [(ngModel)]="casualMatchForm.description"
+              <textarea [(ngModel)]="casualMatchForm.description" name="description"
                 class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-purple-500 outline-none"
                 rows="4" placeholder="Add rules, gear requirements, or notes..."></textarea>
             </div>
@@ -475,42 +484,23 @@
 
           <div class="flex flex-col space-y-2">
             <!-- Casual Match Join Buttons -->
-            <div *ngIf="activeTab === 'casual' && canJoinMatch(match)" class="flex space-x-2">
+            <div *ngIf="activeTab === 'casual' && canJoinMatch(match)" class="flex space-x-3">
               <button *ngIf="canJoinHomeTeam(match)" (click)="joinCasualMatch(match, 'home')"
-                class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700">
-                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                class="group relative inline-flex items-center px-4 py-2.5 border-transparent text-sm font-bold rounded-xl text-white bg-emerald-600/90 overflow-hidden transition-all duration-300 hover:bg-emerald-500 hover:scale-105 hover:shadow-[0_0_20px_-3px_rgba(16,185,129,0.4)]">
+                <svg class="w-4 h-4 mr-2 transition-transform group-hover:rotate-12" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M13 6.06V2h-2v4.06C7.07 6.55 4 9.92 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8c0-4.08-3.07-7.45-7-7.94zM12 20c-3.31 0-6-2.69-6-6 0-2.97 2.17-5.43 5-5.91V10h2V8.09c2.83.48 5 2.94 5 5.91 0 3.31-2.69 6-6 6z"/>
                 </svg>
                 Join Home
-                <span class="ml-1 text-xs text-blue-200">({{ getHomeTeamSpotsAvailable(match) }} spots)</span>
+                <span class="ml-2 px-1.5 py-0.5 text-[10px] bg-white/20 rounded-md">{{ getHomeTeamSpotsAvailable(match) }} left</span>
               </button>
+
               <button *ngIf="canJoinAwayTeam(match)" (click)="joinCasualMatch(match, 'away')"
-                class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-green-600 hover:bg-green-700">
-                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                class="group relative inline-flex items-center px-4 py-2.5 border-transparent text-sm font-bold rounded-xl text-white bg-sky-600/90 overflow-hidden transition-all duration-300 hover:bg-sky-500 hover:scale-105 hover:shadow-[0_0_20px_-3px_rgba(14,165,233,0.4)]">
+                <svg class="w-4 h-4 mr-2 transition-transform group-hover:-rotate-12" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M13 6.06V2h-2v4.06C7.07 6.55 4 9.92 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8c0-4.08-3.07-7.45-7-7.94zM12 20c-3.31 0-6-2.69-6-6 0-2.97 2.17-5.43 5-5.91V10h2V8.09c2.83.48 5 2.94 5 5.91 0 3.31-2.69 6-6 6z"/>
                 </svg>
                 Join Away
-                <span class="ml-1 text-xs text-green-200">({{ getAwayTeamSpotsAvailable(match) }} spots)</span>
-              </button>
-            </div>
-
-            <!-- Official Match Join Buttons -->
-            <div *ngIf="activeTab === 'official' && canJoinMatch(match)" class="flex space-x-2">
-              <button *ngIf="canJoinHomeTeam(match)" (click)="joinMatch(match, match.homeTeamId)"
-                class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700">
-                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-                </svg>
-                Join {{ getTeamNameForMatch(match, true) }}
-                <span class="ml-1 text-xs text-blue-200">({{ getHomeTeamSpotsAvailable(match) }} spots)</span>
-              </button>
-              <button *ngIf="canJoinAwayTeam(match)" (click)="joinMatch(match, match.awayTeamId)"
-                class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-green-600 hover:bg-green-700">
-                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-                </svg>
-                Join {{ getTeamNameForMatch(match, false) }}
-                <span class="ml-1 text-xs text-green-200">({{ getAwayTeamSpotsAvailable(match) }} spots)</span>
+                <span class="ml-2 px-1.5 py-0.5 text-[10px] bg-white/20 rounded-md">{{ getAwayTeamSpotsAvailable(match) }} left</span>
               </button>
             </div>
 

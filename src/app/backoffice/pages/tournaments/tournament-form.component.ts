@@ -115,8 +115,9 @@ export class TournamentFormComponent {
       startDate: new Date(formValue.startDate).toISOString().split('T')[0],
       endDate: new Date(formValue.endDate).toISOString().split('T')[0],
       status: formValue.status,
-      type: formValue.type,
-      numberOfTeams: formValue.numberOfTeams,
+      // For manual mode, use defaults if the fields were hidden
+      type: this.isSmartMode ? formValue.type : (this.tournament?.type || TournamentType.KNOCKOUT),
+      numberOfTeams: this.isSmartMode ? formValue.numberOfTeams : (this.tournament?.numberOfTeams || 4),
       matchIds: formValue.selectedMatchIds // Send only the IDs, not full match objects
     };
 

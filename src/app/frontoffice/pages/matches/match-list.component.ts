@@ -384,8 +384,27 @@ export class MatchListComponent implements OnInit, AfterViewInit {
   }
 
   submitCreateCasualMatch(): void {
-    if (!this.casualMatchForm.matchDate || !this.casualMatchForm.teamName) {
-      this.alertService.showAlert('Validation Error', 'Please fill in all required fields (date and home team name)');
+    // 1. Stadium Validation
+    if (!this.casualMatchForm.stadiumId) {
+      this.alertService.showAlert('Validation Error', 'Please select a stadium for your match. You can do this by clicking a pin on the map or using the dropdown.');
+      return;
+    }
+
+    // 2. Team Name Validation
+    if (!this.casualMatchForm.teamName || this.casualMatchForm.teamName.trim() === '') {
+      this.alertService.showAlert('Validation Error', 'Please provide a name for your team.');
+      return;
+    }
+
+    // 3. Date Validation
+    if (!this.casualMatchForm.matchDate) {
+      this.alertService.showAlert('Validation Error', 'Please select a date and time for the match.');
+      return;
+    }
+
+    // 4. Privacy Validation (If private, must have a code)
+    if (this.casualMatchForm.isPrivate && (!this.casualMatchForm.matchCode || this.casualMatchForm.matchCode.trim() === '')) {
+      this.alertService.showAlert('Validation Error', 'Private matches require an access code so you can share it with your friends.');
       return;
     }
 
