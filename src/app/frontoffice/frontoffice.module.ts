@@ -19,6 +19,8 @@ import { FantasyListComponent } from './pages/games/fantasy-list/fantasy-list.co
 import { SquadBuilderComponent } from './pages/games/squad-builder/squad-builder.component';
 import { SharedModule } from '../shared/shared.module';
 import { FullCalendarModule } from '@fullcalendar/angular';
+import { TeamCalendarComponent } from './pages/teams/team-calendar/team-calendar.component';
+import {RouterModule} from '@angular/router';
 
 @NgModule({
   declarations: [
@@ -35,12 +37,14 @@ import { FullCalendarModule } from '@fullcalendar/angular';
     GamesComponent,
     GamePlayComponent,
     FantasyListComponent,
-    SquadBuilderComponent
+    SquadBuilderComponent,
+    TeamCalendarComponent
   ],
   imports: [
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
+    RouterModule,
     FrontofficeRoutingModule,
     SharedModule,
     FullCalendarModule

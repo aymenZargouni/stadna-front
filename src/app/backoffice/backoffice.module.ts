@@ -37,6 +37,7 @@ import { SharedModule } from '../shared/shared.module';
     ReactiveFormsModule,
     RouterModule,
     BackofficeRoutingModule,
+    FormsModule,
     SharedModule
   ]
 })

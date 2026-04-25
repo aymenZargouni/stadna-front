@@ -16,6 +16,8 @@ import { FantasyListComponent } from './pages/games/fantasy-list/fantasy-list.co
 import { SquadBuilderComponent } from './pages/games/squad-builder/squad-builder.component';
 import { PaymentSuccessComponent } from './pages/payment-success/payment-success.component';
 import { PaymentCancelComponent } from './pages/payment-cancel/payment-cancel.component';
+import { TeamCalendarComponent } from './pages/teams/team-calendar/team-calendar.component';
+
 
 const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -25,6 +27,7 @@ const routes: Routes = [
   { path: 'payment/success', component: PaymentSuccessComponent },
   { path: 'payment/cancel', component: PaymentCancelComponent },
   { path: 'booking-management', component: BookingManagementComponent },
+  { path: 'teams/calendar',  component: TeamCalendarComponent },
   { path: 'teams', component: TeamsComponent },
   { path: 'tournaments', component: TournamentsComponent },
   { path: 'store', component: StoreComponent },

@@ -1,0 +1,285 @@
+<div class="relative min-h-screen bg-slate-950 text-white">
+
+  <!-- HEADER -->
+  <div class="relative border-b border-white/10 bg-[radial-gradient(circle_at_20%_0%,rgba(16,185,129,0.15),transparent_50%)]">
+    <div class="mx-auto max-w-6xl px-4 py-8">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <p class="text-xs font-medium uppercase tracking-wide text-emerald-300/90">Teams Module</p>
+          <h1 class="text-2xl font-semibold tracking-tight mt-1">Match Calendar</h1>
+          <p class="mt-1 text-sm text-slate-200/60">
+            All scheduled matches and team lifecycle events.
+          </p>
+        </div>
+        <div class="flex gap-2 flex-wrap">
+          <button (click)="goToToday()"
+                  class="rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 transition">
+            Today
+          </button>
+        </div>
+      </div>
+
+      <!-- Stats rapides -->
+      <div class="mt-6 grid grid-cols-2 sm:grid-cols-3 gap-3">
+        <div class="rounded-xl border border-white/10 bg-white/5 px-4 py-3">
+          <p class="text-xs text-slate-200/50">Matches this month</p>
+          <p class="text-xl font-semibold text-slate-100 mt-0.5">{{ totalMatchesThisMonth }}</p>
+        </div>
+        <div class="rounded-xl border border-white/10 bg-white/5 px-4 py-3">
+          <p class="text-xs text-slate-200/50">Teams active</p>
+          <p class="text-xl font-semibold text-emerald-300 mt-0.5">{{ activeTeamsThisMonth }}</p>
+        </div>
+        <div class="rounded-xl border border-white/10 bg-white/5 px-4 py-3 hidden sm:block">
+          <p class="text-xs text-slate-200/50">Current month</p>
+          <p class="text-xl font-semibold text-slate-100 mt-0.5">{{ months[currentMonth] }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mx-auto max-w-6xl px-4 py-8">
+
+    <!-- Navigation mois -->
+    <div class="mb-6 flex items-center justify-between">
+      <button (click)="prevMonth()"
+              class="rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 transition">
+        ← Prev
+      </button>
+
+      <h2 class="text-lg font-semibold text-slate-100">
+        {{ months[currentMonth] }} {{ currentYear }}
+      </h2>
+
+      <button (click)="nextMonth()"
+              class="rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 transition">
+        Next →
+      </button>
+    </div>
+
+    <!-- En-têtes jours de la semaine -->
+    <div class="grid grid-cols-7 mb-2">
+      <div *ngFor="let d of ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']"
+           class="text-center text-xs font-medium uppercase tracking-wide text-slate-200/40 py-2">
+        {{ d }}
+      </div>
+    </div>
+
+    <!-- Grille calendrier -->
+    <div class="grid grid-cols-7 gap-1">
+      <div *ngFor="let cell of calendarDays"
+           (click)="selectDay(cell)"
+           class="min-h-[80px] sm:min-h-[100px] rounded-xl border p-2 transition cursor-pointer"
+           [ngClass]="{
+             'border-transparent bg-transparent cursor-default': !cell.day,
+             'border-white/10 bg-white/5 hover:bg-white/8 hover:border-white/20': cell.day && !cell.isToday && cell.events.length === 0,
+             'border-emerald-400/40 bg-emerald-500/5 hover:bg-emerald-500/10': cell.day && cell.events.length > 0,
+             'border-emerald-400/60 bg-emerald-500/10 ring-1 ring-emerald-400/30': cell.isToday
+           }">
+
+        <!-- Numéro du jour -->
+        <div *ngIf="cell.day" class="flex items-center justify-between mb-1">
+          <span class="text-xs font-semibold"
+                [ngClass]="{
+                  'text-emerald-300': cell.isToday,
+                  'text-slate-200/80': !cell.isToday && cell.events.length === 0,
+                  'text-emerald-200': !cell.isToday && cell.events.length > 0
+                }">
+            {{ cell.day }}
+          </span>
+          <span *ngIf="cell.events.length > 0"
+                class="text-xs rounded-full bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 font-semibold">
+            {{ cell.events.length }}
+          </span>
+        </div>
+
+        <!-- Événements du jour (max 2 visibles) -->
+        <div *ngIf="cell.day" class="space-y-0.5">
+          <div *ngFor="let e of cell.events.slice(0, 2)"
+               class="rounded px-1.5 py-0.5 text-xs font-medium truncate"
+               [ngClass]="{
+                 'bg-blue-500/20 text-blue-200':    e.status === 'SCHEDULED',
+                 'bg-amber-500/20 text-amber-200':   e.status === 'PLAYED' || e.status === 'IN_MATCH',
+                 'bg-red-500/20 text-red-300':       e.status === 'CANCELLED'
+               }">
+            {{ formatTime(e.matchDate) }} M#{{ e.matchId }}
+          </div>
+          <div *ngIf="cell.events.length > 2"
+               class="text-xs text-slate-200/40 px-1">
+            +{{ cell.events.length - 2 }} more
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Upcoming matches list -->
+    <div class="mt-10">
+      <p class="text-xs font-medium uppercase tracking-wide text-slate-200/50 mb-4">
+        Upcoming matches — {{ months[currentMonth] }} {{ currentYear }}
+      </p>
+
+      <div *ngIf="totalMatchesThisMonth === 0"
+           class="rounded-2xl border border-white/10 bg-white/5 py-12 text-center">
+        <p class="text-xl mb-2">📅</p>
+        <p class="text-sm text-slate-200/50">No matches scheduled this month</p>
+      </div>
+
+      <div class="space-y-3">
+        <ng-container *ngFor="let cell of calendarDays">
+          <ng-container *ngFor="let e of cell.events">
+            <div class="rounded-2xl border border-white/10 bg-white/5 p-4">
+              <div class="flex items-start justify-between gap-3 flex-wrap">
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-sm font-semibold text-slate-100">
+                      Match #{{ e.matchId }}
+                    </span>
+                    <span class="rounded-full px-2 py-0.5 text-xs font-semibold ring-1"
+                          [ngClass]="{
+                            'bg-blue-500/15 text-blue-200 ring-blue-400/20':    e.status === 'SCHEDULED',
+                            'bg-emerald-500/15 text-emerald-200 ring-emerald-400/20': e.status === 'PLAYED',
+                            'bg-red-500/15 text-red-300 ring-red-400/20':       e.status === 'CANCELLED'
+                          }">
+                      {{ e.status }}
+                    </span>
+                  </div>
+                  <p class="text-xs text-slate-200/50 mt-1">
+                    📅 {{ formatFullDate(e.matchDate) }}
+                    · ⏰ {{ formatTime(e.matchDate) }}
+                  </p>
+                  <p *ngIf="e.homeScore !== null && e.awayScore !== null"
+                     class="text-xs text-emerald-300 mt-1 font-semibold">
+                    Score: {{ e.homeScore }} — {{ e.awayScore }}
+                  </p>
+                </div>
+
+                <!-- Fermeture auto info -->
+                <div class="text-right text-xs text-slate-200/40">
+                  <p>Auto-close</p>
+                  <p class="text-slate-200/60 font-medium">+90 min</p>
+                </div>
+              </div>
+
+              <!-- Teams liées -->
+              <div *ngIf="e.teams?.length > 0" class="mt-3 border-t border-white/5 pt-3">
+                <p class="text-xs text-slate-200/40 mb-2">Linked teams</p>
+                <div class="flex flex-wrap gap-2">
+                  <span *ngFor="let t of e.teams"
+                        class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ring-1"
+                        [ngClass]="{
+                          'bg-emerald-500/15 text-emerald-200 ring-emerald-400/20': t.status === 'ACTIVE',
+                          'bg-amber-500/15  text-amber-200  ring-amber-400/20':    t.status === 'IN_MATCH',
+                          'bg-red-500/15    text-red-300    ring-red-400/20':      t.status === 'CLOSED'
+                        }">
+                    {{ t.status === 'ACTIVE' ? '🟢' : t.status === 'IN_MATCH' ? '🟠' : '🔴' }}
+                    {{ t.name }}
+                  </span>
+                </div>
+              </div>
+              <div *ngIf="!e.teams || e.teams.length === 0"
+                   class="mt-3 border-t border-white/5 pt-3">
+                <p class="text-xs text-slate-200/30">No teams linked to this match yet</p>
+              </div>
+            </div>
+          </ng-container>
+        </ng-container>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══════════════════════════════════════
+       MODAL: DÉTAIL DU JOUR
+  ══════════════════════════════════════ -->
+  <div *ngIf="selectedDay && selectedDay.events.length > 0"
+       class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="w-full max-w-lg rounded-2xl border border-white/10 bg-slate-900 flex flex-col max-h-[85vh]">
+
+      <div class="flex items-center justify-between p-5 border-b border-white/10">
+        <div>
+          <h2 class="text-base font-semibold text-slate-100">
+            {{ months[currentMonth] }} {{ selectedDay.day }}, {{ currentYear }}
+          </h2>
+          <p class="text-xs text-slate-200/50 mt-0.5">
+            {{ selectedDay.events.length }} match{{ selectedDay.events.length > 1 ? 'es' : '' }}
+          </p>
+        </div>
+        <button (click)="closeDay()"
+                class="text-slate-400 hover:text-white transition text-lg leading-none">✕</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-5 space-y-4">
+        <div *ngFor="let e of selectedDay.events"
+             class="rounded-xl border border-white/10 bg-white/5 p-4">
+
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="text-sm font-semibold text-slate-100">Match #{{ e.matchId }}</p>
+              <p class="text-xs text-slate-200/50 mt-0.5">⏰ {{ formatTime(e.matchDate) }}</p>
+            </div>
+            <span class="rounded-full px-2 py-0.5 text-xs font-semibold ring-1"
+                  [ngClass]="{
+                    'bg-blue-500/15 text-blue-200 ring-blue-400/20':    e.status === 'SCHEDULED',
+                    'bg-emerald-500/15 text-emerald-200 ring-emerald-400/20': e.status === 'PLAYED',
+                    'bg-red-500/15 text-red-300 ring-red-400/20':       e.status === 'CANCELLED'
+                  }">
+              {{ e.status }}
+            </span>
+          </div>
+
+          <div class="mt-3 rounded-lg bg-white/5 px-3 py-2 text-xs text-slate-200/60">
+            <div class="flex justify-between">
+              <span>Auto-close after</span>
+              <span class="text-slate-200/80 font-medium">90 minutes</span>
+            </div>
+            <div *ngIf="e.homeScore !== null && e.awayScore !== null"
+                 class="flex justify-between mt-1">
+              <span>Final score</span>
+              <span class="text-emerald-300 font-semibold">{{ e.homeScore }} — {{ e.awayScore }}</span>
+            </div>
+          </div>
+
+          <!-- Timeline de l'événement -->
+          <div class="mt-3 border-t border-white/5 pt-3">
+            <p class="text-xs text-slate-200/40 mb-2">Timeline</p>
+            <div class="flex items-center gap-2 text-xs">
+              <span class="rounded-full bg-emerald-500/15 text-emerald-200 px-2 py-0.5">
+                {{ formatTime(e.matchDate) }} Start
+              </span>
+              <span class="text-slate-200/30">→</span>
+              <span class="rounded-full bg-red-500/15 text-red-300 px-2 py-0.5">
+                +90min Auto-close
+              </span>
+            </div>
+          </div>
+
+          <!-- Teams du match -->
+          <div *ngIf="e.teams?.length > 0" class="mt-3 border-t border-white/5 pt-3">
+            <p class="text-xs text-slate-200/40 mb-2">Teams ({{ e.teams.length }})</p>
+            <div class="space-y-1">
+              <div *ngFor="let t of e.teams"
+                   class="flex items-center justify-between">
+                <span class="text-xs font-medium text-slate-200/80">{{ t.name }}</span>
+                <span class="rounded-full px-2 py-0.5 text-xs ring-1"
+                      [ngClass]="{
+                        'bg-emerald-500/15 text-emerald-200 ring-emerald-400/20': t.status === 'ACTIVE',
+                        'bg-amber-500/15  text-amber-200  ring-amber-400/20':    t.status === 'IN_MATCH',
+                        'bg-red-500/15    text-red-300    ring-red-400/20':      t.status === 'CLOSED'
+                      }">
+                  {{ t.status }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-5 border-t border-white/10">
+        <button (click)="closeDay()"
+                class="w-full rounded-lg border border-white/10 bg-white/5 py-2.5 text-sm font-medium text-slate-200 hover:bg-white/10 transition">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>
