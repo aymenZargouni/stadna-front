@@ -13,6 +13,7 @@ import { SharedModule } from './shared/shared.module';
 import { AuthTokenInterceptor } from './auth/interceptors/auth-token.interceptor';
 import { AuthModule } from './auth/auth.module';
 import { DialogComponent } from './shared/components/dialog/dialog.component';
+import { MatchNotificationComponent } from './shared/components/match-notification/match-notification.component';
 
 @NgModule({
   declarations: [
@@ -30,6 +31,7 @@ import { DialogComponent } from './shared/components/dialog/dialog.component';
     SharedModule,
     AuthModule,
     DialogComponent,
+    MatchNotificationComponent,
     FormsModule,
     AuthModule
   ],

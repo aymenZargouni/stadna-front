@@ -1,0 +1,55 @@
+<div class="match-center-wrapper" #container *ngIf="isVisible">
+  <!-- Floating Toggle Button -->
+  <button 
+    class="match-center-trigger" 
+    (click)="toggle($event)"
+    [class.has-unread]="(unreadCount$ | async) || 0 > 0"
+    title="Match Center"
+  >
+    <div class="icon-wrapper">
+      <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+      </svg>
+    </div>
+    <span class="pulse-ring" *ngIf="(unreadCount$ | async) || 0 > 0"></span>
+    <span class="badge" *ngIf="(unreadCount$ | async) || 0 > 0">{{ unreadCount$ | async }}</span>
+  </button>
+
+  <!-- Notification Panel -->
+  <div class="match-panel" [class.open]="isOpen">
+    <div class="panel-header">
+      <div class="header-title">
+        <span class="title-icon">⚡</span>
+        <h3>Match Center</h3>
+      </div>
+      <button class="mark-all" (click)="markAllAsRead($event)" *ngIf="(unreadCount$ | async) || 0 > 0">
+        Mark all read
+      </button>
+    </div>
+
+    <div class="panel-body">
+      <div *ngIf="(notifications$ | async)?.length === 0" class="empty-state">
+        <div class="empty-icon">🔔</div>
+        <p>No match alerts yet</p>
+      </div>
+
+      <div class="notification-list" *ngIf="(notifications$ | async)?.length || 0 > 0">
+        <div 
+          *ngFor="let n of notifications$ | async" 
+          class="notification-item"
+          [class.unread]="!n.isRead"
+          (click)="markAsRead(n.id, $event)"
+        >
+          <div class="item-icon" [attr.data-type]="n.type">
+            {{ getTypeIcon(n.type) }}
+          </div>
+          <div class="item-content">
+            <p class="content-text">{{ n.content }}</p>
+            <span class="content-time">{{ n.createdAt | date:'shortTime' }}</span>
+          </div>
+          <div class="unread-dot" *ngIf="!n.isRead"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
