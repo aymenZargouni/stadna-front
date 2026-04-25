@@ -124,8 +124,23 @@
                 <button type="button" role="menuitem" (click)="modifyProfile()" class="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm text-slate-200/90 hover:bg-white/10">
                   <span class="text-base opacity-80" aria-hidden="true">✎</span> Modify profile
                 </button>
-                <a routerLink="/forum" role="menuitem" (click)="closeUserMenu()" class="flex items-center gap-2 px-3 py-2.5 text-sm text-slate-200/90 hover:bg-white/10">
-                  <span class="text-base opacity-80" aria-hidden="true">💬</span> Forum
+                <a
+                  routerLink="/store/orders"
+                  role="menuitem"
+                  (click)="closeUserMenu()"
+                  class="flex items-center gap-2 px-3 py-2.5 text-sm text-slate-200/90 hover:bg-white/10"
+                >
+                  <span class="text-base opacity-80" aria-hidden="true">📦</span>
+                  Order history
+                </a>
+                <a
+                  routerLink="/forum"
+                  role="menuitem"
+                  (click)="closeUserMenu()"
+                  class="flex items-center gap-2 px-3 py-2.5 text-sm text-slate-200/90 hover:bg-white/10"
+                >
+                  <span class="text-base opacity-80" aria-hidden="true">💬</span>
+                  Forum
                 </a>
                 @if (session.role === 'ADMIN') {
                   <a routerLink="/admin" role="menuitem" (click)="closeUserMenu()" class="flex items-center gap-2 px-3 py-2.5 text-sm text-emerald-200/90 hover:bg-emerald-500/10">
@@ -182,7 +197,16 @@
                   <div class="truncate text-[10px] text-slate-200/50">{{ roleSubtitle(mSession.role) }}</div>
                 </div>
               </div>
-              <button type="button" (click)="modifyProfile(); toggle()" class="mt-1 w-full rounded-lg px-3 py-2 text-left text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100">Modify profile</button>
+              <button
+                type="button"
+                (click)="modifyProfile(); toggle()"
+                class="mt-1 w-full rounded-lg px-3 py-2 text-left text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100"
+              >
+                Modify profile
+              </button>
+              <a (click)="toggle()" routerLink="/store/orders" class="block rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100"
+                >Order history</a
+              >
               @if (mSession.role === 'ADMIN') {
                 <a (click)="toggle()" routerLink="/admin" class="block rounded-lg px-3 py-2 text-sm text-emerald-200/90 hover:bg-emerald-500/10">Control room</a>
               }

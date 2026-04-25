@@ -13,6 +13,7 @@ import { TournamentFormComponent } from './pages/tournaments/tournament-form.com
 import { AdminMatchesComponent } from './pages/matches/admin-matches.component';
 import { MatchFormComponent } from './pages/matches/match-form.component';
 import { AdminStoreComponent } from './pages/store/admin-store.component';
+import { AdminOrdersComponent } from './pages/store/orders/admin-orders.component';
 import { AdminNewsComponent } from './pages/news/admin-news.component';
 import { AdminForumComponent } from './pages/forum/admin-forum.component';
 import { AdminUsersComponent } from './pages/users/admin-users.component';
@@ -26,10 +27,12 @@ import { SharedModule } from '../shared/shared.module';
     AdminStadiumsComponent,
     AdminTeamsComponent,
     AdminStoreComponent,
+    AdminOrdersComponent,
     AdminNewsComponent,
     AdminForumComponent,
     AdminUsersComponent,
-    AdminSettingsComponent
+    AdminSettingsComponent,
+    
   ],
   imports: [
     CommonModule,

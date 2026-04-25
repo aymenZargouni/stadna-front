@@ -21,6 +21,11 @@ import { SharedModule } from '../shared/shared.module';
 import { FullCalendarModule } from '@fullcalendar/angular';
 import { TeamCalendarComponent } from './pages/teams/team-calendar/team-calendar.component';
 import {RouterModule} from '@angular/router';
+import { WishlistComponent } from './pages/store/whishlist/whishlist.component';
+import { ProductDetailComponent } from './pages/store/product-detail/product-detail.component';
+import { CartComponent } from './pages/store/cart/cart.component';
+import { AuthModule } from '../auth/auth.module';
+import { RecommendedProductsComponent } from './pages/store/recommended-products/recommended-products.component';
 
 @NgModule({
   declarations: [
@@ -38,7 +43,11 @@ import {RouterModule} from '@angular/router';
     GamePlayComponent,
     FantasyListComponent,
     SquadBuilderComponent,
-    TeamCalendarComponent
+    TeamCalendarComponent,
+    WishlistComponent,
+    ProductDetailComponent,
+    CartComponent,
+    RecommendedProductsComponent
   ],
   imports: [
     CommonModule,
@@ -47,7 +56,8 @@ import {RouterModule} from '@angular/router';
     RouterModule,
     FrontofficeRoutingModule,
     SharedModule,
-    FullCalendarModule
+    FullCalendarModule,
+    AuthModule
   ]
 })
 export class FrontofficeModule { }

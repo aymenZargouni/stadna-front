@@ -1,0 +1,150 @@
+<div class="mx-auto max-w-4xl px-4 py-10">
+  <a routerLink="/store/cart" class="text-xs text-slate-400 hover:text-emerald-300 transition">Return to shopping cart</a>
+  <h1 class="mt-4 text-2xl font-bold text-white">Checkout</h1>
+
+  @if (!authService.isAuthenticated) {
+    <p class="mt-8 text-slate-400">
+      <a routerLink="/login" class="font-medium text-emerald-400 hover:underline">Log in</a>
+      to checkout.
+    </p>
+  }
+
+  @if (authService.isAuthenticated && loading) {
+    <div class="mt-8 h-40 animate-pulse rounded-2xl bg-white/5"></div>
+  }
+
+  @if (authService.isAuthenticated && !loading && checkoutSuccess) {
+    <div class="mt-6 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200">
+      Order placed successfully. Thank you!
+    </div>
+  }
+
+  @if (authService.isAuthenticated && !loading && cart) {
+    @if ((cart.orderItems?.length ?? 0) === 0) {
+      <p class="mt-8 text-slate-400">Your cart is empty.</p>
+      <a
+        routerLink="/store"
+        class="mt-4 inline-block rounded-xl bg-emerald-500 px-5 py-2 text-sm font-semibold text-black hover:bg-emerald-400">
+        Continue shopping
+      </a>
+    } @else {
+      <div class="mt-8 rounded-2xl border border-white/10 bg-white/5 p-5">
+        <h2 class="text-sm font-semibold uppercase tracking-wide text-slate-300">Order summary</h2>
+        <ul class="mt-4 divide-y divide-white/10">
+          @for (line of cart.orderItems!; track $index) {
+            <li class="flex items-center gap-4 py-3">
+              <img [src]="thumb(line.product)" alt="" class="h-12 w-12 rounded-lg object-cover" />
+              <div class="min-w-0 flex-1">
+                <p class="truncate text-sm font-medium text-slate-100">{{ line.productName }}</p>
+                <p class="text-xs text-slate-500">{{ line.quantity }} × {{ line.priceAtOrder }} DT</p>
+              </div>
+              <div class="text-right text-sm font-semibold text-emerald-200">
+                {{ lineTotal(line) | number: '1.2-2' }} DT
+              </div>
+            </li>
+          }
+        </ul>
+        <div class="mt-4 flex justify-end border-t border-white/10 pt-4">
+          <p class="text-lg font-semibold text-white">
+            Total: <span class="text-emerald-300">{{ cart.totalPrice ?? 0 | number: '1.2-2' }} DT</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-8 rounded-2xl border border-white/10 bg-white/5 p-6">
+        <h2 class="text-lg font-semibold text-white">Commander</h2>
+
+        @if (checkoutError) {
+          <p class="mt-3 text-sm text-rose-300">{{ checkoutError }}</p>
+        }
+
+        <form class="mt-4 grid gap-4 sm:grid-cols-2" [formGroup]="form" (ngSubmit)="commander()">
+          <label class="block sm:col-span-2">
+            <span class="text-xs text-slate-500">Shipping address *</span>
+            <input
+              formControlName="shippingAddress"
+              class="mt-1 w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-slate-100"
+              [ngClass]="{ 'border-rose-500/60': form.controls.shippingAddress.touched && form.controls.shippingAddress.invalid }"
+            />
+            @if (form.controls.shippingAddress.touched && form.controls.shippingAddress.hasError('required')) {
+              <p class="mt-1 text-xs text-rose-300">Shipping address is required.</p>
+            }
+            @if (form.controls.shippingAddress.touched && form.controls.shippingAddress.hasError('minlength')) {
+              <p class="mt-1 text-xs text-rose-300">Enter a more complete address.</p>
+            }
+          </label>
+
+          <label class="block">
+            <span class="text-xs text-slate-500">Recipient name *</span>
+            <input
+              formControlName="recipientName"
+              class="mt-1 w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-slate-100"
+              [ngClass]="{ 'border-rose-500/60': form.controls.recipientName.touched && form.controls.recipientName.invalid }"
+            />
+            @if (form.controls.recipientName.touched && form.controls.recipientName.hasError('required')) {
+              <p class="mt-1 text-xs text-rose-300">Recipient name is required.</p>
+            }
+          </label>
+
+          <label class="block">
+            <span class="text-xs text-slate-500">Phone</span>
+            <input
+              formControlName="recipientPhone"
+              class="mt-1 w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-slate-100"
+              placeholder="+216 …"
+              [ngClass]="{ 'border-rose-500/60': form.controls.recipientPhone.touched && form.controls.recipientPhone.invalid }"
+            />
+            @if (form.controls.recipientPhone.touched && form.controls.recipientPhone.hasError('pattern')) {
+              <p class="mt-1 text-xs text-rose-300">Invalid phone format.</p>
+            }
+          </label>
+
+          <label class="block sm:col-span-2">
+            <span class="text-xs text-slate-500">Payment *</span>
+            <select
+              formControlName="paymentMethod"
+              class="mt-1 w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-slate-100">
+              <option value="CASH">Cash on delivery</option>
+              <option value="CARD">Credit card (online)</option>
+              <option value="EDINAR">E-Dinar (online)</option>
+            </select>
+          </label>
+
+          @if (form.controls.paymentMethod.value === 'CARD') {
+            <div class="rounded-xl border border-sky-500/25 bg-sky-500/10 px-4 py-3 text-sm text-sky-100 sm:col-span-2 space-y-2">
+              <p class="font-medium text-sky-50">Credit or debit card (secure hosted checkout)</p>
+              <p class="text-sky-100/90 leading-relaxed">
+                After you submit this order, you will be redirected to our payment partner’s secure page to complete card authentication
+                (3-D Secure where applicable). No card data is collected on this site.
+              </p>
+            </div>
+          }
+
+          @if (form.controls.paymentMethod.value === 'EDINAR') {
+            <div class="rounded-xl border border-amber-500/25 bg-amber-500/10 px-4 py-3 text-sm text-amber-100 sm:col-span-2 space-y-2">
+              <p class="font-medium text-amber-50">E-Dinar (electronic payment)</p>
+              <p class="text-amber-100/90 leading-relaxed">
+                After you submit this order, you will be redirected to our payment partner to complete payment with E-Dinar, in accordance with
+                the operator’s authentication and confirmation steps.
+              </p>
+            </div>
+          }
+
+          @if (paymentInit && paymentInit.state === 'NOT_CONFIGURED') {
+            <div class="rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-slate-300 sm:col-span-2 leading-relaxed">
+              Online payment for <span class="font-semibold text-slate-100">{{ paymentInit.provider }}</span> is not available:
+              the payment gateway credentials are missing or disabled. Please choose another payment method or contact support.
+            </div>
+          }
+
+          <button
+            type="submit"
+            class="mt-2 w-full rounded-xl bg-emerald-500 py-3 text-sm font-semibold text-black hover:bg-emerald-400 sm:w-auto sm:px-10 sm:col-span-2">
+            Confirm order
+          </button>
+        </form>
+      </div>
+    }
+  }
+</div>
+

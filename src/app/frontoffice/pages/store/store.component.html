@@ -1,78 +1,288 @@
-<div class="relative border-b border-white/10 bg-[radial-gradient(circle_at_30%_0%,rgba(234,179,8,0.12),transparent_45%)]">
-  <div class="mx-auto max-w-6xl px-4 py-10 sm:py-12">
-    <a routerLink="/" class="text-xs text-slate-200/60 hover:text-emerald-300">← Home</a>
-    <h1 class="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Store</h1>
-    <p class="mt-2 max-w-2xl text-sm text-slate-200/70 sm:text-base">
-      Football gear, kits, and accessories.
-    </p>
+<!-- Hero -->
+<div class="relative border-b border-white/10 bg-gradient-to-br from-slate-900 via-slate-950 to-black">
+  <div class="mx-auto max-w-6xl px-4 py-12">
+    <div class="flex justify-start">
+      <a routerLink="/" class="text-xs text-slate-400 hover:text-emerald-300 transition">← Home</a>
+    </div>
+    <div class="text-center mt-6">
+      <h1 class="text-4xl font-bold text-white sm:text-5xl">⚽ Stadna Store</h1>
+      <p class="mt-3 text-slate-400 max-w-xl mx-auto">Discover premium football jerseys, gear and accessories.</p>
+    </div>
   </div>
 </div>
 
-<div class="mx-auto max-w-6xl px-4 py-10">
-
-  <!-- Category filters -->
-  <div class="mb-6 flex flex-wrap gap-2">
-    @for (cat of categories; track cat) {
-      <button
-        type="button"
-        (click)="filterBy(cat)"
-        [class]="selectedCategory === cat
-          ? 'rounded-full border border-emerald-400/40 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-200'
-          : 'rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-slate-200/80 hover:bg-white/10'">
-        {{ cat }}
-      </button>
-    }
+<div class="mx-auto max-w-6xl px-4 py-5 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+  <div class="flex w-full flex-col gap-2 sm:max-w-xl sm:flex-row sm:items-center">
+    <div class="relative flex-1">
+      <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" aria-hidden="true">🔍</span>
+      <input
+        type="search"
+        name="storeSearch"
+        [(ngModel)]="searchQuery"
+        (keydown.enter)="commitSearch()"
+        placeholder="Search products…"
+        class="w-full rounded-2xl border border-white/10 bg-white/[0.07] py-3 pl-10 pr-4 text-sm text-slate-100 shadow-inner shadow-black/20 placeholder:text-slate-500 backdrop-blur-sm transition focus:border-emerald-400/50 focus:outline-none focus:ring-2 focus:ring-emerald-400/25"
+        autocomplete="off"
+      />
+    </div>
+    <button
+      type="button"
+      (click)="commitSearch()"
+      class="shrink-0 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 px-6 py-3 text-sm font-semibold text-slate-950 shadow-lg shadow-emerald-500/25 transition hover:from-emerald-400 hover:to-teal-400 hover:shadow-emerald-400/30 active:scale-[0.98]"
+    >
+      Search
+    </button>
   </div>
 
-  <!-- Loading state -->
-  @if (loading) {
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      @for (s of [1,2,3,4]; track s) {
-        <div class="h-64 animate-pulse rounded-2xl bg-white/5"></div>
+  <div class="flex flex-wrap items-center justify-end gap-2">
+    @if (isLoggedIn && orderCount > 0) {
+      <a
+        routerLink="/store/orders"
+        class="group flex items-center gap-2 rounded-2xl border border-white/10 bg-white/[0.06] px-4 py-2.5 text-sm font-medium text-slate-100 shadow-sm backdrop-blur-sm transition hover:border-emerald-400/30 hover:bg-emerald-500/10 hover:text-emerald-100"
+      >
+        <span class="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-sky-500/30 to-emerald-500/20 text-sm">📋</span>
+        Order history
+      </a>
+    }
+    <a
+      routerLink="/store/cart"
+      class="relative flex items-center gap-2 rounded-2xl border border-white/10 bg-white/[0.08] px-4 py-2.5 text-sm font-medium text-white shadow-sm transition hover:border-white/20 hover:bg-white/15">
+      <span class="text-lg" aria-hidden="true">🛒</span>
+      Cart
+      @if (isLoggedIn && (cartService.count$ | async); as n) {
+        @if (n > 0) {
+          <span
+            class="absolute -right-1 -top-1 grid min-h-[1.15rem] min-w-[1.15rem] place-items-center rounded-full bg-emerald-500 px-1 text-[10px] font-bold text-slate-950">
+            {{ n > 99 ? '99+' : n }}
+          </span>
+        }
       }
-    </div>
-  }
+    </a>
 
-  <!-- Error state -->
-  @if (error) {
-    <div class="rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-300">
-      {{ error }}
-    </div>
-  }
+    <a
+      routerLink="/store/wishlist"
+      class="flex items-center gap-2 rounded-2xl border border-rose-500/20 bg-rose-500/10 px-4 py-2.5 text-sm font-medium text-rose-100 transition hover:border-rose-400/40 hover:bg-rose-500/20">
+      <span aria-hidden="true">♥</span>
+      Wishlist
+    </a>
+  </div>
+</div>
 
-  <!-- Products grid -->
-  @if (!loading && !error) {
-    @if (filteredProducts.length === 0) {
-      <p class="text-sm text-slate-400">No products found in this category.</p>
-    } @else {
-      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        @for (p of filteredProducts; track p.id) {
-          <article class="overflow-hidden rounded-2xl border border-white/10 bg-white/5">
-            <div class="flex aspect-[4/3] items-center justify-center bg-gradient-to-br from-slate-800/80 to-slate-900/90 text-4xl" aria-hidden="true">
-              ⚽
+
+ 
+<!-- Promotion Banner -->
+<div class="mx-auto max-w-6xl px-4 mt-6">
+  <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-emerald-500 to-green-400 p-6">
+    <div class="relative z-10 text-center">
+      <h2 class="text-2xl font-bold text-black">🔥 Summer Sale -30%</h2>
+      <p class="text-black/80 mt-1 text-sm">On selected football jerseys and accessories</p>
+      <button class="mt-3 bg-black text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-gray-800">
+        Shop Now
+      </button>
+    </div>
+    <div class="absolute right-0 top-0 text-[120px] opacity-10 select-none">⚽</div>
+  </div>
+</div>
+
+<!-- Categories -->
+<div class="mx-auto max-w-6xl px-4 py-10">
+  <h2 class="text-xl font-semibold text-white mb-4 text-center">Shop by Category</h2>
+  <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
+
+    <div (click)="filterBy('All')"
+      class="cursor-pointer group rounded-2xl p-4 text-center transition-all border"
+      [class]="selectedCategory === 'All'
+        ? 'bg-emerald-500 text-black scale-105 shadow-lg'
+        : 'bg-white/5 border-white/10 hover:bg-white/10'">
+      <p class="text-sm font-semibold">All</p>
+      <p class="text-xs text-slate-400">{{ products.length }} items</p>
+    </div>
+
+    @for (cat of categories; track cat) {
+      <div (click)="filterBy(cat)"
+        class="cursor-pointer group rounded-2xl p-4 text-center transition-all border"
+        [class]="selectedCategory === cat
+          ? 'bg-emerald-500 text-black scale-105 shadow-lg'
+          : 'bg-white/5 border-white/10 hover:bg-white/10'">
+        <p class="text-sm font-semibold">{{ cat }}</p>
+        <p class="text-xs text-slate-400">{{ getCategoryCount(cat) }} items</p>
+      </div>
+    }
+
+  </div>
+</div>
+
+@if (!loading && !error && showPersonalizedArea) {
+  <div class="mx-auto max-w-6xl space-y-8 px-4 py-6">
+    @if (isLoggedIn && orderCount > 0) {
+      <section
+        class="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-slate-900/90 via-slate-950 to-slate-900 p-6 shadow-xl shadow-black/40 sm:p-8"
+      >
+        <div
+          class="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-sky-500/10 blur-3xl"
+          aria-hidden="true"
+        ></div>
+        <div class="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div class="flex items-start gap-4">
+            <div
+              class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-sky-400/20 to-emerald-500/20 ring-1 ring-white/10"
+              aria-hidden="true"
+            >
+              <span class="text-2xl">📦</span>
             </div>
-            <div class="p-4">
-              <div class="flex items-start justify-between gap-2">
-                <h2 class="text-sm font-semibold text-slate-100">{{ p.name }}</h2>
-                @if (!p.available) {
-                  <span class="shrink-0 rounded-full bg-red-500/20 px-2 py-0.5 text-[10px] font-semibold uppercase text-red-300">Out of stock</span>
-                } @else if (p.nbInStore <= 5) {
-                  <span class="shrink-0 rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-semibold uppercase text-amber-200">Low stock</span>
-                }
+            <div>
+              <h2 class="text-xl font-bold tracking-tight text-white sm:text-2xl">Your order history</h2>
+              <p class="mt-1 max-w-lg text-sm leading-relaxed text-slate-400">
+                A snapshot of your latest orders. Tap below for the full timeline and delivery updates.
+              </p>
+            </div>
+          </div>
+          <a
+            routerLink="/store/orders"
+            class="inline-flex items-center justify-center gap-2 rounded-2xl border border-emerald-400/30 bg-emerald-500/10 px-5 py-2.5 text-sm font-semibold text-emerald-200 transition hover:bg-emerald-500/20 hover:text-white"
+          >
+            Full history
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+        <div class="relative mt-6 grid gap-4 sm:grid-cols-3">
+          @for (o of recentOrders; track o.id) {
+            <div
+              class="group relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] p-4 shadow-inner shadow-black/20 transition hover:border-emerald-400/25 hover:bg-white/[0.07]"
+            >
+              <div
+                class="absolute inset-y-0 left-0 w-1 rounded-l-2xl bg-gradient-to-b from-emerald-400 to-teal-500 opacity-90"
+                aria-hidden="true"
+              ></div>
+              <div class="pl-2">
+                <div class="text-[11px] font-medium uppercase tracking-wider text-slate-500">
+                  {{ o.date ?? '—' }}
+                </div>
+                <div class="mt-2 text-2xl font-bold tabular-nums text-white">
+                  {{ o.totalPrice ?? '—' }}
+                  <span class="text-sm font-semibold text-emerald-400/90">DT</span>
+                </div>
+                <div
+                  class="mt-3 inline-flex rounded-full border border-white/10 bg-slate-900/80 px-2.5 py-0.5 text-[11px] font-medium text-slate-300"
+                >
+                  {{ orderStatusLabel(o.status) }}
+                </div>
               </div>
-              <p class="mt-1 text-xs text-slate-400">{{ p.description }}</p>
-              <p class="mt-2 text-sm font-semibold text-emerald-300">€{{ p.price }}</p>
+            </div>
+          }
+        </div>
+      </section>
+    }
+
+    @if (isLoggedIn && hasShopProfile && (recoLoading || recoPicks.length > 0)) {
+      <app-recommended-products [items]="recoPicks" [loading]="recoLoading"></app-recommended-products>
+    }
+  </div>
+}
+
+<!-- Loading State -->
+@if (loading) {
+  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 px-4">
+    @for (s of [1,2,3,4]; track s) {
+      <div class="h-64 animate-pulse rounded-2xl bg-white/5"></div>
+    }
+  </div>
+}
+
+<!-- Error State -->
+@if (error) {
+  <div class="mx-auto max-w-6xl px-4 rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-300">
+    {{ error }}
+  </div>
+}
+
+<!-- Products Grid -->
+@if (!loading && !error) {
+  @if (filteredProducts.length === 0) {
+    <p class="text-sm text-slate-400 text-center">No products found in this category.</p>
+  } @else if (displayedProducts.length === 0) {
+    <p class="text-sm text-slate-400 text-center">
+      No products match “{{ searchQuery.trim() }}”. Try another word or clear the search box.
+    </p>
+    @if (suggestedSearchTerm; as suggestion) {
+      <p class="mt-2 text-center text-xs text-slate-500">
+        Did you mean
+        <button
+          type="button"
+          (click)="applySuggestedSearch(suggestion)"
+          class="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-emerald-300 hover:bg-emerald-500/20"
+        >
+          {{ suggestion }}
+        </button>
+        ?
+      </p>
+    }
+  } @else {
+    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4 px-4">
+      @for (p of displayedProducts; track p.id){
+
+        <article class="relative overflow-hidden rounded-2xl border border-white/10 bg-white/5 group">
+
+         <!-- ✅ Heart button (always visible & isolated) -->
+<button
+  type="button"
+  (click)="toggleWishlist(p, $event)"
+  class="absolute top-2 right-2 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-black/50 backdrop-blur-sm transition hover:scale-110">
+
+  <span class="text-lg"
+    [class]="isWishlisted(p.id!) ? 'text-red-500' : 'text-white/60'">
+    {{ isWishlisted(p.id!) ? '♥' : '♡' }}
+  </span>
+
+</button>
+          <!-- Stock badge (smarter copy: sold out / only N left / low band) -->
+          @if (getStock(p).kind !== 'ok') {
+            <span
+              class="absolute top-2 left-2 z-[15] max-w-[85%] truncate text-xs px-2 py-1 rounded-md font-semibold shadow-lg"
+              [ngClass]="getStock(p).badgeClass">
+              {{ getStock(p).badge }}
+            </span>
+          }
+
+          <!-- Image -->
+          <div class="relative flex aspect-[4/3] items-center justify-center bg-gradient-to-br from-slate-800/80 to-slate-900/90 overflow-hidden">
+            <img
+              [src]="getFirstImage(p)"
+              (error)="onImgError($event)"
+              class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"/>
+            <a
+              [routerLink]="['/store/product', p.id]"
+              (click)="$event.stopPropagation()"
+              class="absolute inset-0 z-10 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition">
+              <span class="bg-white text-black px-3 py-1 rounded text-sm font-semibold pointer-events-none">View</span>
+            </a>
+          </div>
+
+          <!-- Info -->
+          <div class="p-4">
+            <h2 class="text-sm font-semibold text-slate-100">{{ p.name }}</h2>
+            <p class="mt-1 text-xs text-slate-400">{{ p.description }}</p>
+            <p class="mt-2 text-sm font-semibold text-emerald-300">{{ p.price }} DT</p>
+
+            <!-- ✅ Cart button or login prompt -->
+            @if (isLoggedIn) {
               <button
                 type="button"
-                [disabled]="!p.available"
+                [disabled]="!canBuy(p)"
+                (click)="addToCart(p, $event)"
                 class="mt-3 w-full rounded-lg border border-white/10 py-2 text-sm font-medium text-slate-100 hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40">
                 Add to cart
               </button>
-            </div>
-          </article>
-        }
-      </div>
-    }
-  }
+            } @else {
+              <a routerLink="/login"
+                class="mt-3 w-full inline-block text-center rounded-lg border border-white/10 py-2 text-sm font-medium text-slate-100 hover:bg-white/10">
+                Log in to buy
+              </a>
+            }
+          </div>
 
-</div>
+        </article>
+      }
+    </div>
+  }
+}

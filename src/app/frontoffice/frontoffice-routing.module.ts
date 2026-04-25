@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
+import { AuthGuard } from '../auth/guards/auth.guard';
 import { HomeComponent } from './pages/home/home.component';
 import { StadiumsComponent } from './pages/stadiums/stadiums.component';
 import { MyStadiumsComponent } from './pages/my-stadiums/my-stadiums.component';
@@ -22,6 +23,10 @@ import { TeamCalendarComponent } from './pages/teams/team-calendar/team-calendar
 
 import { MatchListComponent } from './pages/matches/match-list.component';
 import { MatchDetailComponent } from './pages/matches/match-detail.component';
+import { WishlistComponent } from './pages/store/whishlist/whishlist.component';
+import { ProductDetailComponent } from './pages/store/product-detail/product-detail.component';
+import { CartComponent } from './pages/store/cart/cart.component';
+import { CheckoutComponent } from './pages/store/checkout/checkout.component';
 
 const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -37,6 +42,25 @@ const routes: Routes = [
   { path: 'tournaments/legacy', component: TournamentsComponent },
   { path: 'tournaments/:id', component: TournamentDetailComponent },
   { path: 'store', component: StoreComponent },
+  { path: 'tournaments', component: TournamentsComponent },
+
+  {
+  path: 'store',
+  children: [
+    { path: '', component: StoreComponent },
+    { path: 'wishlist', component: WishlistComponent },
+    { path: 'product/:id', component: ProductDetailComponent },
+    { path: 'cart', component: CartComponent },
+    { path: 'checkout', component: CheckoutComponent },
+    {
+      path: 'orders',
+      canMatch: [AuthGuard],
+      loadComponent: () =>
+        import('./pages/store/my-orders/my-orders.component').then((m) => m.MyOrdersComponent)
+    }
+  ]
+}
+,
   { path: 'news', component: NewsComponent },
   { path: 'forum', component: ForumComponent },
   { path: 'games', component: GamesComponent },
