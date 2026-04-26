@@ -14,6 +14,7 @@ import { AuthTokenInterceptor } from './auth/interceptors/auth-token.interceptor
 import { AuthModule } from './auth/auth.module';
 import { DialogComponent } from './shared/components/dialog/dialog.component';
 import { CartAddFeedbackComponent } from './shared/components/cart-add-feedback/cart-add-feedback.component';
+import { MatchNotificationComponent } from './shared/components/match-notification/match-notification.component';
 
 @NgModule({
   declarations: [
@@ -32,6 +33,7 @@ import { CartAddFeedbackComponent } from './shared/components/cart-add-feedback/
     SharedModule,
     AuthModule,
     DialogComponent,
+    MatchNotificationComponent,
     FormsModule,
     AuthModule
   ],

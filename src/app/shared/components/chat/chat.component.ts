@@ -99,6 +99,13 @@ export class ChatComponent implements OnInit, OnDestroy {
           return;
         }
         
+        // Ensure audioUrl is a full URL for receiving messages
+        if (message.type === 'audio' || message.type === 'team_audio' || message.type === 'match_audio' || message.messageType === 'AUDIO') {
+          if (message.audioUrl && !message.audioUrl.startsWith('http') && !message.audioUrl.startsWith('blob:')) {
+            message.audioUrl = 'http://localhost:8081' + message.audioUrl;
+          }
+        }
+        
         console.log('Adding message to chat:', message.type, 'audioUrl:', message.audioUrl);
         this.messages.push(message);
         this.scrollToBottom();
@@ -283,7 +290,13 @@ export class ChatComponent implements OnInit, OnDestroy {
         // Update the local message with the server URL
         const msgIndex = this.messages.indexOf(localMessage);
         if (msgIndex !== -1) {
+          const oldUrl = this.messages[msgIndex].audioUrl;
           this.messages[msgIndex].audioUrl = 'http://localhost:8081' + serverAudioUrl;
+          
+          // Revoke the local blob URL to free memory
+          if (oldUrl && oldUrl.startsWith('blob:')) {
+            URL.revokeObjectURL(oldUrl);
+          }
         }
         
         // Send audio message via WebSocket with the server URL so it gets saved in DB
@@ -394,7 +407,13 @@ export class ChatComponent implements OnInit, OnDestroy {
           a.currentTime = 0;
         }
       });
-      audio.play();
+      
+      audio.play().catch(error => {
+        console.error('Audio playback failed:', error);
+        if (error.name === 'NotSupportedError') {
+          alert('Could not play audio. The file format may not be supported or the file is missing.');
+        }
+      });
     } else {
       audio.pause();
     }
