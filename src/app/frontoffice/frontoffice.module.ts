@@ -26,6 +26,8 @@ import { ProductDetailComponent } from './pages/store/product-detail/product-det
 import { CartComponent } from './pages/store/cart/cart.component';
 import { AuthModule } from '../auth/auth.module';
 import { RecommendedProductsComponent } from './pages/store/recommended-products/recommended-products.component';
+import { ArbitrageComponent } from './pages/arbitrage/arbitrage/arbitrage.component';
+import { SponsorComponent } from './pages/sponsor/sponsor.component';
 
 @NgModule({
   declarations: [
@@ -47,7 +49,9 @@ import { RecommendedProductsComponent } from './pages/store/recommended-products
     WishlistComponent,
     ProductDetailComponent,
     CartComponent,
-    RecommendedProductsComponent
+    RecommendedProductsComponent,
+    ArbitrageComponent,
+    SponsorComponent
   ],
   imports: [
     CommonModule,

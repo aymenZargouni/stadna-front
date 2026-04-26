@@ -27,6 +27,8 @@ import { WishlistComponent } from './pages/store/whishlist/whishlist.component';
 import { ProductDetailComponent } from './pages/store/product-detail/product-detail.component';
 import { CartComponent } from './pages/store/cart/cart.component';
 import { CheckoutComponent } from './pages/store/checkout/checkout.component';
+import { ArbitrageComponent } from './pages/arbitrage/arbitrage/arbitrage.component'; 
+import { SponsorComponent } from './pages/sponsor/sponsor.component'; 
 
 const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -63,12 +65,13 @@ const routes: Routes = [
 ,
   { path: 'news', component: NewsComponent },
   { path: 'forum', component: ForumComponent },
-  { path: 'games', component: GamesComponent },
   { path: 'games/fantasy', component: FantasyListComponent },
   { path: 'games/:id/play', component: GamePlayComponent },
   { path: 'games/:id/squad', component: SquadBuilderComponent },
   { path: 'matches', component: MatchListComponent },
-  { path: 'matches/:id', component: MatchDetailComponent }
+  { path: 'matches/:id', component: MatchDetailComponent },
+  { path: 'arbitrage', component: ArbitrageComponent },
+  { path: 'sponsor', component: SponsorComponent }
 ];
 
 @NgModule({

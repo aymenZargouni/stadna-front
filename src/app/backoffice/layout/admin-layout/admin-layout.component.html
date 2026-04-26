@@ -101,6 +101,24 @@
         Orders
       </a>
       <a
+        routerLink="/admin/arbitrage"
+  routerLinkActive="bg-teal-500/15 text-teal-100 ring-1 ring-teal-400/25"
+  (click)="closeSidebar()"
+  class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-200/75 transition hover:bg-white/5 hover:text-slate-100"
+>
+  <span class="text-lg" aria-hidden="true">🧑‍⚖️</span>
+  Arbitrage
+</a>
+<a
+  routerLink="/admin/sponsor"
+  routerLinkActive="bg-purple-500/15 text-purple-100 ring-1 ring-purple-400/25"
+  (click)="closeSidebar()"
+  class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-200/75 transition hover:bg-white/5 hover:text-slate-100"
+>
+  <span class="text-lg" aria-hidden="true">🤝</span>
+  Sponsors
+</a>
+      <a
         routerLink="/admin/news"
         routerLinkActive="bg-cyan-500/15 text-cyan-100 ring-1 ring-cyan-400/25"
         (click)="closeSidebar()"

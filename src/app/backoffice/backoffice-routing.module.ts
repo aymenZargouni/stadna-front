@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
+
 import { AdminLayoutComponent } from './layout/admin-layout/admin-layout.component';
 import { DashboardComponent } from './pages/dashboard/dashboard.component';
 import { AdminStadiumsComponent } from './pages/stadiums/admin-stadiums.component';
@@ -12,8 +13,12 @@ import { AdminStoreComponent } from './pages/store/admin-store.component';
 import { AdminOrdersComponent } from './pages/store/orders/admin-orders.component';
 import { AdminForumComponent } from './pages/forum/admin-forum.component';
 import { AdminUsersComponent } from './pages/users/admin-users.component';
+
 import { FantasyGameComponent } from './pages/games/fantasy-game/fantasy-game.component';
 import { AddFantasyGameComponent } from './pages/games/fantasy-game/add-fantasy-game/add-fantasy-game.component';
+
+import { ArbitrageComponent } from './pages/arbitrage/arbitrage.component';
+import { SponsorComponent } from './pages/sponsor/sponsor.component';
 
 const routes: Routes = [
   {
@@ -32,6 +37,9 @@ const routes: Routes = [
       { path: 'forum', component: AdminForumComponent },
       { path: 'users', component: AdminUsersComponent },
       { path: 'settings', component: AdminSettingsComponent },
+      { path: 'arbitrage', component: ArbitrageComponent },
+      { path: 'sponsor', component: SponsorComponent }, // ✅ corrigé
+
       {
         path: 'games',
         children: [
@@ -48,4 +56,4 @@ const routes: Routes = [
   imports: [RouterModule.forChild(routes)],
   exports: [RouterModule]
 })
-export class BackofficeRoutingModule { }
+export class BackofficeRoutingModule {}
