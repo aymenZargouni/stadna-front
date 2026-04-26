@@ -25,7 +25,18 @@ export class SponsorComponent implements OnInit {
     contactEmail: '',
     phone: ''
   };
-
+// Budget IA
+  showBudgetForm = false;
+  budgetPredicting = false;
+  budgetResult: any = null;
+  budgetError: string | null = null;
+  budgetForm = {
+    companyName: '',
+    sector: 'banque',
+    capital: 0,
+    marketSize: 'medium',
+    eventType: 'MATCH'
+  };
   ngOnInit(): void {
     this.load();
   }
@@ -93,4 +104,64 @@ export class SponsorComponent implements OnInit {
     this.showForm = false;
     this.error = null;
   }
+
+  messages: { [id: number]: string } = {};
+
+notifySponsor(sponsorId: number) {
+    this.sponsorApi.notifySponsor(sponsorId, this.messages[sponsorId] || '').subscribe({
+        next: () => alert('SMS envoye avec succes !'),
+        error: (err) => alert('Erreur : ' + err.message)
+    });
+}
+toggleBudgetForm(): void {
+    this.showBudgetForm = !this.showBudgetForm;
+    this.budgetResult = null;
+    this.budgetError = null;
+  }
+
+  predictBudget(): void {
+    if (!this.budgetForm.companyName || this.budgetForm.capital <= 0) {
+      this.budgetError = 'Veuillez remplir tous les champs correctement';
+      return;
+    }
+    this.budgetPredicting = true;
+    this.budgetError = null;
+    this.budgetResult = null;
+
+    this.sponsorApi.predictBudget(this.budgetForm)
+      .pipe(finalize(() => this.budgetPredicting = false))
+      .subscribe({
+        next: (res) => { this.budgetResult = res; },
+        error: () => { this.budgetError = 'Erreur connexion Flask. Verifiez que Flask tourne sur port 5001'; }
+      });
+  }
+  // Autocomplete
+companySuggestions: any[] = [];
+showSuggestions = false;
+
+onCompanyNameChange(): void {
+  const name = this.budgetForm.companyName;
+  if (name.length < 2) {
+    this.companySuggestions = [];
+    this.showSuggestions = false;
+    return;
+  }
+
+  this.sponsorApi.searchCompanies(name).subscribe({
+    next: (results) => {
+      this.companySuggestions = results;
+      this.showSuggestions = results.length > 0;
+    },
+    error: () => { this.companySuggestions = []; }
+  });
+}
+
+selectCompany(company: any): void {
+  this.budgetForm.companyName = company.company_name;
+  this.budgetForm.capital     = company.capital;
+  this.budgetForm.marketSize  = company.market_size;
+  this.budgetForm.sector      = company.sector;
+  this.showSuggestions = false;
+}
+
 }

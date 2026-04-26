@@ -5,11 +5,13 @@
     <div>
       <p class="text-xs font-semibold uppercase tracking-widest text-emerald-300/90">Gestion</p>
       <h1 class="mt-1 text-2xl font-semibold tracking-tight text-slate-50 sm:text-3xl">Sponsors</h1>
-      <p class="mt-1 max-w-xl text-sm text-slate-200/60">
-        Back office — gestion des sponsors et partenariats.
-      </p>
+      <p class="mt-1 max-w-xl text-sm text-slate-200/60">Back office — gestion des sponsors et partenariats.</p>
     </div>
     <div class="flex flex-wrap gap-2">
+      <button type="button" (click)="toggleBudgetForm()"
+        class="rounded-xl bg-amber-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-400">
+        💰 Prédire Budget IA
+      </button>
       <button type="button" (click)="openCreate()"
         class="rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400">
         + Nouveau sponsor
@@ -41,6 +43,182 @@
     </div>
   </div>
 
+  <!-- ══════════════════════════════════════════ -->
+  <!-- BUDGET IA PANEL                            -->
+  <!-- ══════════════════════════════════════════ -->
+  @if (showBudgetForm) {
+    <div class="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-6 space-y-5">
+
+      <div class="flex justify-between items-center">
+        <h2 class="text-sm font-semibold text-amber-300">💰 Prédiction Budget Sponsor — IA Random Forest</h2>
+        <button (click)="toggleBudgetForm()" class="text-slate-400 hover:text-white text-xs">✕ Fermer</button>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-3">
+
+        <!-- Nom société avec autocomplete -->
+        <div class="relative">
+          <label class="text-xs text-slate-400 block mb-1">Nom société</label>
+          <input
+            [(ngModel)]="budgetForm.companyName"
+            (ngModelChange)="onCompanyNameChange()"
+            type="text"
+            placeholder="Ex: BIAT, Tunisair..."
+            autocomplete="off"
+            class="w-full rounded-xl bg-slate-950/60 border border-white/10 px-3 py-2 text-white text-sm focus:outline-none focus:ring-1 focus:ring-amber-400/50"/>
+
+          @if (showSuggestions) {
+            <div class="absolute z-50 w-full mt-1 rounded-xl border border-white/10 bg-slate-900 shadow-xl overflow-hidden">
+              @for (company of companySuggestions; track company.company_name) {
+                <div (click)="selectCompany(company)"
+                  class="flex justify-between items-center px-3 py-2 hover:bg-white/10 cursor-pointer border-b border-white/5">
+                  <div>
+                    <p class="text-sm text-white">{{ company.company_name }}</p>
+                    <p class="text-xs text-slate-400">{{ company.sector }}</p>
+                  </div>
+                  <div class="text-right">
+                    <p class="text-xs text-amber-300 font-semibold">{{ company.capital }} M TND</p>
+                    <p class="text-xs text-slate-400">{{ company.market_size }}</p>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+
+        <!-- Secteur (auto-rempli) -->
+        <div>
+          <label class="text-xs text-slate-400 block mb-1">Secteur</label>
+          <select [(ngModel)]="budgetForm.sector"
+            class="w-full rounded-xl bg-slate-950/60 border border-white/10 px-3 py-2 text-white text-sm focus:outline-none focus:ring-1 focus:ring-amber-400/50">
+            <option value="banque">Banque</option>
+            <option value="agroalimentaire">Agroalimentaire</option>
+            <option value="technologie">Technologie</option>
+            <option value="construction">Construction</option>
+            <option value="textile">Textile</option>
+            <option value="assurance">Assurance</option>
+            <option value="leasing">Leasing</option>
+            <option value="commerce">Commerce</option>
+            <option value="energie">Energie</option>
+            <option value="industrie">Industrie</option>
+            <option value="transport">Transport</option>
+            <option value="immobilier">Immobilier</option>
+            <option value="pharmacie">Pharmacie</option>
+            <option value="telecommunications">Télécommunications</option>
+            <option value="tourisme">Tourisme</option>
+          </select>
+        </div>
+
+        <!-- Capital (auto-rempli) -->
+        <div>
+          <label class="text-xs text-slate-400 block mb-1">
+            Capital (Millions TND)
+            @if (budgetForm.capital > 0) {
+              <span class="ml-1 text-amber-300">✓ Auto-rempli</span>
+            }
+          </label>
+          <input [(ngModel)]="budgetForm.capital"
+            type="number" min="1" placeholder="Ex: 520"
+            class="w-full rounded-xl bg-slate-950/60 border border-white/10 px-3 py-2 text-white text-sm focus:outline-none focus:ring-1 focus:ring-amber-400/50"/>
+        </div>
+
+        <!-- Taille marché (auto-rempli) -->
+        <div>
+          <label class="text-xs text-slate-400 block mb-1">Taille sur le marché</label>
+          <select [(ngModel)]="budgetForm.marketSize"
+            class="w-full rounded-xl bg-slate-950/60 border border-white/10 px-3 py-2 text-white text-sm focus:outline-none focus:ring-1 focus:ring-amber-400/50">
+            <option value="small">Petite</option>
+            <option value="medium">Moyenne</option>
+            <option value="large">Grande</option>
+          </select>
+        </div>
+
+        <!-- Type événement -->
+        <div>
+          <label class="text-xs text-slate-400 block mb-1">Type d'événement</label>
+          <select [(ngModel)]="budgetForm.eventType"
+            class="w-full rounded-xl bg-slate-950/60 border border-white/10 px-3 py-2 text-white text-sm focus:outline-none focus:ring-1 focus:ring-amber-400/50">
+            <option value="MATCH">Match</option>
+            <option value="TOURNOI">Tournoi</option>
+          </select>
+        </div>
+
+      </div>
+
+      <!-- Bouton prédire -->
+      <button (click)="predictBudget()" [disabled]="budgetPredicting"
+        class="rounded-xl bg-amber-500 px-6 py-2.5 text-sm font-semibold text-slate-950 hover:bg-amber-400 disabled:opacity-50 transition-colors">
+        {{ budgetPredicting ? '⏳ Calcul en cours...' : '💰 Prédire le budget' }}
+      </button>
+
+      <!-- Erreur -->
+      @if (budgetError) {
+        <p class="text-rose-400 text-xs">⚠ {{ budgetError }}</p>
+      }
+
+      <!-- Résultat -->
+      @if (budgetResult) {
+        <div class="rounded-xl border border-amber-500/40 bg-amber-500/10 p-5 space-y-4">
+
+          <p class="text-4xl font-bold text-amber-300">
+            {{ budgetResult.predictedBudget | number:'1.0-0' }} TND
+          </p>
+
+          <div class="grid sm:grid-cols-4 gap-3">
+            <div>
+              <p class="text-slate-400 text-xs mb-1">Société</p>
+              <p class="text-white text-sm font-medium">{{ budgetResult.companyName }}</p>
+            </div>
+            <div>
+              <p class="text-slate-400 text-xs mb-1">Secteur</p>
+              <p class="text-white text-sm font-medium">{{ budgetResult.sector }}</p>
+            </div>
+            <div>
+              <p class="text-slate-400 text-xs mb-1">Événement</p>
+              <p class="text-white text-sm font-medium">{{ budgetResult.eventType }}</p>
+            </div>
+            <div>
+              <p class="text-slate-400 text-xs mb-1">Confiance</p>
+              <p class="text-sm font-medium"
+                [ngClass]="{
+                  'text-emerald-300': budgetResult.confidence === 'haute',
+                  'text-amber-300':   budgetResult.confidence === 'moyenne',
+                  'text-rose-300':    budgetResult.confidence === 'faible'
+                }">
+                {{ budgetResult.confidence }} ({{ budgetResult.confidencePct }}%)
+              </p>
+            </div>
+          </div>
+
+          <!-- Barre de confiance -->
+          <div>
+            <div class="flex justify-between text-xs text-slate-400 mb-1">
+              <span>Niveau de confiance</span>
+              <span>{{ budgetResult.confidencePct }}%</span>
+            </div>
+            <div class="h-2 bg-white/10 rounded-full">
+              <div class="h-2 rounded-full transition-all duration-700"
+                [style.width.%]="budgetResult.confidencePct"
+                [ngClass]="{
+                  'bg-emerald-400': budgetResult.confidence === 'haute',
+                  'bg-amber-400':   budgetResult.confidence === 'moyenne',
+                  'bg-rose-400':    budgetResult.confidence === 'faible'
+                }">
+              </div>
+            </div>
+          </div>
+
+          @if (!budgetResult.companyKnown) {
+            <p class="text-xs text-amber-300/70">
+              ⚠ Société inconnue du dataset — prédiction basée sur le secteur et le capital
+            </p>
+          }
+        </div>
+      }
+
+    </div>
+  }
+
   <!-- Error -->
   @if (error) {
     <div class="rounded-xl border border-rose-400/20 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
@@ -48,7 +226,9 @@
     </div>
   }
 
-  <!-- Form -->
+  <!-- ══════════════════════════════════════════ -->
+  <!-- FORM CREATION / MODIFICATION               -->
+  <!-- ══════════════════════════════════════════ -->
   @if (showForm) {
     <div class="rounded-2xl border border-white/10 bg-white/5 p-6 ring-1 ring-emerald-400/20">
       <h2 class="mb-4 text-sm font-semibold text-slate-100">
@@ -89,7 +269,9 @@
     </div>
   }
 
-  <!-- Table -->
+  <!-- ══════════════════════════════════════════ -->
+  <!-- TABLE SPONSORS                             -->
+  <!-- ══════════════════════════════════════════ -->
   <div class="overflow-hidden rounded-2xl border border-white/10 bg-white/5">
     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-5 py-4">
       <h2 class="text-sm font-semibold text-slate-100">Liste des sponsors</h2>
@@ -98,17 +280,18 @@
       </span>
     </div>
 
-    <!-- Loading -->
     @if (loading) {
       <div class="px-5 py-8 text-center text-sm text-slate-200/40">Chargement...</div>
     }
 
-    <!-- Rows -->
     @if (!loading) {
       <div class="divide-y divide-white/5">
         @for (sponsor of sponsors; track sponsor.id) {
           <div class="flex items-center gap-4 px-5 py-4 hover:bg-white/[0.03]">
+
             <span class="text-xl" aria-hidden="true">🏢</span>
+
+            <!-- Infos sponsor -->
             <div class="min-w-0 flex-1 grid sm:grid-cols-2 gap-1">
               <div>
                 <p class="truncate text-sm font-medium text-slate-100">{{ sponsor.name }}</p>
@@ -119,16 +302,32 @@
                 <p class="text-xs text-slate-200/45">{{ sponsor.phone }}</p>
               </div>
             </div>
+
+            <!-- SMS -->
+            <div class="flex shrink-0 flex-col gap-2">
+              <textarea [(ngModel)]="messages[sponsor.id!]"
+                placeholder="Ecrire votre message..."
+                rows="2"
+                class="rounded-xl border border-white/10 bg-white px-3 py-2 text-sm text-black placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-sky-400/50 w-52">
+              </textarea>
+              <button type="button" (click)="notifySponsor(sponsor.id!)"
+                class="rounded-xl bg-sky-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-400 transition-colors">
+                📱 Envoyer SMS
+              </button>
+            </div>
+
+            <!-- Actions -->
             <div class="flex shrink-0 gap-2">
               <button type="button" (click)="openEdit(sponsor)"
-                class="rounded-lg border border-white/10 px-3 py-1 text-xs text-slate-200 hover:bg-white/10">
+                class="rounded-lg border border-white/10 px-3 py-1 text-xs text-slate-200 hover:bg-white/10 transition-colors">
                 Modifier
               </button>
               <button type="button" (click)="delete(sponsor.id!)"
-                class="rounded-lg border border-rose-400/20 bg-rose-500/10 px-3 py-1 text-xs text-rose-300 hover:bg-rose-500/20">
+                class="rounded-lg border border-rose-400/20 bg-rose-500/10 px-3 py-1 text-xs text-rose-300 hover:bg-rose-500/20 transition-colors">
                 Supprimer
               </button>
             </div>
+
           </div>
         }
         @empty {
