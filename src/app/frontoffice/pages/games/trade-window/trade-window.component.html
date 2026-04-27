@@ -1,0 +1,310 @@
+<div class="tw-page">
+
+  <!-- ── Toast stack (bottom-right) ──────────────────────────────────── -->
+  <div class="tw-toast-stack">
+    <div *ngFor="let t of toasts" class="tw-toast" [class]="'tw-toast--' + t.type" [class.tw-toast--out]="t.dismissing">
+      <!-- Icon -->
+      <div class="tw-toast-icon">
+        <svg *ngIf="t.type === 'success'" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+        <svg *ngIf="t.type === 'error'" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/></svg>
+        <svg *ngIf="t.type === 'warning'" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <svg *ngIf="t.type === 'info'" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      </div>
+      <span class="tw-toast-msg">{{ t.message }}</span>
+      <button class="tw-toast-close" (click)="startDismiss(t.id)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ── Top bar ─────────────────────────────────────────────────────────── -->
+  <div class="tw-topbar">
+    <div class="tw-topbar-inner">
+      <button class="tw-back-btn" (click)="goBack()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5m7-7-7 7 7 7"/></svg>
+        Back
+      </button>
+      <span class="tw-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3l4 4-4 4"/><path d="M20 7H4"/><path d="M8 21l-4-4 4-4"/><path d="M4 17h16"/></svg>
+        Trade Window
+      </span>
+    </div>
+  </div>
+
+  <!-- ── Loading / error ────────────────────────────────────────────────── -->
+  <div *ngIf="loading" class="tw-center-msg">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="tw-spin"><circle cx="12" cy="12" r="10" stroke-opacity=".25"/><path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"/></svg>
+    Loading…
+  </div>
+  <div *ngIf="!loading && loadError" class="tw-center-msg tw-error">{{ loadError }}</div>
+
+  <div *ngIf="!loading && !loadError" class="tw-content">
+
+    <!-- ── Tabs ──────────────────────────────────────────────────────────── -->
+    <div class="tw-tabs">
+      <button class="tw-tab" [class.tw-tab--active]="activeTab === 'browse'" (click)="setTab('browse')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        Browse Teams
+      </button>
+      <button class="tw-tab" [class.tw-tab--active]="activeTab === 'incoming'" (click)="setTab('incoming')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 19V5m-7 7 7 7 7-7"/></svg>
+        Incoming
+        <span *ngIf="pendingIncomingCount > 0" class="tw-badge">{{ pendingIncomingCount }}</span>
+      </button>
+      <button class="tw-tab" [class.tw-tab--active]="activeTab === 'outgoing'" (click)="setTab('outgoing')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14m7-7-7-7-7 7"/></svg>
+        Outgoing
+      </button>
+    </div>
+
+    <!-- ═══════════════════════ BROWSE ═══════════════════════════════════ -->
+    <div *ngIf="activeTab === 'browse'">
+
+      <!-- Incoming offers banner -->
+      <div *ngIf="pendingIncomingCount > 0 && !selectedTeam" class="tw-incoming-banner">
+        <div class="tw-incoming-banner-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        </div>
+        <div class="tw-incoming-banner-text">
+          <span class="tw-incoming-banner-count">{{ pendingIncomingCount }}</span>
+          pending trade offer{{ pendingIncomingCount > 1 ? 's' : '' }} waiting for your response
+        </div>
+        <button class="tw-incoming-banner-btn" (click)="setTab('incoming')">Review now</button>
+      </div>
+
+      <!-- Squad not synced warning -->
+      <div *ngIf="myTeam && myTeam.squad.length === 0" class="tw-warn-banner">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        Your squad is empty. Build your squad in the <strong>Transfer Window</strong> first before proposing trades.
+      </div>
+
+      <!-- No teams -->
+      <div *ngIf="otherTeams.length === 0" class="tw-empty">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <p>No other teams in this game yet.</p>
+      </div>
+
+      <!-- Team list -->
+      <div *ngIf="!selectedTeam && otherTeams.length > 0" class="tw-team-list">
+        <div *ngFor="let team of otherTeams" class="tw-team-card" (click)="selectTeam(team)">
+          <div class="tw-team-avatar">{{ team.teamName[0] }}</div>
+          <div class="tw-team-info">
+            <span class="tw-team-name">{{ team.teamName }}</span>
+            <span class="tw-team-user">{{ team.username }}</span>
+          </div>
+          <div class="tw-team-squad-count">
+            {{ team.squad.length }} players
+            <span *ngIf="!team.squadSynced" class="tw-unsync-dot" title="Squad not synced to server">!</span>
+          </div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:#475569"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+      </div>
+
+      <!-- Trade builder -->
+      <div *ngIf="selectedTeam">
+
+        <!-- Header -->
+        <div class="tw-builder-header">
+          <button class="tw-builder-back" (click)="selectedTeam = null; clearSelection()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5m7-7-7 7 7 7"/></svg>
+            All teams
+          </button>
+          <span class="tw-builder-title">Trade with <strong>{{ selectedTeam.teamName }}</strong></span>
+        </div>
+
+        <!-- Their squad not synced -->
+        <div *ngIf="!selectedTeam.squadSynced" class="tw-warn-banner">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <strong>{{ selectedTeam.teamName }}'s</strong> squad is not synced. They must open the Transfer Window first. Accepting this trade will require their squad to be synced.
+        </div>
+
+        <!-- Two-column pick -->
+        <div class="tw-pick-grid">
+
+          <!-- My squad -->
+          <div class="tw-pick-col">
+            <div class="tw-pick-col-header">
+              <span class="tw-pick-col-label">Your squad</span>
+              <span class="tw-pick-col-sub">{{ myTeam?.teamName }}</span>
+            </div>
+            <div *ngIf="(myTeam?.squad?.length ?? 0) === 0" class="tw-pick-empty">No players in your squad yet.</div>
+            <div *ngFor="let p of myTeam?.squad"
+                 class="tw-player-row"
+                 [class.tw-player-row--selected]="mySelectedPlayer?.id === p.id"
+                 (click)="selectMyPlayer(p)">
+              <span class="tw-pos-badge" [style.background]="positionColor(p.position) + '22'" [style.color]="positionColor(p.position)">{{ p.position }}</span>
+              <span class="tw-player-name">{{ p.name }}</span>
+              <span class="tw-player-price">£{{ p.price }}M</span>
+              <svg *ngIf="mySelectedPlayer?.id === p.id" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+            </div>
+          </div>
+
+          <!-- Their squad -->
+          <div class="tw-pick-col">
+            <div class="tw-pick-col-header">
+              <span class="tw-pick-col-label">Their squad</span>
+              <span class="tw-pick-col-sub">{{ selectedTeam.teamName }}</span>
+            </div>
+            <div *ngIf="selectedTeam.squad.length === 0" class="tw-pick-empty">Their squad is empty or not synced.</div>
+            <div *ngFor="let p of selectedTeam.squad"
+                 class="tw-player-row"
+                 [class.tw-player-row--selected]="theirSelectedPlayer?.id === p.id"
+                 (click)="selectTheirPlayer(p)">
+              <span class="tw-pos-badge" [style.background]="positionColor(p.position) + '22'" [style.color]="positionColor(p.position)">{{ p.position }}</span>
+              <span class="tw-player-name">{{ p.name }}</span>
+              <span class="tw-player-price">£{{ p.price }}M</span>
+              <svg *ngIf="theirSelectedPlayer?.id === p.id" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Offer summary -->
+        <div *ngIf="mySelectedPlayer && theirSelectedPlayer" class="tw-offer-summary">
+          <div class="tw-offer-players">
+            <div class="tw-offer-player">
+              <span class="tw-pos-badge" [style.background]="positionColor(mySelectedPlayer.position) + '22'" [style.color]="positionColor(mySelectedPlayer.position)">{{ mySelectedPlayer.position }}</span>
+              <div class="tw-offer-player-info">
+                <span class="tw-offer-player-name">{{ mySelectedPlayer.name }}</span>
+                <span class="tw-offer-player-team">{{ myTeam?.teamName }}</span>
+              </div>
+              <span class="tw-offer-price">£{{ mySelectedPlayer.price }}M</span>
+            </div>
+            <div class="tw-offer-arrow">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 3l4 4-4 4"/><path d="M20 7H4"/><path d="M8 21l-4-4 4-4"/><path d="M4 17h16"/></svg>
+            </div>
+            <div class="tw-offer-player">
+              <span class="tw-pos-badge" [style.background]="positionColor(theirSelectedPlayer.position) + '22'" [style.color]="positionColor(theirSelectedPlayer.position)">{{ theirSelectedPlayer.position }}</span>
+              <div class="tw-offer-player-info">
+                <span class="tw-offer-player-name">{{ theirSelectedPlayer.name }}</span>
+                <span class="tw-offer-player-team">{{ selectedTeam.teamName }}</span>
+              </div>
+              <span class="tw-offer-price">£{{ theirSelectedPlayer.price }}M</span>
+            </div>
+          </div>
+          <div class="tw-offer-diff" [class.tw-offer-diff--pos]="priceDiff >= 0" [class.tw-offer-diff--neg]="priceDiff < 0">
+            Budget impact: {{ priceDiff >= 0 ? '+' : '' }}£{{ priceDiff }}M
+          </div>
+          <button class="tw-send-btn" [disabled]="!canOffer" (click)="sendOffer()">
+            <svg *ngIf="offering" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="tw-spin"><circle cx="12" cy="12" r="10" stroke-opacity=".25"/><path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"/></svg>
+            <svg *ngIf="!offering" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            Send Trade Offer
+          </button>
+        </div>
+
+        <div *ngIf="!mySelectedPlayer || !theirSelectedPlayer" class="tw-offer-hint">
+          Select one player from each squad to build a trade offer.
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ═══════════════════════ INCOMING ══════════════════════════════════ -->
+    <div *ngIf="activeTab === 'incoming'">
+      <div *ngIf="incomingOffers.length === 0" class="tw-empty">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 19V5m-7 7 7 7 7-7"/></svg>
+        <p>No incoming trade offers.</p>
+      </div>
+      <div class="tw-offer-list">
+        <div *ngFor="let offer of incomingOffers" class="tw-offer-card" [class.tw-offer-card--pending]="offer.status === 'PENDING'">
+          <div class="tw-offer-card-header">
+            <div class="tw-offer-from-wrap">
+              <div class="tw-offer-avatar">{{ offer.senderTeamName?.[0] }}</div>
+              <div>
+                <span class="tw-offer-from">{{ offer.senderTeamName }}</span>
+                <span class="tw-offer-from-user">{{ offer.senderUsername }}</span>
+              </div>
+            </div>
+            <span class="tw-status-badge" [ngClass]="statusClass(offer.status ?? '')">{{ offer.status }}</span>
+          </div>
+          <div class="tw-offer-swap">
+            <div class="tw-swap-player">
+              <span class="tw-pos-badge" [style.background]="positionColor(offer.offeredPlayerPosition) + '22'" [style.color]="positionColor(offer.offeredPlayerPosition)">{{ offer.offeredPlayerPosition }}</span>
+              <div class="tw-swap-player-info">
+                <span class="tw-swap-player-name">{{ offer.offeredPlayerName }}</span>
+                <span class="tw-swap-player-label">They offer</span>
+              </div>
+              <span class="tw-offer-price">£{{ offer.offeredPlayerPrice }}M</span>
+            </div>
+            <div class="tw-swap-arrow">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round"><path d="M16 3l4 4-4 4"/><path d="M20 7H4"/><path d="M8 21l-4-4 4-4"/><path d="M4 17h16"/></svg>
+            </div>
+            <div class="tw-swap-player">
+              <span class="tw-pos-badge" [style.background]="positionColor(offer.requestedPlayerPosition) + '22'" [style.color]="positionColor(offer.requestedPlayerPosition)">{{ offer.requestedPlayerPosition }}</span>
+              <div class="tw-swap-player-info">
+                <span class="tw-swap-player-name">{{ offer.requestedPlayerName }}</span>
+                <span class="tw-swap-player-label">They want</span>
+              </div>
+              <span class="tw-offer-price">£{{ offer.requestedPlayerPrice }}M</span>
+            </div>
+          </div>
+          <div class="tw-offer-card-footer">
+            <span class="tw-offer-time">{{ formatDate(offer.createdAt) }}</span>
+            <div *ngIf="offer.status === 'PENDING'" class="tw-offer-actions">
+              <button class="tw-accept-btn" [disabled]="respondingId === offer.id" (click)="acceptOffer(offer)">
+                <svg *ngIf="respondingId === offer.id" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="tw-spin"><circle cx="12" cy="12" r="10" stroke-opacity=".25"/><path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"/></svg>
+                <svg *ngIf="respondingId !== offer.id" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+                Accept
+              </button>
+              <button class="tw-reject-btn" [disabled]="respondingId === offer.id" (click)="rejectOffer(offer)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                Reject
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════ OUTGOING ══════════════════════════════════ -->
+    <div *ngIf="activeTab === 'outgoing'">
+      <div *ngIf="outgoingOffers.length === 0" class="tw-empty">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 5v14m7-7-7-7-7 7"/></svg>
+        <p>No outgoing trade offers.</p>
+      </div>
+      <div class="tw-offer-list">
+        <div *ngFor="let offer of outgoingOffers" class="tw-offer-card">
+          <div class="tw-offer-card-header">
+            <div class="tw-offer-from-wrap">
+              <div class="tw-offer-avatar">{{ offer.receiverTeamName?.[0] }}</div>
+              <div>
+                <span class="tw-offer-from">{{ offer.receiverTeamName }}</span>
+                <span class="tw-offer-from-user">{{ offer.receiverUsername }}</span>
+              </div>
+            </div>
+            <span class="tw-status-badge" [ngClass]="statusClass(offer.status ?? '')">{{ offer.status }}</span>
+          </div>
+          <div class="tw-offer-swap">
+            <div class="tw-swap-player">
+              <span class="tw-pos-badge" [style.background]="positionColor(offer.offeredPlayerPosition) + '22'" [style.color]="positionColor(offer.offeredPlayerPosition)">{{ offer.offeredPlayerPosition }}</span>
+              <div class="tw-swap-player-info">
+                <span class="tw-swap-player-name">{{ offer.offeredPlayerName }}</span>
+                <span class="tw-swap-player-label">You offer</span>
+              </div>
+              <span class="tw-offer-price">£{{ offer.offeredPlayerPrice }}M</span>
+            </div>
+            <div class="tw-swap-arrow">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round"><path d="M16 3l4 4-4 4"/><path d="M20 7H4"/><path d="M8 21l-4-4 4-4"/><path d="M4 17h16"/></svg>
+            </div>
+            <div class="tw-swap-player">
+              <span class="tw-pos-badge" [style.background]="positionColor(offer.requestedPlayerPosition) + '22'" [style.color]="positionColor(offer.requestedPlayerPosition)">{{ offer.requestedPlayerPosition }}</span>
+              <div class="tw-swap-player-info">
+                <span class="tw-swap-player-name">{{ offer.requestedPlayerName }}</span>
+                <span class="tw-swap-player-label">You want</span>
+              </div>
+              <span class="tw-offer-price">£{{ offer.requestedPlayerPrice }}M</span>
+            </div>
+          </div>
+          <div class="tw-offer-card-footer">
+            <span class="tw-offer-time">{{ formatDate(offer.createdAt) }}</span>
+            <button *ngIf="offer.status === 'PENDING'" class="tw-cancel-btn" [disabled]="cancellingId === offer.id" (click)="cancelOffer(offer)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+              Cancel
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

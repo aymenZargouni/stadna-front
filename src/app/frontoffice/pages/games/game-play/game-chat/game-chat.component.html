@@ -1,0 +1,430 @@
+<div class="cw" (click)="closeContextMenu(); closeReactionPicker()">
+
+  <!-- Hidden file input -->
+  <input #fileInput type="file" accept="image/*" class="hidden" (change)="onFileSelected($event)">
+
+  <!-- ═══════════════════════ TOAST STACK ══════════════════════════ -->
+  <div class="toast-stack">
+    <div *ngFor="let toast of toasts" class="toast" [class.toast-out]="toast.dismissing" (click)="openFromToast(toast.id)">
+      <div class="toast-av" [style.background]="getAvatarColor(toast.username)">{{ toast.initials }}</div>
+      <div class="toast-body">
+        <div class="toast-top">
+          <span class="toast-name">{{ toast.username }}</span>
+          <span class="toast-badge">Chat</span>
+        </div>
+        <div class="toast-preview">
+          <svg *ngIf="toast.hasImage" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          <svg *ngIf="toast.hasAudio && !toast.hasImage" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+          {{ toast.preview || (toast.hasAudio ? 'Voice message' : toast.hasImage ? 'Image' : '') }}
+        </div>
+      </div>
+      <button class="toast-x" (click)="$event.stopPropagation(); startDismiss(toast.id)">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ RING NOTIFICATION ══════════════════════════ -->
+  <div *ngIf="callState === 'ringing'" class="ring-notif">
+    <div class="rn-ripple rn-r1"></div>
+    <div class="rn-ripple rn-r2"></div>
+    <div class="rn-ripple rn-r3"></div>
+    <div class="rn-avatar" [style.background]="getAvatarColor(incomingCaller)">{{ getInitials(incomingCaller) }}</div>
+    <div class="rn-info">
+      <div class="rn-caller">{{ incomingCaller }}</div>
+      <div class="rn-label">
+        <span class="rn-dot"></span>
+        {{ isAudioOnly ? 'Inviting you to an audio call' : 'Inviting you to a video call' }}
+      </div>
+    </div>
+    <svg class="rn-countdown-svg" viewBox="0 0 56 56">
+      <circle cx="28" cy="28" r="24" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="3"/>
+      <circle cx="28" cy="28" r="24" fill="none" stroke="#10b981" stroke-width="3"
+        stroke-linecap="round" stroke-dasharray="150.8"
+        [attr.stroke-dashoffset]="150.8 * (1 - ringCountdown / 30)"
+        style="transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset 1s linear"/>
+      <text x="28" y="33" text-anchor="middle" font-size="13" font-weight="800" fill="#10b981">{{ ringCountdown }}</text>
+    </svg>
+    <div *ngIf="ringError" class="rn-error">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <span>{{ ringError }}</span>
+    </div>
+    <div class="rn-actions">
+      <button class="rn-dismiss" (click)="dismissRing()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07C9.44 16.29 7.72 14.57 6.07 12.72a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 5.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L9.09 9.91"/><line x1="23" y1="1" x2="1" y2="23"/></svg>
+        <span>Dismiss</span>
+      </button>
+      <!-- Video join (default) -->
+      <button *ngIf="!ringError && !isAudioOnly" class="rn-join" (click)="joinCall(false)" [disabled]="joiningInProgress">
+        <svg *ngIf="!joiningInProgress" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+        <svg *ngIf="joiningInProgress" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="spin"><circle cx="12" cy="12" r="10" stroke-opacity=".25"/><path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"/></svg>
+        <span>{{ joiningInProgress ? 'Joining…' : 'Join' }}</span>
+      </button>
+      <!-- Audio-only join (fallback when caller is audio-only, or as secondary option) -->
+      <button *ngIf="!ringError && !isAudioOnly" class="rn-join-audio" (click)="joinCall(true)" [disabled]="joiningInProgress" title="Join with audio only (use this if camera is busy)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+        <span>Audio only</span>
+      </button>
+      <!-- Audio-only call from caller -->
+      <button *ngIf="!ringError && isAudioOnly" class="rn-join" (click)="joinCall(true)" [disabled]="joiningInProgress">
+        <svg *ngIf="!joiningInProgress" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+        <svg *ngIf="joiningInProgress" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="spin"><circle cx="12" cy="12" r="10" stroke-opacity=".25"/><path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"/></svg>
+        <span>{{ joiningInProgress ? 'Joining…' : 'Join' }}</span>
+      </button>
+      <button *ngIf="ringError" class="rn-retry" (click)="retryJoin()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        <span>Retry</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ VIDEO CALL OVERLAY ══════════════════════════ -->
+  <div *ngIf="callState === 'outgoing' || callState === 'connecting' || callState === 'connected'" class="call-overlay">
+
+    <!-- Audio-only badge -->
+    <div *ngIf="isAudioOnly" class="call-audio-only-badge">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+      Audio only
+    </div>
+
+    <!-- Remote: show video or audio-only placeholder -->
+    <video #remoteVideoEl class="call-remote-video" autoplay playsinline
+      [class.call-hidden]="callState !== 'connected' || (isAudioOnly && !remoteStream)"></video>
+    <div *ngIf="isAudioOnly && callState === 'connected'" class="call-audio-placeholder">
+      <div class="cap-avatar" [style.background]="getAvatarColor(incomingCaller || username)">
+        {{ getInitials(incomingCaller || username) }}
+      </div>
+      <div class="cap-waves">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div class="cap-label">Audio call in progress</div>
+    </div>
+
+    <div *ngIf="callState === 'outgoing'" class="call-connecting">
+      <div class="cc-ring"><div class="cc-inner"></div></div>
+      <div class="cc-label">{{ isAudioOnly ? 'Calling (audio)…' : 'Ringing everyone…' }}</div>
+      <div class="cc-sub">Waiting for a teammate to join the call</div>
+    </div>
+    <div *ngIf="callState === 'connecting'" class="call-connecting">
+      <div class="cc-ring cc-ring-fast"><div class="cc-inner"></div></div>
+      <div class="cc-label">Connecting…</div>
+      <div class="cc-sub">Setting up the secure connection</div>
+    </div>
+
+    <!-- Local video — hidden when audio-only -->
+    <div *ngIf="!isAudioOnly" class="call-local-wrap" [class.call-local-screenshare]="isScreenSharing">
+      <video #localVideoEl class="call-local-video" autoplay muted playsinline [class.cam-off]="isCamOff"></video>
+      <div *ngIf="isCamOff" class="call-cam-placeholder">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M16 16v1a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2m5.66 0H14a2 2 0 0 1 2 2v3.34"/><path d="M14 14l7 4V6l-7 4"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+        <span>Camera off</span>
+      </div>
+      <div *ngIf="isScreenSharing" class="call-screen-badge">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="2" y="3" width="20" height="14" rx="2"/><polyline points="8 21 12 17 16 21"/></svg>Screen
+      </div>
+    </div>
+    <!-- Audio-only local mini-avatar -->
+    <div *ngIf="isAudioOnly" class="call-local-audio">
+      <div class="cla-avatar" [style.background]="getAvatarColor(username)">{{ getInitials(username) }}</div>
+      <span class="cla-label">You</span>
+    </div>
+
+    <div class="call-controls">
+      <button class="cc-btn" [class.cc-active]="isMuted" (click)="toggleMute()" [title]="isMuted ? 'Unmute' : 'Mute'">
+        <svg *ngIf="!isMuted" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        <svg *ngIf="isMuted" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="1" y1="1" x2="23" y2="23"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"/><path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+      </button>
+      <!-- Camera toggle hidden in audio-only mode -->
+      <button *ngIf="!isAudioOnly" class="cc-btn" [class.cc-active]="isCamOff" (click)="toggleCamera()">
+        <svg *ngIf="!isCamOff" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+        <svg *ngIf="isCamOff" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 16v1a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2m5.66 0H14a2 2 0 0 1 2 2v3.34l1 1L23 7v10"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+      </button>
+      <!-- Screen share hidden in audio-only mode -->
+      <button *ngIf="!isAudioOnly" class="cc-btn" [class.cc-screen-on]="isScreenSharing" (click)="toggleScreenShare()" title="Share screen">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="3" width="20" height="14" rx="2"/><polyline points="8 21 12 17 16 21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+      </button>
+      <button class="cc-end" (click)="endCall()" title="End call">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07C9.44 16.29 7.72 14.57 6.07 12.72a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 5.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L9.09 9.91"/><line x1="23" y1="1" x2="1" y2="23"/></svg>
+      </button>
+    </div>
+    <div *ngIf="callError" class="call-error">{{ callError }}</div>
+  </div>
+
+  <!-- ═══════════════════════ CONTEXT MENU ══════════════════════════ -->
+  <div *ngIf="contextMsgId !== null" class="ctx-menu"
+    [style.left.px]="contextX" [style.top.px]="contextY"
+    (click)="$event.stopPropagation()">
+    <ng-container *ngFor="let msg of messages">
+      <ng-container *ngIf="msg.id === contextMsgId">
+        <button class="ctx-item" (click)="copyMessage(msg)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Copy text
+        </button>
+        <button class="ctx-item" (click)="openReactionPicker(msg.id, $event)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+          React
+        </button>
+        <ng-container *ngIf="isOwn(msg) && !msg.deleted">
+          <button class="ctx-item" (click)="startEdit(msg)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            Edit
+          </button>
+          <button class="ctx-item ctx-danger" (click)="requestDelete(msg)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+            Delete for everyone
+          </button>
+        </ng-container>
+        <button *ngIf="!isOwn(msg)" class="ctx-item ctx-danger" (click)="deleteForMe(msg)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+          Remove for me
+        </button>
+      </ng-container>
+    </ng-container>
+  </div>
+
+  <!-- ═══════════════════════ REACTION PICKER ══════════════════════════ -->
+  <div *ngIf="reactionPickerMsgId !== null" class="reaction-picker" (click)="$event.stopPropagation()">
+    <ng-container *ngFor="let msg of messages">
+      <ng-container *ngIf="msg.id === reactionPickerMsgId">
+        <button *ngFor="let e of reactionEmojis" class="rp-emoji" (click)="addReaction(msg, e)">{{ e }}</button>
+      </ng-container>
+    </ng-container>
+  </div>
+
+  <!-- ═══════════════════════ DELETE CONFIRM ══════════════════════════ -->
+  <div *ngIf="deleteConfirmMsgId !== null" class="del-confirm-overlay" (click)="cancelDelete()">
+    <div class="del-confirm-box" (click)="$event.stopPropagation()">
+      <div class="del-confirm-icon">🗑️</div>
+      <div class="del-confirm-title">Delete message?</div>
+      <div class="del-confirm-sub">This will be removed for everyone in the chat.</div>
+      <div class="del-confirm-btns">
+        <button class="del-btn-cancel" (click)="cancelDelete()">Cancel</button>
+        <ng-container *ngFor="let msg of messages">
+          <button *ngIf="msg.id === deleteConfirmMsgId" class="del-btn-ok" (click)="confirmDelete(msg)">Delete</button>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ FAB BUTTON ══════════════════════════ -->
+  <button class="chat-fab" (click)="toggleChat()" [class.chat-fab-open]="isOpen" title="Game Chat">
+    <svg *ngIf="!isOpen" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    <svg *ngIf="isOpen" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    <span *ngIf="unreadCount > 0 && !isOpen" class="chat-badge">{{ unreadCount > 99 ? '99+' : unreadCount }}</span>
+  </button>
+
+  <!-- ═══════════════════════ CHAT PANEL ══════════════════════════ -->
+  <div class="chat-panel" [class.chat-panel-open]="isOpen">
+
+    <!-- Header -->
+    <div class="cp-header">
+      <div class="cp-header-left">
+        <div class="cp-status-dot"></div>
+        <div>
+          <div class="cp-title">Game Chat</div>
+          <div class="cp-subtitle">{{ messages.length }} message{{ messages.length !== 1 ? 's' : '' }}</div>
+        </div>
+      </div>
+      <div class="cp-header-right">
+        <button class="hdr-btn hdr-call" (click)="startCall(false)" [disabled]="callState !== 'idle'" title="Start video call">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+        </button>
+        <button class="hdr-btn hdr-call-audio" (click)="startCall(true)" [disabled]="callState !== 'idle'" title="Start audio call (no camera needed)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+        </button>
+        <button class="hdr-btn" [class.hdr-btn-off]="!notificationsEnabled" (click)="toggleNotifications()">
+          <svg *ngIf="notificationsEnabled" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <svg *ngIf="!notificationsEnabled" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="1" y1="1" x2="23" y2="23"/><path d="M17 17H3s3-2 3-9a6 6 0 0 1 .65-2.74M10.68 6A2 2 0 0 1 12 2a2 2 0 0 1 2 2 7.75 7.75 0 0 1 1 3.5"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Lightbox -->
+    <div *ngIf="lightboxUrl" class="lightbox" (click)="closeLightbox()">
+      <button class="lb-close" (click)="closeLightbox()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+      <img [src]="lightboxUrl" class="lb-img" (click)="$event.stopPropagation()" alt="">
+    </div>
+
+    <!-- Messages -->
+    <div class="cp-messages">
+      <div *ngIf="messages.length === 0" class="cp-empty">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" style="opacity:.25"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <p>No messages yet.<br>Be the first to kick things off!</p>
+      </div>
+
+      <ng-container *ngFor="let msg of messages; let i = index">
+
+        <!-- Deleted message -->
+        <div *ngIf="msg.deleted" class="msg-row" [class.msg-row-own]="isOwn(msg)">
+          <div *ngIf="!isOwn(msg) && isGroupStart(i)" class="msg-av" [style.background]="getAvatarColor(msg.username)">{{ getInitials(msg.username) }}</div>
+          <div *ngIf="!isOwn(msg) && !isGroupStart(i)" class="msg-av-gap"></div>
+          <div class="msg-deleted">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+            Message deleted
+          </div>
+        </div>
+
+        <!-- Normal message -->
+        <div *ngIf="!msg.deleted" class="msg-row"
+          [class.msg-row-own]="isOwn(msg)"
+          [class.msg-row-group-start]="isGroupStart(i)"
+          (contextmenu)="openContextMenu($event, msg)">
+
+          <div *ngIf="!isOwn(msg) && isGroupStart(i)" class="msg-av"
+            [style.background]="getAvatarColor(msg.username)" [title]="msg.username">
+            {{ getInitials(msg.username) }}
+          </div>
+          <div *ngIf="!isOwn(msg) && !isGroupStart(i)" class="msg-av-gap"></div>
+
+          <div class="msg-bubble-col" [class.msg-bubble-col-own]="isOwn(msg)">
+            <div *ngIf="!isOwn(msg) && isGroupStart(i)" class="msg-name" [style.color]="getAvatarColor(msg.username)">{{ msg.username }}</div>
+
+            <!-- EDIT MODE -->
+            <div *ngIf="editingMsgId === msg.id" class="msg-edit-row">
+              <input class="msg-edit-input" [(ngModel)]="editContent" (keydown)="onEditKeydown($event, msg)" maxlength="500" autocomplete="off">
+              <button class="msg-edit-ok" (click)="confirmEdit(msg)" title="Save">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+              <button class="msg-edit-cancel" (click)="cancelEdit()" title="Cancel">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+              </button>
+              <div *ngIf="editError" class="msg-edit-err">{{ editError }}</div>
+            </div>
+
+            <!-- NORMAL BUBBLE -->
+            <div *ngIf="editingMsgId !== msg.id" class="msg-bubble-wrap">
+              <div class="msg-bubble"
+                [class.msg-bubble-own]="isOwn(msg)"
+                [class.msg-bubble-tail]="isGroupEnd(i)">
+
+                <!-- Quick react button on hover -->
+                <button class="msg-react-btn" [class.msg-react-btn-own]="isOwn(msg)"
+                  (click)="openReactionPicker(msg.id, $event)" title="React">
+                  😊
+                </button>
+
+                <!-- Three-dot menu -->
+                <div class="msg-actions" [class.msg-actions-own]="isOwn(msg)">
+                  <button class="msg-action-btn" (click)="openContextMenu($event, msg)" title="More">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+                  </button>
+                </div>
+
+                <!-- Image -->
+                <img *ngIf="msg.imageUrl && msg.type === 'image'" [src]="msg.imageUrl" class="msg-img" (click)="openLightbox(msg.imageUrl!)" alt="">
+
+                <!-- Audio / Voice message -->
+                <div *ngIf="msg.type === 'audio' && msg.imageUrl" class="msg-audio">
+                  <svg class="msg-audio-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+                  <audio class="msg-audio-player" controls [src]="msg.imageUrl" preload="none"></audio>
+                </div>
+
+                <!-- Text -->
+                <span *ngIf="msg.content && msg.type !== 'audio'">{{ msg.content }}</span>
+
+                <!-- Meta row: time + edited + seen -->
+                <div class="msg-meta-row" [class.msg-meta-own]="isOwn(msg)">
+                  <span *ngIf="msg.editedAt" class="msg-edited">edited</span>
+                  <span class="msg-time">{{ formatTime(msg.sentAt) }}</span>
+                  <!-- Seen indicators for own messages -->
+                  <span *ngIf="isOwn(msg) && isLastOwnMsg(i)" class="msg-status">
+                    <!-- Single check = sent -->
+                    <svg *ngIf="!isMsgSeen(msg)" class="msg-tick" width="14" height="10" viewBox="0 0 18 12" fill="none">
+                      <path d="M1 6l4 4L14 1" stroke="rgba(110,231,183,0.5)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <!-- Double check = seen -->
+                    <svg *ngIf="isMsgSeen(msg)" class="msg-tick msg-tick-seen" width="18" height="10" viewBox="0 0 22 12" fill="none">
+                      <path d="M1 6l4 4L14 1" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                      <path d="M5 6l4 4L18 1" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </span>
+                </div>
+              </div>
+
+              <!-- Reactions row -->
+              <div *ngIf="parseReactions(msg.reactions).length > 0" class="msg-reactions" [class.msg-reactions-own]="isOwn(msg)">
+                <button *ngFor="let r of parseReactions(msg.reactions)"
+                  class="msg-reaction" [class.msg-reaction-mine]="r.hasMe"
+                  (click)="addReaction(msg, r.emoji)">
+                  {{ r.emoji }} <span class="mr-count">{{ r.count }}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </ng-container>
+
+      <!-- Typing indicator -->
+      <div *ngIf="typingUsers.length > 0" class="typing-row">
+        <div class="typing-av"></div>
+        <div class="typing-bubble">
+          <div class="typing-dots"><span></span><span></span><span></span></div>
+          <span class="typing-label">{{ typingLabel }}</span>
+        </div>
+      </div>
+
+      <div #messagesEnd></div>
+    </div>
+
+    <!-- Image preview bar -->
+    <div *ngIf="imagePreview" class="cp-preview">
+      <div class="cp-preview-inner">
+        <img [src]="imagePreview" class="cp-preview-thumb" alt="">
+        <div class="cp-preview-info">
+          <span class="cp-preview-name">{{ selectedFile?.name }}</span>
+          <span class="cp-preview-size">{{ ((selectedFile?.size ?? 0) / 1024).toFixed(0) }} KB</span>
+        </div>
+        <button class="cp-preview-rm" (click)="removeAttachment()">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Voice recording bar -->
+    <div *ngIf="isRecording" class="cp-recording">
+      <div class="rec-pulse"></div>
+      <span class="rec-time">{{ recordingDuration }}</span>
+      <span class="rec-label">Recording…</span>
+      <button class="rec-cancel" (click)="cancelRecording()" title="Cancel">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+      <button class="rec-send" (click)="stopRecording()" title="Send voice message">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+
+    <!-- Upload error -->
+    <div *ngIf="uploadError" class="cp-error">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/></svg>
+      {{ uploadError }}
+    </div>
+
+    <!-- Input bar -->
+    <div class="cp-input-bar" *ngIf="!isRecording">
+      <button class="inp-btn" (click)="triggerFileInput()" [disabled]="sending || uploading" title="Attach image">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+      </button>
+      <!-- Voice record button -->
+      <button class="inp-btn inp-mic" (click)="startRecording()" [disabled]="sending || uploading || !!selectedFile" title="Voice message">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+      </button>
+      <input class="cp-input" type="text"
+        [placeholder]="selectedFile ? 'Add a caption…' : 'Message…'"
+        [(ngModel)]="newMessage"
+        (input)="onInputChange()"
+        (keydown)="onKeydown($event)"
+        [disabled]="sending || uploading"
+        maxlength="500" autocomplete="off">
+      <button class="inp-send" (click)="send()" [disabled]="!canSend()">
+        <svg *ngIf="uploading || sending" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="spin">
+          <circle cx="12" cy="12" r="10" stroke-opacity=".25"/>
+          <path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"/>
+        </svg>
+        <svg *ngIf="!uploading && !sending" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+
+  </div>
+</div>

@@ -1,0 +1,434 @@
+<div class="gt-wrap">
+
+  <!-- ── Header ───────────────────────────────────────────────────────────── -->
+  <div class="gt-header">
+    <div class="gt-header-left">
+      <div class="gt-header-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M3 13.5C3 8.806 6.806 5 11.5 5s8.5 3.806 8.5 8.5M11.5 5V3m-7.07 3.93L3.22 5.72M19.78 5.72l-1.21 1.21M3 13.5h2m13 0h2m-9 6v2M8.5 19.2l-1.4 1.4m8.8-1.4 1.4 1.4" />
+          <circle cx="11.5" cy="13.5" r="3" stroke-width="1.8"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="gt-title">Games Analytics</h1>
+        <p class="gt-subtitle">
+          Live statistics &amp; performance metrics across all game modules
+          <span *ngIf="lastRefreshed" class="gt-refresh-time">· Refreshed {{ lastRefreshed }}</span>
+        </p>
+      </div>
+    </div>
+    <button class="gt-refresh-btn" (click)="load()" [disabled]="loading">
+      <svg class="gt-spin-icon" [class.spinning]="loading" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round"
+          d="M4 4v5h5M20 20v-5h-5M4 9a9 9 0 0 1 15.78-3.78M20 15a9 9 0 0 1-15.78 3.78"/>
+      </svg>
+      <span>{{ loading ? 'Loading…' : 'Refresh' }}</span>
+    </button>
+  </div>
+
+  <!-- ── Error ─────────────────────────────────────────────────────────────── -->
+  <div *ngIf="error" class="gt-error-banner">
+    <svg viewBox="0 0 20 20" fill="currentColor" class="gt-err-icon">
+      <path fill-rule="evenodd" clip-rule="evenodd"
+        d="M18 10A8 8 0 1 1 2 10a8 8 0 0 1 16 0zm-7-4a1 1 0 1 0-2 0v4a1 1 0 0 0 2 0V6zm0 8a1 1 0 1 0-2 0 1 1 0 0 0 2 0z"/>
+    </svg>
+    {{ error }}
+  </div>
+
+  <!-- ── Loading skeleton ─────────────────────────────────────────────────── -->
+  <div *ngIf="loading" class="gt-skeleton-grid">
+    <div *ngFor="let i of [1,2,3,4,5,6]" class="gt-skeleton-card"></div>
+  </div>
+
+  <ng-container *ngIf="!loading && !error">
+
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <!--  ROW 1 — KPI CARDS                                                   -->
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <div class="gt-kpi-grid">
+
+      <div class="gt-kpi-card kpi-cyan">
+        <div class="gt-kpi-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M11 4a2 2 0 1 1 4 0v1a1 1 0 0 0 1 1h3a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1a2 2 0 1 0 0 4h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1v-1a2 2 0 1 0-4 0v1a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-3a1 1 0 0 0-1-1H4a2 2 0 1 1 0-4h1a1 1 0 0 0 1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 0 1-1V4z"/>
+          </svg>
+        </div>
+        <div class="gt-kpi-body">
+          <span class="gt-kpi-value">{{ kpi.totalGames }}</span>
+          <span class="gt-kpi-label">Total Games</span>
+        </div>
+        <div class="gt-kpi-pill kpi-pill-cyan">{{ kpi.activeGames }} active</div>
+      </div>
+
+      <div class="gt-kpi-card kpi-green">
+        <div class="gt-kpi-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="9"/>
+            <path stroke-linecap="round" d="M12 7v5l3 3"/>
+          </svg>
+        </div>
+        <div class="gt-kpi-body">
+          <span class="gt-kpi-value">{{ kpi.activeGames }}</span>
+          <span class="gt-kpi-label">Active Games</span>
+        </div>
+        <div class="gt-kpi-pill kpi-pill-green">Live now</div>
+      </div>
+
+      <div class="gt-kpi-card kpi-violet">
+        <div class="gt-kpi-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2z"/>
+          </svg>
+        </div>
+        <div class="gt-kpi-body">
+          <span class="gt-kpi-value">{{ kpi.upcomingGames }}</span>
+          <span class="gt-kpi-label">Upcoming</span>
+        </div>
+        <div class="gt-kpi-pill kpi-pill-violet">Scheduled</div>
+      </div>
+
+      <div class="gt-kpi-card kpi-slate">
+        <div class="gt-kpi-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M9 12l2 2 4-4m6 2a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/>
+          </svg>
+        </div>
+        <div class="gt-kpi-body">
+          <span class="gt-kpi-value">{{ kpi.finishedGames }}</span>
+          <span class="gt-kpi-label">Finished</span>
+        </div>
+        <div class="gt-kpi-pill kpi-pill-slate">Completed</div>
+      </div>
+
+      <div class="gt-kpi-card kpi-amber">
+        <div class="gt-kpi-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M17 20h5v-2a3 3 0 0 0-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 0 1 5.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 0 1 9.288 0M15 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/>
+          </svg>
+        </div>
+        <div class="gt-kpi-body">
+          <span class="gt-kpi-value">{{ kpi.totalTeams }}</span>
+          <span class="gt-kpi-label">Fantasy Teams</span>
+        </div>
+        <div class="gt-kpi-pill kpi-pill-amber">{{ kpi.avgTeamsPerGame }} avg/game</div>
+      </div>
+
+      <div class="gt-kpi-card kpi-rose">
+        <div class="gt-kpi-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M7 16V4m0 0L3 8m4-4 4 4M17 8v12m0 0 4-4m-4 4-4-4"/>
+          </svg>
+        </div>
+        <div class="gt-kpi-body">
+          <span class="gt-kpi-value">{{ kpi.totalTrades }}</span>
+          <span class="gt-kpi-label">Trade Offers</span>
+        </div>
+        <div class="gt-kpi-pill kpi-pill-rose">{{ kpi.tradeAcceptRate }}% accepted</div>
+      </div>
+
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <!--  ROW 2 — CHARTS                                                      -->
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <div class="gt-charts-row">
+
+      <!-- Teams per game horizontal bar chart -->
+      <div class="gt-card gt-bar-card">
+        <div class="gt-card-header">
+          <h2 class="gt-card-title">Teams per Game</h2>
+          <span class="gt-card-badge">{{ games.length }} games</span>
+        </div>
+        <div *ngIf="teamsPerGameBars.length === 0" class="gt-empty">No games yet</div>
+        <div class="gt-bar-list">
+          <div *ngFor="let bar of teamsPerGameBars" class="gt-bar-row">
+            <div class="gt-bar-label" [title]="bar.label">{{ bar.label }}</div>
+            <div class="gt-bar-track">
+              <div class="gt-bar-fill"
+                   [style.width.%]="bar.pct"
+                   [style.background]="bar.color">
+              </div>
+            </div>
+            <div class="gt-bar-value" [style.color]="bar.color">{{ bar.value }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Status Donut -->
+      <div class="gt-card gt-donut-card">
+        <div class="gt-card-header">
+          <h2 class="gt-card-title">Game Status</h2>
+          <span class="gt-card-badge">{{ kpi.totalGames }} total</span>
+        </div>
+        <div *ngIf="kpi.totalGames === 0" class="gt-empty">No data</div>
+        <ng-container *ngIf="kpi.totalGames > 0">
+          <div class="gt-donut-wrap">
+            <svg viewBox="0 0 120 120" class="gt-donut-svg">
+              <circle cx="60" cy="60" r="45" fill="none" stroke="#1e293b" stroke-width="12"/>
+              <circle *ngFor="let s of gameStatusSlices"
+                cx="60" cy="60" r="45" fill="none"
+                [attr.stroke]="s.color"
+                stroke-width="12"
+                stroke-linecap="butt"
+                [attr.stroke-dasharray]="s.dashArray"
+                [attr.stroke-dashoffset]="s.dashOffset"
+                class="gt-donut-seg"/>
+              <text x="60" y="55" class="gt-donut-center-num" text-anchor="middle">{{ kpi.totalGames }}</text>
+              <text x="60" y="69" class="gt-donut-center-lbl" text-anchor="middle">Games</text>
+            </svg>
+          </div>
+          <div class="gt-legend">
+            <div *ngFor="let s of gameStatusSlices" class="gt-legend-row">
+              <span class="gt-legend-dot" [style.background]="s.color"></span>
+              <span class="gt-legend-label">{{ s.label }}</span>
+              <span class="gt-legend-count">{{ s.count }}</span>
+              <span class="gt-legend-pct">{{ s.pct }}%</span>
+            </div>
+          </div>
+        </ng-container>
+      </div>
+
+      <!-- Trade Status Donut -->
+      <div class="gt-card gt-donut-card">
+        <div class="gt-card-header">
+          <h2 class="gt-card-title">Trade Activity</h2>
+          <span class="gt-card-badge">{{ kpi.totalTrades }} offers</span>
+        </div>
+        <div *ngIf="kpi.totalTrades === 0" class="gt-empty">No trades yet</div>
+        <ng-container *ngIf="kpi.totalTrades > 0">
+          <div class="gt-donut-wrap">
+            <svg viewBox="0 0 120 120" class="gt-donut-svg">
+              <circle cx="60" cy="60" r="45" fill="none" stroke="#1e293b" stroke-width="12"/>
+              <circle *ngFor="let s of tradeStatusSlices"
+                cx="60" cy="60" r="45" fill="none"
+                [attr.stroke]="s.color"
+                stroke-width="12"
+                stroke-linecap="butt"
+                [attr.stroke-dasharray]="s.dashArray"
+                [attr.stroke-dashoffset]="s.dashOffset"
+                class="gt-donut-seg"/>
+              <text x="60" y="55" class="gt-donut-center-num" text-anchor="middle">{{ kpi.tradeAcceptRate }}%</text>
+              <text x="60" y="69" class="gt-donut-center-lbl" text-anchor="middle">Accepted</text>
+            </svg>
+          </div>
+          <div class="gt-legend">
+            <div *ngFor="let s of tradeStatusSlices" class="gt-legend-row">
+              <span class="gt-legend-dot" [style.background]="s.color"></span>
+              <span class="gt-legend-label">{{ s.label }}</span>
+              <span class="gt-legend-count">{{ s.count }}</span>
+              <span class="gt-legend-pct">{{ s.pct }}%</span>
+            </div>
+          </div>
+        </ng-container>
+      </div>
+
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <!--  ROW 3 — LEADERBOARD + BUDGET                                        -->
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <div class="gt-tables-row">
+
+      <!-- Points Leaderboard -->
+      <div class="gt-card gt-table-card">
+        <div class="gt-card-header">
+          <h2 class="gt-card-title">
+            <svg viewBox="0 0 20 20" fill="currentColor" class="gt-card-icon-sm">
+              <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 0 0 .95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 0 0-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 0 0-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 0 0-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 0 0 .951-.69l1.07-3.292z"/>
+            </svg>
+            Top Teams by Points
+          </h2>
+          <span class="gt-card-badge">Top {{ leaderboard.length }}</span>
+        </div>
+        <div *ngIf="leaderboard.length === 0" class="gt-empty">No teams yet</div>
+        <div class="gt-lb-list" *ngIf="leaderboard.length > 0">
+          <div *ngFor="let row of leaderboard" class="gt-lb-row">
+            <div class="gt-lb-rank"
+                 [class.gt-lb-gold]="row.rank === 1"
+                 [class.gt-lb-silver]="row.rank === 2"
+                 [class.gt-lb-bronze]="row.rank === 3">
+              {{ row.rank }}
+            </div>
+            <div class="gt-lb-info">
+              <div class="gt-lb-team">{{ row.teamName }}</div>
+              <div class="gt-lb-meta">{{ row.username }} · {{ row.gameName }}</div>
+              <div class="gt-lb-bar-track">
+                <div class="gt-lb-bar-fill"
+                     [style.width.%]="row.pointsPct"
+                     [style.background]="row.color">
+                </div>
+              </div>
+            </div>
+            <div class="gt-lb-score" [style.color]="row.color">
+              {{ row.points }}<span class="gt-lb-unit">pts</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Budget Ranking -->
+      <div class="gt-card gt-table-card">
+        <div class="gt-card-header">
+          <h2 class="gt-card-title">
+            <svg viewBox="0 0 20 20" fill="currentColor" class="gt-card-icon-sm">
+              <path d="M4 4a2 2 0 0 0-2 2v1h16V6a2 2 0 0 0-2-2H4z"/>
+              <path fill-rule="evenodd" clip-rule="evenodd"
+                d="M18 9H2v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM4 13a1 1 0 0 1 1-1h1a1 1 0 1 1 0 2H5a1 1 0 0 1-1-1zm5-1a1 1 0 0 0 0 2h1a1 1 0 1 0 0-2H9z"/>
+            </svg>
+            Budget Remaining
+          </h2>
+          <span class="gt-card-badge">Top {{ budgetTable.length }}</span>
+        </div>
+        <div *ngIf="budgetTable.length === 0" class="gt-empty">No teams yet</div>
+        <div class="gt-lb-list" *ngIf="budgetTable.length > 0">
+          <div *ngFor="let row of budgetTable" class="gt-lb-row">
+            <div class="gt-lb-rank">{{ row.rank }}</div>
+            <div class="gt-lb-info">
+              <div class="gt-lb-team">{{ row.teamName }}</div>
+              <div class="gt-lb-meta">{{ row.username }} · {{ row.gameName }}</div>
+              <div class="gt-lb-bar-track">
+                <div class="gt-lb-bar-fill"
+                     [style.width.%]="row.budgetPct"
+                     [style.background]="row.color">
+                </div>
+              </div>
+            </div>
+            <div class="gt-lb-score" [style.color]="row.color">
+              {{ row.budget }}M<span class="gt-lb-unit">left</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <!--  ROW 4 — TRADE METRICS                                               -->
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <div class="gt-section-header">
+      <h2 class="gt-section-title">Trade Breakdown</h2>
+    </div>
+    <div class="gt-trade-metrics">
+      <div class="gt-metric-card">
+        <div class="gt-metric-num" style="color:#fbbf24">{{ countTrades('PENDING') }}</div>
+        <div class="gt-metric-lbl">Pending</div>
+        <div class="gt-metric-bar-track">
+          <div class="gt-metric-bar-fill"
+               [style.width.%]="kpi.totalTrades > 0 ? countTrades('PENDING') / kpi.totalTrades * 100 : 0"
+               style="background:#fbbf24"></div>
+        </div>
+      </div>
+      <div class="gt-metric-card">
+        <div class="gt-metric-num" style="color:#34d399">{{ kpi.acceptedTrades }}</div>
+        <div class="gt-metric-lbl">Accepted</div>
+        <div class="gt-metric-bar-track">
+          <div class="gt-metric-bar-fill"
+               [style.width.%]="kpi.tradeAcceptRate"
+               style="background:#34d399"></div>
+        </div>
+      </div>
+      <div class="gt-metric-card">
+        <div class="gt-metric-num" style="color:#f87171">{{ countTrades('REJECTED') }}</div>
+        <div class="gt-metric-lbl">Rejected</div>
+        <div class="gt-metric-bar-track">
+          <div class="gt-metric-bar-fill"
+               [style.width.%]="kpi.totalTrades > 0 ? countTrades('REJECTED') / kpi.totalTrades * 100 : 0"
+               style="background:#f87171"></div>
+        </div>
+      </div>
+      <div class="gt-metric-card">
+        <div class="gt-metric-num" style="color:#6b7280">{{ countTrades('CANCELLED') }}</div>
+        <div class="gt-metric-lbl">Cancelled</div>
+        <div class="gt-metric-bar-track">
+          <div class="gt-metric-bar-fill"
+               [style.width.%]="kpi.totalTrades > 0 ? countTrades('CANCELLED') / kpi.totalTrades * 100 : 0"
+               style="background:#6b7280"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <!--  ROW 5 — SKILL CHALLENGES                                            -->
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <div class="gt-section-header">
+      <h2 class="gt-section-title">Skill Challenges</h2>
+      <span class="gt-card-badge">{{ challenges.length }} configured</span>
+    </div>
+    <div *ngIf="challengeCards.length === 0" class="gt-empty gt-empty-lg">
+      No skill challenges configured yet.
+    </div>
+    <div class="gt-challenge-grid" *ngIf="challengeCards.length > 0">
+      <div *ngFor="let card of challengeCards" class="gt-challenge-card">
+        <div class="gt-ch-icon-row">
+          <span class="gt-ch-emoji">{{ gameTypeIcon(card.challenge.gameType) }}</span>
+          <span class="gt-ch-type-badge">{{ gameTypeLabel(card.challenge.gameType) }}</span>
+        </div>
+        <div class="gt-ch-name">{{ card.challenge.name }}</div>
+        <div class="gt-ch-desc">{{ card.challenge.description }}</div>
+        <div class="gt-ch-footer">
+          <div class="gt-ch-stat">
+            <span class="gt-ch-stat-lbl">Max Score</span>
+            <span class="gt-ch-stat-val" style="color:#fbbf24">{{ card.challenge.maxScore }}</span>
+          </div>
+          <div class="gt-ch-stat">
+            <span class="gt-ch-stat-lbl">Type</span>
+            <span class="gt-ch-stat-val" style="color:#60a5fa">{{ card.challenge.gameType }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <!--  ROW 6 — FULL GAMES TABLE                                            -->
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <div class="gt-section-header">
+      <h2 class="gt-section-title">All Fantasy Games</h2>
+      <span class="gt-card-badge">{{ games.length }} total</span>
+    </div>
+    <div *ngIf="games.length === 0" class="gt-empty gt-empty-lg">No fantasy games found.</div>
+    <div class="gt-card gt-table-overflow" *ngIf="games.length > 0">
+      <table class="gt-games-table">
+        <thead>
+          <tr>
+            <th>Game</th>
+            <th>Status</th>
+            <th>Budget</th>
+            <th>Teams</th>
+            <th>Trades</th>
+            <th>Accept Rate</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let g of games">
+            <td class="gt-game-name-cell">{{ g.fantasyGameName ?? 'Unnamed' }}</td>
+            <td>
+              <span class="gt-status-badge" [ngClass]="statusBadgeClass(g.status)">{{ g.status }}</span>
+            </td>
+            <td class="gt-num-cell">{{ g.budget ?? 100 }}M</td>
+            <td class="gt-num-cell">{{ teamsForGame(g.id) }}</td>
+            <td class="gt-num-cell">{{ tradesForGame(g.id) }}</td>
+            <td>
+              <div class="gt-rate-wrap">
+                <div class="gt-rate-track">
+                  <div class="gt-rate-fill"
+                       [style.width.%]="tradesForGame(g.id) > 0 ? acceptedForGame(g.id) / tradesForGame(g.id) * 100 : 0">
+                  </div>
+                </div>
+                <span class="gt-rate-num">
+                  {{ tradesForGame(g.id) > 0 ? (acceptedForGame(g.id) / tradesForGame(g.id) * 100 | number:'1.0-0') : 0 }}%
+                </span>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </ng-container>
+</div>

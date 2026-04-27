@@ -51,7 +51,7 @@
     <div *ngIf="!loading && !error && games.length > 0" class="space-y-3">
       <button
         *ngFor="let game of games; let i = index"
-        (click)="play(game.id)"
+        (click)="play(game)"
         class="group relative w-full overflow-hidden rounded-2xl border border-fuchsia-400/15 bg-gradient-to-r from-slate-900 to-slate-950 px-6 py-5 text-left transition-all duration-150 hover:-translate-y-0.5 hover:border-fuchsia-400/35 hover:shadow-lg hover:shadow-fuchsia-900/15"
       >
         <div class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-fuchsia-400/25 to-transparent"></div>
@@ -65,13 +65,13 @@
           <!-- Info -->
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2">
-              <p class="font-semibold text-white">Tournament #{{ game.tournamentId }}</p>
+              <p class="font-semibold text-white">{{ game.fantasyGameName || 'Fantasy Game #' + game.id }}</p>
               <span class="flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300 ring-1 ring-emerald-400/20">
                 <span class="h-1 w-1 rounded-full bg-emerald-400 animate-pulse"></span>
                 Live
               </span>
             </div>
-            <p class="mt-0.5 text-sm text-slate-400">Budget: ${{ game.budget?.toFixed(0) }}M · Fantasy competition</p>
+            <p class="mt-0.5 text-sm text-slate-400">Tournament #{{ game.tournamentId }} · ${{ game.budget?.toFixed(0) }}M budget</p>
           </div>
 
           <!-- Arrow -->
@@ -84,5 +84,72 @@
       </button>
     </div>
 
+  </div>
+</div>
+
+<!-- ===== Team Name Modal ===== -->
+<div
+  *ngIf="showModal"
+  class="fixed inset-0 z-50 flex items-center justify-center p-4"
+  (click)="closeModal()"
+>
+  <!-- Backdrop -->
+  <div class="absolute inset-0 bg-slate-950/80 backdrop-blur-sm"></div>
+
+  <!-- Dialog -->
+  <div
+    class="relative w-full max-w-md overflow-hidden rounded-2xl border border-fuchsia-400/20 bg-gradient-to-br from-slate-900 to-slate-950 p-8 shadow-2xl shadow-fuchsia-900/20"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-fuchsia-400/40 to-transparent"></div>
+
+    <!-- Icon -->
+    <div class="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-fuchsia-500/15 ring-1 ring-fuchsia-400/25">
+      <svg class="h-7 w-7 text-fuchsia-400" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+        <path d="M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 3a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z"/>
+      </svg>
+    </div>
+
+    <h2 class="text-center text-xl font-bold text-white">Name Your Team</h2>
+    <p class="mt-1 text-center text-sm text-slate-400">This name will appear on your squad and dashboard.</p>
+
+    <div class="mt-6">
+      <label class="mb-1.5 block text-xs font-semibold uppercase tracking-widest text-slate-500">Team Name</label>
+      <input
+        [(ngModel)]="teamNameInput"
+        (keydown.enter)="confirmTeamName()"
+        (input)="teamNameError = ''"
+        type="text"
+        placeholder="e.g. Desert Eagles FC"
+        maxlength="40"
+        autofocus
+        class="w-full rounded-xl border px-4 py-3 text-sm font-medium text-white placeholder-slate-600 outline-none transition-colors focus:ring-2"
+        [ngClass]="teamNameError
+          ? 'border-rose-500/50 bg-rose-500/5 focus:border-rose-400 focus:ring-rose-500/20'
+          : 'border-white/10 bg-white/5 focus:border-fuchsia-400/50 focus:ring-fuchsia-500/20'"
+      />
+      <p *ngIf="teamNameError" class="mt-1.5 text-xs text-rose-400">{{ teamNameError }}</p>
+      <p class="mt-1.5 text-right text-xs text-slate-600">{{ teamNameInput.length }}/40</p>
+    </div>
+
+    <div class="mt-6 flex gap-3">
+      <button
+        (click)="closeModal()"
+        class="flex-1 rounded-xl border border-white/10 bg-white/5 py-2.5 text-sm font-semibold text-slate-300 transition-colors hover:bg-white/10"
+      >
+        Cancel
+      </button>
+      <button
+        (click)="confirmTeamName()"
+        [disabled]="joiningLoading"
+        class="flex-1 rounded-xl bg-fuchsia-600 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-fuchsia-500 disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
+      >
+        <svg *ngIf="joiningLoading" class="h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/>
+        </svg>
+        {{ joiningLoading ? 'Joining...' : 'Join Competition' }}
+      </button>
+    </div>
   </div>
 </div>

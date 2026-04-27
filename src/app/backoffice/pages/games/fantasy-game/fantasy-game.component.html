@@ -1,4 +1,6 @@
 <section class="p-6">
+  <app-fantasy-countdown></app-fantasy-countdown>
+
   <div class="flex items-center justify-between mb-6">
     <div>
       <h1 class="text-3xl font-bold text-white">Fantasy Games</h1>
@@ -63,6 +65,7 @@
     <table class="w-full">
       <thead>
         <tr class="border-b border-white/10 bg-slate-900/50">
+          <th class="px-6 py-3 text-left text-sm font-semibold text-slate-200">Name</th>
           <th class="px-6 py-3 text-left text-sm font-semibold text-slate-200">Tournament ID</th>
           <th class="px-6 py-3 text-left text-sm font-semibold text-slate-200">Budget</th>
           <th class="px-6 py-3 text-left text-sm font-semibold text-slate-200">Status</th>
@@ -71,6 +74,7 @@
       </thead>
       <tbody>
         <tr *ngFor="let game of games; let i = index" class="border-b border-white/10 hover:bg-slate-900/50 transition-colors">
+          <td class="px-6 py-4 text-white font-semibold">{{ game.fantasyGameName || '—' }}</td>
           <td class="px-6 py-4 text-slate-200 font-medium">{{ game.tournamentId || 'N/A' }}</td>
           <td class="px-6 py-4 text-slate-400">${{ game.budget?.toFixed(2) || '0.00' }}</td>
           <td class="px-6 py-4">
@@ -83,8 +87,8 @@
             </span>
           </td>
           <td class="px-6 py-4">
-            <div class="flex gap-3">
-              <button 
+            <div class="flex gap-3 items-center">
+              <button
                 (click)="openEditForm(game)"
                 class="text-emerald-400 hover:text-emerald-300 transition-colors text-sm font-medium">
                 Edit
@@ -93,6 +97,61 @@
                 (click)="openDeleteModal(game.id)"
                 class="text-red-400 hover:text-red-300 transition-colors text-sm font-medium">
                 Delete
+              </button>
+              <button
+                *ngIf="game.status !== 'ACTIVE'"
+                (click)="activateGame(game)"
+                class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 px-3 py-1.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25 hover:text-emerald-200 transition-colors">
+                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M5.636 5.636a9 9 0 1 0 12.728 0M12 3v9"/>
+                </svg>
+                Activate
+              </button>
+              <button
+                *ngIf="game.status === 'ACTIVE'"
+                (click)="finishGame(game)"
+                class="inline-flex items-center gap-1.5 rounded-lg bg-slate-500/15 border border-slate-500/30 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:bg-slate-500/25 hover:text-slate-200 transition-colors">
+                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2 9m12-9l2 9M9 21h6"/>
+                </svg>
+                Finish
+              </button>
+              <button
+                (click)="openLeaderboard(game)"
+                class="inline-flex items-center gap-1.5 rounded-lg bg-amber-500/15 border border-amber-500/30 px-3 py-1.5 text-xs font-semibold text-amber-300 hover:bg-amber-500/25 hover:text-amber-200 transition-colors">
+                <svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/>
+                </svg>
+                Leaderboard
+              </button>
+
+              <!-- Notify Users button — visible for any game, shows sent state -->
+              <button
+                (click)="notifyUsers(game)"
+                [disabled]="notifyingId === game.id || notifiedIds.has(game.id)"
+                class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold border transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                [ngClass]="notifiedIds.has(game.id)
+                  ? 'bg-sky-500/10 border-sky-500/20 text-sky-400'
+                  : 'bg-violet-500/15 border-violet-500/30 text-violet-300 hover:bg-violet-500/25 hover:text-violet-200'">
+                <ng-container *ngIf="notifyingId === game.id">
+                  <svg class="h-3.5 w-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"/>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/>
+                  </svg>
+                  Sending…
+                </ng-container>
+                <ng-container *ngIf="notifyingId !== game.id && !notifiedIds.has(game.id)">
+                  <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                  </svg>
+                  Notify Users
+                </ng-container>
+                <ng-container *ngIf="notifiedIds.has(game.id)">
+                  <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path d="M5 13l4 4L19 7"/>
+                  </svg>
+                  Sent
+                </ng-container>
               </button>
             </div>
           </td>
@@ -143,6 +202,15 @@
       
       <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-4">
         <div>
+          <label class="block text-sm font-medium text-slate-300 mb-2">Game Name</label>
+          <input
+            type="text"
+            formControlName="fantasyGameName"
+            class="w-full rounded-lg bg-slate-800/50 border border-white/10 px-4 py-2 text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+            placeholder="Enter game name">
+          <span *ngIf="form.get('fantasyGameName')?.errors?.['required']" class="text-red-400 text-xs mt-1 block">Game name is required</span>
+        </div>
+        <div>
           <label class="block text-sm font-medium text-slate-300 mb-2">Tournament ID</label>
           <input 
             type="number" 
@@ -166,22 +234,33 @@
         </div>
 
         <div>
-          <label class="block text-sm font-medium text-slate-300 mb-2">Status</label>
-          <select 
-            formControlName="status"
-            class="w-full rounded-lg bg-slate-800/50 border border-white/10 px-4 py-2 text-white focus:border-emerald-500 focus:outline-none">
-            <option *ngFor="let status of statuses" [value]="status">{{ status }}</option>
-          </select>
+          <label class="block text-sm font-medium text-slate-300 mb-2">Publish Date</label>
+          <input
+            type="datetime-local"
+            formControlName="publishDate"
+            class="w-full rounded-lg bg-slate-800/50 border border-white/10 px-4 py-2 text-white focus:border-emerald-500 focus:outline-none [color-scheme:dark]"
+          />
+          <p class="text-xs text-slate-500 mt-1">Game becomes <span class="text-emerald-400">ACTIVE</span> when reached</p>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-slate-300 mb-2">Finish Date</label>
+          <input
+            type="datetime-local"
+            formControlName="finishDate"
+            class="w-full rounded-lg bg-slate-800/50 border border-white/10 px-4 py-2 text-white focus:border-emerald-500 focus:outline-none [color-scheme:dark]"
+          />
+          <p class="text-xs text-slate-500 mt-1">Game becomes <span class="text-slate-400">FINISHED</span> when reached</p>
         </div>
 
         <div class="flex gap-3 pt-4">
-          <button 
+          <button
             type="button"
             (click)="closeEditForm()"
             class="flex-1 rounded-lg border border-white/10 px-4 py-2 text-white hover:bg-white/5 transition-colors">
             Cancel
           </button>
-          <button 
+          <button
             type="submit"
             [disabled]="form.invalid"
             class="flex-1 rounded-lg bg-emerald-500 px-4 py-2 text-slate-950 font-medium hover:bg-emerald-400 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
@@ -189,6 +268,93 @@
           </button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Leaderboard Modal -->
+  <div *ngIf="showLeaderboard" class="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50 backdrop-blur-sm">
+    <div class="bg-gradient-to-br from-slate-900 to-slate-950 rounded-xl border border-white/10 max-w-lg w-full shadow-2xl overflow-hidden">
+
+      <!-- Header -->
+      <div class="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-slate-900/60">
+        <div class="flex items-center gap-3">
+          <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-500/15 ring-1 ring-amber-500/30">
+            <svg class="h-5 w-5 text-amber-400" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/>
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-base font-semibold text-white">Leaderboard</h3>
+            <p class="text-xs text-slate-400">{{ leaderboardGame?.fantasyGameName }}</p>
+          </div>
+        </div>
+        <button (click)="closeLeaderboard()" class="text-slate-400 hover:text-slate-200 transition-colors">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Content -->
+      <div class="px-6 py-4 max-h-[60vh] overflow-y-auto">
+
+        <!-- Loading -->
+        <div *ngIf="leaderboardLoading" class="flex flex-col items-center py-10 gap-3">
+          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-amber-400"></div>
+          <p class="text-slate-400 text-sm">Loading rankings…</p>
+        </div>
+
+        <!-- Empty -->
+        <div *ngIf="!leaderboardLoading && leaderboard.length === 0" class="flex flex-col items-center py-10 gap-2">
+          <svg class="h-10 w-10 text-slate-600" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm13 10v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+          <p class="text-slate-400 text-sm">No teams have joined this game yet.</p>
+        </div>
+
+        <!-- Table -->
+        <table *ngIf="!leaderboardLoading && leaderboard.length > 0" class="w-full">
+          <thead>
+            <tr class="border-b border-white/10">
+              <th class="pb-2 text-left text-xs font-semibold text-slate-400 uppercase tracking-wide w-10">#</th>
+              <th class="pb-2 text-left text-xs font-semibold text-slate-400 uppercase tracking-wide">User</th>
+              <th class="pb-2 text-left text-xs font-semibold text-slate-400 uppercase tracking-wide">Team Name</th>
+              <th class="pb-2 text-right text-xs font-semibold text-slate-400 uppercase tracking-wide">Points</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let team of leaderboard; let i = index"
+                class="border-b border-white/5 hover:bg-white/5 transition-colors">
+              <td class="py-3 pr-3">
+                <span *ngIf="i === 0" class="flex h-6 w-6 items-center justify-center rounded-full bg-amber-400/20 text-xs font-bold text-amber-300">1</span>
+                <span *ngIf="i === 1" class="flex h-6 w-6 items-center justify-center rounded-full bg-slate-400/20 text-xs font-bold text-slate-300">2</span>
+                <span *ngIf="i === 2" class="flex h-6 w-6 items-center justify-center rounded-full bg-orange-700/20 text-xs font-bold text-orange-400">3</span>
+                <span *ngIf="i > 2" class="text-sm font-medium text-slate-500">{{ i + 1 }}</span>
+              </td>
+              <td class="py-3 pr-4">
+                <span class="text-sm text-white font-medium">{{ team.username || team.userId || '—' }}</span>
+              </td>
+              <td class="py-3 pr-4">
+                <span class="text-sm text-slate-300">{{ team.teamName || '—' }}</span>
+              </td>
+              <td class="py-3 text-right">
+                <span [ngClass]="{
+                  'text-amber-400 font-bold': i === 0,
+                  'text-slate-300 font-semibold': i > 0
+                }" class="text-sm">{{ team.totalPoints ?? 0 }} pts</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Footer -->
+      <div class="px-6 py-4 border-t border-white/10 bg-slate-900/40 flex items-center justify-between">
+        <span class="text-xs text-slate-500">{{ leaderboard.length }} team{{ leaderboard.length !== 1 ? 's' : '' }} registered</span>
+        <button (click)="closeLeaderboard()" class="rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 transition-colors">
+          Close
+        </button>
+      </div>
     </div>
   </div>
 </section>

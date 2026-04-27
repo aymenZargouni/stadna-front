@@ -1,0 +1,189 @@
+<section class="p-6">
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="text-3xl font-bold text-white">Fantasy Teams</h1>
+      <p class="text-slate-400 mt-1">Manage teams that joined fantasy game competitions</p>
+    </div>
+    <button
+      (click)="openAddModal()"
+      class="rounded-lg bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-slate-950 hover:bg-emerald-400 transition-colors inline-flex items-center gap-2">
+      <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path d="M12 4v16m8-8H4"/>
+      </svg>
+      Add Team
+    </button>
+  </div>
+
+  <!-- Error Modal -->
+  <div *ngIf="showErrorModal" class="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+    <div class="bg-gradient-to-br from-slate-900 to-slate-950 rounded-lg border border-red-500/30 max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-start gap-4">
+        <svg class="h-6 w-6 text-red-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M12 8v4m0 4v.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <div class="flex-1">
+          <h3 class="text-lg font-semibold text-white">{{ errorTitle }}</h3>
+          <p class="text-slate-300 text-sm mt-2">{{ error }}</p>
+        </div>
+        <button (click)="closeErrorModal()" class="text-slate-400 hover:text-slate-200">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="mt-6 flex gap-3">
+        <button (click)="closeErrorModal()" class="flex-1 rounded-lg bg-red-500/20 border border-red-500/30 px-4 py-2 text-red-300 hover:bg-red-500/30 transition-colors font-medium text-sm">Dismiss</button>
+        <button (click)="closeErrorModal(); loadTeams()" class="flex-1 rounded-lg bg-emerald-500 px-4 py-2 text-slate-950 hover:bg-emerald-400 transition-colors font-medium text-sm">Retry</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="text-center py-12">
+    <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-emerald-500 mx-auto"></div>
+    <p class="text-slate-400 mt-4">Loading teams...</p>
+  </div>
+
+  <!-- Table -->
+  <div *ngIf="!loading && teams.length > 0" class="rounded-lg border border-white/10 bg-slate-950/40 overflow-hidden">
+    <table class="w-full">
+      <thead>
+        <tr class="border-b border-white/10 bg-slate-900/50">
+          <th class="px-6 py-3 text-left text-sm font-semibold text-slate-200">Team Name</th>
+          <th class="px-6 py-3 text-left text-sm font-semibold text-slate-200">Fantasy Game</th>
+          <th class="px-6 py-3 text-left text-sm font-semibold text-slate-200">User</th>
+          <th class="px-6 py-3 text-left text-sm font-semibold text-slate-200">Budget</th>
+          <th class="px-6 py-3 text-left text-sm font-semibold text-slate-200">Points</th>
+          <th class="px-6 py-3 text-left text-sm font-semibold text-slate-200">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let team of teams" class="border-b border-white/10 hover:bg-slate-900/50 transition-colors">
+          <td class="px-6 py-4 text-white font-semibold">{{ team.teamName }}</td>
+          <td class="px-6 py-4 text-slate-300">{{ gameNameById(team.fantasyGameId) }}</td>
+          <td class="px-6 py-4">
+            <div class="flex items-center gap-2">
+              <div class="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-500/15 text-xs font-bold text-emerald-300">
+                {{ team.username?.charAt(0)?.toUpperCase() }}
+              </div>
+              <span class="text-slate-300 text-sm">{{ team.username }}</span>
+            </div>
+          </td>
+          <td class="px-6 py-4 text-slate-400">${{ team.remainingBudget?.toFixed(2) || '0.00' }}M</td>
+          <td class="px-6 py-4">
+            <span class="rounded-full bg-sky-500/15 border border-sky-500/30 px-3 py-1 text-xs font-semibold text-sky-300">
+              {{ team.totalPoints || 0 }} pts
+            </span>
+          </td>
+          <td class="px-6 py-4">
+            <div class="flex gap-3 items-center">
+              <button (click)="openEditModal(team)" class="text-emerald-400 hover:text-emerald-300 transition-colors text-sm font-medium">Edit</button>
+              <button (click)="openDeleteModal(team.id)" class="text-red-400 hover:text-red-300 transition-colors text-sm font-medium">Delete</button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Empty -->
+  <div *ngIf="!loading && teams.length === 0" class="rounded-lg border border-white/10 bg-slate-950/40 p-12 text-center">
+    <p class="text-slate-400">No fantasy teams yet. Add one to get started!</p>
+  </div>
+
+  <!-- Add Modal -->
+  <div *ngIf="showAddModal" class="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50 backdrop-blur-sm">
+    <div class="bg-gradient-to-br from-slate-900 to-slate-950 rounded-xl border border-white/10 max-w-md w-full p-6 shadow-2xl">
+      <h2 class="text-xl font-bold text-white mb-5">Add Fantasy Team</h2>
+      <form [formGroup]="addForm" (ngSubmit)="confirmAdd()" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-300 mb-2">Fantasy Game</label>
+          <select
+            formControlName="fantasyGameId"
+            class="w-full rounded-lg bg-slate-800/50 border border-white/10 px-4 py-2 text-white focus:border-emerald-500 focus:outline-none">
+            <option value="" disabled>Select a game</option>
+            <option *ngFor="let game of games" [value]="game.id">{{ game.fantasyGameName || 'Game #' + game.id }}</option>
+          </select>
+          <span *ngIf="addForm.get('fantasyGameId')?.errors?.['required'] && addForm.get('fantasyGameId')?.touched" class="text-red-400 text-xs mt-1 block">Required</span>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-300 mb-2">User ID</label>
+          <input
+            type="number"
+            formControlName="userId"
+            class="w-full rounded-lg bg-slate-800/50 border border-white/10 px-4 py-2 text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+            placeholder="Enter user ID">
+          <span *ngIf="addForm.get('userId')?.errors?.['required'] && addForm.get('userId')?.touched" class="text-red-400 text-xs mt-1 block">Required</span>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-300 mb-2">Team Name</label>
+          <input
+            type="text"
+            formControlName="teamName"
+            class="w-full rounded-lg bg-slate-800/50 border border-white/10 px-4 py-2 text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+            placeholder="e.g. Desert Eagles FC">
+          <span *ngIf="addForm.get('teamName')?.errors?.['required'] && addForm.get('teamName')?.touched" class="text-red-400 text-xs mt-1 block">Required</span>
+        </div>
+        <div class="flex gap-3 pt-2">
+          <button type="button" (click)="closeAddModal()" class="flex-1 rounded-lg border border-white/10 px-4 py-2 text-white hover:bg-white/5 transition-colors">Cancel</button>
+          <button type="submit" [disabled]="addForm.invalid" class="flex-1 rounded-lg bg-emerald-500 px-4 py-2 text-slate-950 font-medium hover:bg-emerald-400 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">Add</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Modal -->
+  <div *ngIf="showEditModal" class="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50 backdrop-blur-sm">
+    <div class="bg-gradient-to-br from-slate-900 to-slate-950 rounded-xl border border-white/10 max-w-md w-full p-6 shadow-2xl">
+      <h2 class="text-xl font-bold text-white mb-5">Edit Fantasy Team</h2>
+      <form [formGroup]="editForm" (ngSubmit)="confirmEdit()" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-300 mb-2">Team Name</label>
+          <input type="text" formControlName="teamName"
+            class="w-full rounded-lg bg-slate-800/50 border border-white/10 px-4 py-2 text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+            placeholder="Team name">
+          <span *ngIf="editForm.get('teamName')?.errors?.['required']" class="text-red-400 text-xs mt-1 block">Required</span>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-300 mb-2">Remaining Budget ($M)</label>
+          <input type="number" step="0.01" formControlName="remainingBudget"
+            class="w-full rounded-lg bg-slate-800/50 border border-white/10 px-4 py-2 text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+            placeholder="0.00">
+          <span *ngIf="editForm.get('remainingBudget')?.errors?.['required']" class="text-red-400 text-xs mt-1 block">Required</span>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-300 mb-2">Total Points</label>
+          <input type="number" formControlName="totalPoints"
+            class="w-full rounded-lg bg-slate-800/50 border border-white/10 px-4 py-2 text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+            placeholder="0">
+          <span *ngIf="editForm.get('totalPoints')?.errors?.['required']" class="text-red-400 text-xs mt-1 block">Required</span>
+        </div>
+        <div class="flex gap-3 pt-2">
+          <button type="button" (click)="closeEditModal()" class="flex-1 rounded-lg border border-white/10 px-4 py-2 text-white hover:bg-white/5 transition-colors">Cancel</button>
+          <button type="submit" [disabled]="editForm.invalid" class="flex-1 rounded-lg bg-emerald-500 px-4 py-2 text-slate-950 font-medium hover:bg-emerald-400 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">Update</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div *ngIf="showDeleteModal" class="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50 backdrop-blur-sm">
+    <div class="bg-gradient-to-br from-slate-900 to-slate-950 rounded-xl border border-white/10 max-w-sm w-full p-6 shadow-2xl">
+      <div class="flex items-center gap-4 mb-4">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-500/15 ring-1 ring-red-500/30">
+          <svg class="h-5 w-5 text-red-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-base font-semibold text-white">Delete Fantasy Team</h3>
+          <p class="text-sm text-slate-400 mt-0.5">This action cannot be undone.</p>
+        </div>
+      </div>
+      <p class="text-sm text-slate-300 mb-6">Are you sure you want to remove this team from the competition?</p>
+      <div class="flex gap-3">
+        <button (click)="closeDeleteModal()" class="flex-1 rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 transition-colors">Cancel</button>
+        <button (click)="confirmDelete()" class="flex-1 rounded-lg bg-red-500 px-4 py-2 text-sm font-semibold text-white hover:bg-red-400 transition-colors">Delete</button>
+      </div>
+    </div>
+  </div>
+
+</section>

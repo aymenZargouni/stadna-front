@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx tsc:*)",
+      "Bash(npx ng:*)",
+      "Bash(taskkill //F //IM python.exe)",
+      "Bash(ffmpeg -version)",
+      "Bash(python -c \"import imageio; print\\(imageio.__version__\\); import imageio.plugins.ffmpeg; print\\('ffmpeg plugin ok'\\)\")",
+      "Bash(python -c ':*)",
+      "Read(//c/Users/Mohamed Amine/Desktop/pidev/flask-var-service/modules/**)",
+      "Read(//c/Users/Mohamed Amine/Desktop/pidev/flask-var-service/**)",
+      "Read(//c/Users/Mohamed Amine/Desktop/pidev/flask-var-service/tasks/**)"
+    ],
+    "additionalDirectories": [
+      "c:\\Users\\Mohamed Amine\\Desktop\\pidev\\backend\\stadna-backend",
+      "c:\\Users\\Mohamed Amine\\Desktop\\pidev\\flask-var-service\\modules",
+      "c:\\Users\\Mohamed Amine\\Desktop\\pidev\\flask-var-service\\tasks",
+      "c:\\Users\\Mohamed Amine\\Desktop\\pidev\\flask-var-service\\api",
+      "c:\\Users\\Mohamed Amine\\Desktop\\pidev\\flask-var-service"
+    ]
+  }
+}

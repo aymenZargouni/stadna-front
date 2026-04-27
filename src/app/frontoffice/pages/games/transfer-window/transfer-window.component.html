@@ -1,0 +1,293 @@
+<div class="tw-page" (click)="closeModal()">
+
+  <!-- ════════════════════════════════════════════════════════════════
+       HEADER
+  ════════════════════════════════════════════════════════════════ -->
+  <header class="tw-header">
+    <button class="back-btn" (click)="goBack(); $event.stopPropagation()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M19 12H5M5 12l7 7M5 12l7-7"/>
+      </svg>
+      Back
+    </button>
+
+    <div class="header-title">
+      <span class="header-icon"></span>
+      <div>
+        <div class="header-main">Transfer Window</div>
+        <div class="header-sub">{{ teamName }}</div>
+      </div>
+    </div>
+
+    <div class="budget-cluster">
+      <div class="budget-pill" [class.budget-warning]="remaining < 5" [class.budget-danger]="remaining < 2">
+        <span class="budget-label">Remaining</span>
+        <span class="budget-value">£{{ remaining.toFixed(1) }}M</span>
+      </div>
+      <div class="budget-pill budget-secondary">
+        <span class="budget-label">Squad value</span>
+        <span class="budget-value">£{{ squadValue.toFixed(1) }}M</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Budget progress bar -->
+  <div class="budget-bar-wrap">
+    <div class="budget-bar-fill"
+         [style.width.%]="(remaining / budget) * 100"
+         [class.bar-warning]="remaining < 5"
+         [class.bar-danger]="remaining < 2"></div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════════
+       SUCCESS TOAST
+  ════════════════════════════════════════════════════════════════ -->
+  <div *ngIf="swapSuccess"
+       [class.toast-success]="swapDone"
+       [class.toast-warning]="!swapDone"
+       (click)="swapSuccess=''">
+    {{ swapSuccess }}
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="tw-state">
+    <div class="tw-spinner"></div>
+    <p>Loading players…</p>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="loadError" class="tw-error">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    {{ loadError }}
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════════
+       MAIN LAYOUT  (two columns: available players | my squad)
+  ════════════════════════════════════════════════════════════════ -->
+  <div class="tw-layout" *ngIf="!loading && !loadError" (click)="$event.stopPropagation()">
+
+    <!-- ── LEFT COLUMN: available players ── -->
+    <section class="available-panel">
+
+      <!-- Filter tabs -->
+      <div class="filter-bar">
+        <button *ngFor="let f of filters"
+                class="filter-btn"
+                [class.filter-active]="activeFilter === f"
+                (click)="activeFilter = f">
+          {{ f }}
+        </button>
+      </div>
+
+      <!-- Player groups -->
+      <div class="groups-scroll">
+        <div *ngFor="let group of filteredGroups" class="pos-group">
+
+          <!-- Group header -->
+          <div class="group-header" [style.--gcolor]="group.color">
+            <span class="group-icon" [ngSwitch]="group.group">
+              <svg *ngSwitchCase="'GK'" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v4"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+              <svg *ngSwitchCase="'DEF'" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <svg *ngSwitchCase="'MID'" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+              <svg *ngSwitchCase="'FWD'" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 7.5l2.5 1.8v3l-2.5 1.8-2.5-1.8v-3L12 7.5z"/></svg>
+            </span>
+            <span class="group-label">{{ group.label }}</span>
+            <span class="group-count">{{ group.players.length }} available</span>
+          </div>
+
+          <!-- Stat headers -->
+          <div class="row-labels">
+            <span class="rl-name">Player</span>
+            <span class="rl-stats">PAC SHO PAS DRI DEF PHY</span>
+            <span class="rl-price">Price</span>
+            <span class="rl-action"></span>
+          </div>
+
+          <!-- Player rows -->
+          <div *ngFor="let p of group.players" class="player-row">
+            <!-- Rating -->
+            <div class="rating-badge" [ngClass]="ratingClass(p.rating)">{{ p.rating }}</div>
+
+            <!-- Pos badge -->
+            <div class="pos-badge" [style.background]="positionColor(p.positionGroup)">{{ p.position }}</div>
+
+            <!-- Name + club -->
+            <div class="player-info">
+              <span class="p-name">{{ p.name }}</span>
+              <span class="p-club">
+                <span class="club-dot" [style.background]="group.color"></span>
+                {{ p.teamName }}
+              </span>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats-row">
+              <span class="stat">{{ p.pac }}</span>
+              <span class="stat">{{ p.sho }}</span>
+              <span class="stat">{{ p.pas }}</span>
+              <span class="stat">{{ p.dri }}</span>
+              <span class="stat">{{ p.def }}</span>
+              <span class="stat">{{ p.phy }}</span>
+            </div>
+
+            <!-- Price -->
+            <div class="price-cell">£{{ p.price.toFixed(1) }}M</div>
+
+            <!-- Buy btn -->
+            <button class="buy-btn"
+                    [disabled]="p.price > remaining"
+                    [title]="p.price > remaining ? 'Insufficient budget' : ''"
+                    (click)="onBuy(p); $event.stopPropagation()">
+              {{ squadFull ? 'Swap' : 'Sign' }}
+            </button>
+          </div>
+
+        </div>
+
+        <div *ngIf="filteredGroups.length === 0" class="empty-state">
+          No players available in this position.
+        </div>
+      </div>
+    </section>
+
+    <!-- ── RIGHT COLUMN: my squad ── -->
+    <aside class="squad-panel">
+      <div class="squad-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+        My Squad
+        <span class="squad-count"
+              [class.squad-count-full]="squadFull">
+          {{ myPlayers.length }}/11
+        </span>
+      </div>
+
+      <!-- Progress bar -->
+      <div class="squad-progress-wrap">
+        <div class="squad-progress-fill" [style.width.%]="(myPlayers.length / 11) * 100"></div>
+      </div>
+
+      <!-- Empty state -->
+      <div *ngIf="myPlayers.length === 0" class="squad-empty">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="1.5">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+        <p>Sign players to build<br>your squad (7 starters + 4 subs)</p>
+      </div>
+
+      <div *ngFor="let g of myPlayersByGroup" class="squad-group">
+        <div class="squad-group-header" [style.color]="g.color">{{ g.label }}</div>
+        <div *ngFor="let p of g.players" class="squad-row">
+          <div class="sq-pos" [style.background]="positionColor(p.positionGroup)">{{ p.position }}</div>
+          <div class="sq-info">
+            <span class="sq-name">{{ p.name }}</span>
+            <span class="sq-team">{{ p.teamName }}</span>
+          </div>
+          <div class="sq-price">£{{ p.price.toFixed(1) }}M</div>
+        </div>
+      </div>
+    </aside>
+
+  </div><!-- /tw-layout -->
+
+
+  <!-- ════════════════════════════════════════════════════════════════
+       SWAP MODAL
+  ════════════════════════════════════════════════════════════════ -->
+  <div class="modal-overlay" *ngIf="showSwapModal" (click)="closeModal()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+
+      <!-- Modal header -->
+      <div class="modal-header">
+        <div class="modal-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2">
+            <path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/>
+          </svg>
+          {{ squadFull ? 'Choose a player to release' : 'Squad is full — pick a player to drop' }}
+        </div>
+        <button class="modal-close" (click)="closeModal()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Signing info card -->
+      <div class="signing-card">
+        <div class="signing-label">Signing</div>
+        <div class="signing-row" *ngIf="playerToBuy">
+          <div class="rating-badge" [ngClass]="ratingClass(playerToBuy.rating)">{{ playerToBuy.rating }}</div>
+          <div class="pos-badge" [style.background]="positionColor(playerToBuy.positionGroup)">{{ playerToBuy.position }}</div>
+          <div class="player-info">
+            <span class="p-name">{{ playerToBuy.name }}</span>
+            <span class="p-club">
+              <span class="club-dot" [style.background]="positionColor(playerToBuy.positionGroup)"></span>
+              {{ playerToBuy.teamName }}
+            </span>
+          </div>
+          <div class="signing-price">£{{ playerToBuy.price.toFixed(1) }}M</div>
+        </div>
+      </div>
+
+      <!-- Divider -->
+      <div class="modal-divider">
+        <span>Select player to swap out</span>
+      </div>
+
+      <!-- Error -->
+      <div class="swap-error" *ngIf="swapError">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        {{ swapError }}
+      </div>
+
+      <!-- Eligible players list -->
+      <div class="eligible-list" *ngIf="eligibleMyPlayers.length > 0">
+        <div *ngFor="let p of eligibleMyPlayers"
+             class="eligible-row"
+             (click)="confirmSwap(p)">
+
+          <div class="rating-badge sm" [ngClass]="ratingClass(p.rating)">{{ p.rating }}</div>
+          <div class="pos-badge sm" [style.background]="positionColor(p.positionGroup)">{{ p.position }}</div>
+
+          <div class="el-info">
+            <span class="el-name">{{ p.name }}</span>
+            <span class="el-team">{{ p.teamName }}</span>
+          </div>
+
+          <div class="el-current-price">£{{ p.price.toFixed(1) }}M</div>
+
+          <div class="el-delta"
+               *ngIf="playerToBuy"
+               [class.delta-pos]="budgetDiffPositive(playerToBuy.price, p.price)"
+               [class.delta-neg]="!budgetDiffPositive(playerToBuy.price, p.price)">
+            {{ budgetDiff(playerToBuy.price, p.price) }}
+          </div>
+
+          <button class="swap-btn">
+            Swap
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="no-eligible" *ngIf="eligibleMyPlayers.length === 0">
+        No players in your squad for this position.
+      </div>
+
+      <!-- Budget impact summary -->
+      <div class="budget-impact" *ngIf="playerToBuy">
+        <div class="bi-row">
+          <span class="bi-label">Current remaining</span>
+          <span class="bi-val">£{{ remaining.toFixed(1) }}M</span>
+        </div>
+      </div>
+
+    </div>
+  </div><!-- /modal-overlay -->
+
+</div><!-- /tw-page -->

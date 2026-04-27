@@ -22,7 +22,7 @@
         Dashboard
       </button>
       <span class="topbar-sep">|</span>
-      <span class="topbar-title">My Team</span>
+      <span class="topbar-title">{{ teamName }}</span>
       <span class="topbar-badge">3-1-2-1</span>
       <div class="view-toggle">
         <button class="toggle-btn" [class.active]="!showPlayerList" (click)="showPlayerList = false">
@@ -54,19 +54,27 @@
         <!-- CHIP BUTTONS -->
         <div class="chip-buttons">
           <button class="chip-btn" [class.chip-active]="activeChip === 'bench-boost'" (click)="toggleChip('bench-boost')">
-            <span class="chip-icon">⚡</span>
+            <span class="chip-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            </span>
             <span class="chip-label">Bench Boost</span>
           </button>
           <button class="chip-btn" [class.chip-active]="activeChip === 'triple-captain'" (click)="toggleChip('triple-captain')">
-            <span class="chip-icon">©</span>
+            <span class="chip-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7l4 10h12l4-10-4 4-4-7-4 7-4-4z"/></svg>
+            </span>
             <span class="chip-label">Triple Captain</span>
           </button>
           <button class="chip-btn" [class.chip-active]="activeChip === 'wildcard'" (click)="toggleChip('wildcard')">
-            <span class="chip-icon">🃏</span>
+            <span class="chip-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20L21 3"/><path d="M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+            </span>
             <span class="chip-label">Wildcard</span>
           </button>
           <button class="chip-btn" [class.chip-active]="activeChip === 'free-hit'" (click)="toggleChip('free-hit')">
-            <span class="chip-icon">🎯</span>
+            <span class="chip-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+            </span>
             <span class="chip-label">Free Hit</span>
           </button>
         </div>
@@ -77,10 +85,12 @@
 
           <div class="card-top-bar">
             <div class="card-toty-shield">
-              <span class="shield-text">TOTY</span>
+              <span class="shield-text">{{ selectedCard.club }}</span>
               <span class="shield-stars">★★★</span>
             </div>
-            <div class="card-top-icon">❐</div>
+            <div class="card-top-icon">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
           </div>
 
           <div class="card-body">
@@ -121,6 +131,11 @@
       <div class="pitch-wrapper">
         <div class="formation">
 
+          <!-- Team name banner -->
+          <div class="pitch-team-name">
+            <span class="pitch-team-name-text">{{ teamName }}</span>
+          </div>
+
           <div class="row">
             <ng-container *ngFor="let p of forwards; let i = index">
               <ng-container *ngTemplateOutlet="cardTpl; context:{ $implicit: p, sub: false, loc: 'forward', idx: i }"></ng-container>
@@ -160,6 +175,13 @@
 
     <!-- ===== PLAYER LIST VIEW ===== -->
     <div class="player-list" *ngIf="showPlayerList">
+      <div class="pl-team-header">
+        <div class="pl-team-avatar">{{ initials(teamName) }}</div>
+        <div>
+          <p class="pl-team-name">{{ teamName }}</p>
+          <p class="pl-team-sub">{{ forwards.length + 1 + defenders.length + 1 }} starters · {{ subs.length }} subs</p>
+        </div>
+      </div>
       <div class="pl-group" *ngFor="let group of playersByPosition">
         <div class="pl-group-header">
           <span class="pl-group-dot" [style.background]="group.color"></span>
@@ -201,8 +223,10 @@
     [class.is-drag-over]="isDragOver(loc, idx)"
     [class.is-selected]="isSelected(p)"
     [class.is-captain]="isCaptain(p)"
+    [class.is-swapping]="isSwapping(loc, idx)"
     draggable="true"
     (click)="onCardClick(p, loc, idx)"
+    (contextmenu)="onCardRightClick($event, p, loc)"
     (dragstart)="onDragStart($event, { player: p, location: loc, index: idx })"
     (dragover)="onDragOver($event, loc, idx)"
     (dragleave)="onDragLeave()"
@@ -213,16 +237,12 @@
       <!-- Captain badge -->
       <div class="captain-badge" *ngIf="isCaptain(p)">C</div>
 
-      <!-- Captain toggle button (starters only) -->
-      <button class="captain-btn" *ngIf="!sub" (click)="setCaptain(p, loc, $event)"
-        [class.captain-btn-active]="isCaptain(p)" [title]="isCaptain(p) ? 'Remove captain' : 'Set as captain'">C</button>
-
       <div class="card-crystal"></div>
       <div class="card-gold-flare"></div>
 
       <div class="card-top-bar">
         <div class="card-toty-shield">
-          <span class="shield-text">TOTY</span>
+          <span class="shield-text">{{ p.club }}</span>
           <span class="shield-stars">★★★</span>
         </div>
         <div class="card-top-icon">❐</div>
@@ -262,3 +282,22 @@
     </div>
   </div>
 </ng-template>
+
+<!-- ===== RIGHT-CLICK CONTEXT MENU ===== -->
+<div *ngIf="contextMenu" class="ctx-backdrop" (click)="closeContextMenu()" (contextmenu)="closeContextMenu(); $event.preventDefault()">
+</div>
+<div *ngIf="contextMenu"
+  class="ctx-menu"
+  [style.left.px]="contextMenu.x"
+  [style.top.px]="contextMenu.y">
+  <div class="ctx-header">
+    <span class="ctx-badge">C</span>
+    {{ contextMenu.player.lastName }}
+  </div>
+  <button class="ctx-item" (click)="setCaptainFromMenu()">
+    <span class="ctx-badge-sm">C</span>
+    Make Captain
+  </button>
+  <div class="ctx-divider"></div>
+  <button class="ctx-close" (click)="closeContextMenu()">Cancel</button>
+</div>

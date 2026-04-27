@@ -15,8 +15,16 @@ import { NewsComponent } from './pages/news/news.component';
 import { ForumComponent } from './pages/forum/forum.component';
 import { GamesComponent } from './pages/games/games.component';
 import { GamePlayComponent } from './pages/games/game-play/game-play.component';
+import { GameChatComponent } from './pages/games/game-play/game-chat/game-chat.component';
 import { FantasyListComponent } from './pages/games/fantasy-list/fantasy-list.component';
 import { SquadBuilderComponent } from './pages/games/squad-builder/squad-builder.component';
+import { SkillChallengesComponent } from './pages/games/skill-challenges/skill-challenges.component';
+import { SkillChallengePlayComponent } from './pages/games/skill-challenge-play/skill-challenge-play.component';
+import { TransferWindowComponent } from './pages/games/transfer-window/transfer-window.component';
+import { TradeWindowComponent } from './pages/games/trade-window/trade-window.component';
+import { VarProComponent } from './pages/var-pro/var-pro.component';
+import { FreekickChallengesComponent } from './pages/games/freekick-challenges/freekick-challenges.component';
+import { FreekickPlayComponent } from './pages/games/freekick-play/freekick-play.component';
 import { SharedModule } from '../shared/shared.module';
 import { FullCalendarModule } from '@fullcalendar/angular';
 import { TeamCalendarComponent } from './pages/teams/team-calendar/team-calendar.component';
@@ -43,6 +51,7 @@ import { SponsorComponent } from './pages/sponsor/sponsor.component';
     ForumComponent,
     GamesComponent,
     GamePlayComponent,
+    GameChatComponent,
     FantasyListComponent,
     SquadBuilderComponent,
     TeamCalendarComponent,
@@ -51,7 +60,14 @@ import { SponsorComponent } from './pages/sponsor/sponsor.component';
     CartComponent,
     RecommendedProductsComponent,
     ArbitrageComponent,
-    SponsorComponent
+    SponsorComponent,
+    SkillChallengesComponent,
+    SkillChallengePlayComponent,
+    TransferWindowComponent,
+    TradeWindowComponent,
+    VarProComponent,
+    FreekickChallengesComponent,
+    FreekickPlayComponent
   ],
   imports: [
     CommonModule,

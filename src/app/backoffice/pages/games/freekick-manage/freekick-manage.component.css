@@ -1,0 +1,15 @@
+.fk-input {
+  width: 100%;
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  color: #e2e8f0;
+  font-size: 14px;
+  padding: 10px 14px;
+  outline: none;
+  transition: border-color 0.2s;
+  box-sizing: border-box;
+}
+.fk-input:focus { border-color: #10b981; }
+.fk-input::placeholder { color: #475569; }
+.fk-input.border-rose-500 { border-color: #ef4444; }

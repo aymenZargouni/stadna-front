@@ -1,5 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
+import { AuthService } from '../../../../auth/services/auth.service';
+import { FantasyGameTeamService } from '../../../../shared/services/fantasy-game-team.service';
+import { SquadStateService } from '../../../../shared/services/squad-state.service';
+import { TransferPlayer } from '../transfer-window/transfer-window.component';
 
 export interface FifaCard {
   id: number;
@@ -26,29 +30,16 @@ export interface DragInfo {
   templateUrl: './squad-builder.component.html',
   styleUrls: ['./squad-builder.component.css']
 })
-export class SquadBuilderComponent {
+export class SquadBuilderComponent implements OnInit {
 
-  forwards: FifaCard[] = [
-    { id: 1, name: 'Erling Haaland',  lastName: 'Haaland',   position: 'ST', club: 'Man City',     clubShort: 'MCI', rating: 91, pac: 89, sho: 95, pas: 65, dri: 80, def: 45, phy: 88 },
-    { id: 2, name: 'Kylian Mbappé',   lastName: 'Mbappé',    position: 'ST', club: 'Real Madrid',  clubShort: 'RMA', rating: 91, pac: 97, sho: 89, pas: 80, dri: 92, def: 36, phy: 78 },
-    { id: 3, name: 'Mohamed Salah',   lastName: 'Salah',     position: 'RW', club: 'Liverpool',    clubShort: 'LIV', rating: 90, pac: 91, sho: 88, pas: 78, dri: 90, def: 45, phy: 75 }
-  ];
+  forwards:  FifaCard[] = [];
+  cm:        FifaCard   = this.emptyCard(0, 'CM');
+  defenders: FifaCard[] = [];
+  gk:        FifaCard   = this.emptyCard(0, 'GK');
+  subs:      FifaCard[] = [];
 
-  cm: FifaCard = { id: 4, name: 'Kevin De Bruyne', lastName: 'De Bruyne', position: 'CM', club: 'Man City', clubShort: 'MCI', rating: 91, pac: 76, sho: 86, pas: 94, dri: 88, def: 64, phy: 78 };
-
-  defenders: FifaCard[] = [
-    { id: 5, name: 'Virgil van Dijk', lastName: 'Van Dijk', position: 'CB', club: 'Liverpool', clubShort: 'LIV', rating: 89, pac: 76, sho: 60, pas: 70, dri: 68, def: 91, phy: 88 },
-    { id: 6, name: 'Rúben Dias',      lastName: 'Dias',     position: 'CB', club: 'Man City',  clubShort: 'MCI', rating: 88, pac: 72, sho: 52, pas: 65, dri: 60, def: 89, phy: 86 }
-  ];
-
-  gk: FifaCard = { id: 7, name: 'Alisson Becker', lastName: 'Alisson', position: 'GK', club: 'Liverpool', clubShort: 'LIV', rating: 89, pac: 50, sho: 18, pas: 78, dri: 42, def: 14, phy: 82 };
-
-  subs: FifaCard[] = [
-    { id: 8,  name: 'Manuel Neuer',       lastName: 'Neuer',    position: 'GK', club: 'Bayern Munich', clubShort: 'BAY', rating: 89, pac: 56, sho: 15, pas: 69, dri: 38, def: 11, phy: 80 },
-    { id: 9,  name: 'Trent A.-Arnold',    lastName: 'T. Arnold',position: 'RB', club: 'Liverpool',     clubShort: 'LIV', rating: 87, pac: 81, sho: 72, pas: 91, dri: 80, def: 76, phy: 68 },
-    { id: 10, name: 'Pedri',              lastName: 'Pedri',    position: 'CM', club: 'Barcelona',     clubShort: 'BAR', rating: 88, pac: 78, sho: 75, pas: 89, dri: 90, def: 60, phy: 68 },
-    { id: 11, name: 'Vinicius Jr.',       lastName: 'Vinicius', position: 'LW', club: 'Real Madrid',   clubShort: 'RMA', rating: 90, pac: 95, sho: 84, pas: 75, dri: 93, def: 28, phy: 72 }
-  ];
+  // ---- Team name (from router state) ----
+  teamName = 'My Team';
 
   // ---- Drag state ----
   dragSource: DragInfo | null = null;
@@ -57,7 +48,7 @@ export class SquadBuilderComponent {
   showPlayerList = false;
 
   // ---- Selected card (shown in left showcase) ----
-  selectedCard: FifaCard = this.gk;
+  selectedCard: FifaCard = this.emptyCard(0, 'GK');
 
   onCardClick(p: FifaCard, _loc: SlotLocation, _idx: number): void {
     this.selectedCard = p;
@@ -67,18 +58,32 @@ export class SquadBuilderComponent {
     return this.selectedCard?.id === p.id;
   }
 
-  // ---- Captain ----
-  captainId: number | null = null;
-
-  setCaptain(p: FifaCard, loc: SlotLocation, event: MouseEvent): void {
-    event.preventDefault();
-    event.stopPropagation();
-    if (loc === 'sub') return; // only starters can be captain
-    this.captainId = this.captainId === p.id ? null : p.id;
-  }
+  // ---- Captain — always exactly 1 from starters ----
+  captainId: number = 0;
 
   isCaptain(p: FifaCard): boolean {
     return this.captainId === p.id;
+  }
+
+  // ---- Right-click context menu ----
+  contextMenu: { x: number; y: number; player: FifaCard; loc: SlotLocation } | null = null;
+
+  onCardRightClick(event: MouseEvent, p: FifaCard, loc: SlotLocation): void {
+    event.preventDefault();
+    event.stopPropagation();
+    if (loc === 'sub') return; // subs cannot be captain
+    this.contextMenu = { x: event.clientX, y: event.clientY, player: p, loc };
+  }
+
+  setCaptainFromMenu(): void {
+    if (this.contextMenu) {
+      this.captainId = this.contextMenu.player.id;
+    }
+    this.closeContextMenu();
+  }
+
+  closeContextMenu(): void {
+    this.contextMenu = null;
   }
 
   // ---- Chip buttons (logic to be implemented) ----
@@ -117,6 +122,12 @@ export class SquadBuilderComponent {
     this.dragOverKey = null;
   }
 
+  swappingKeys: Set<string> = new Set();
+
+  isSwapping(location: SlotLocation, index: number): boolean {
+    return this.swappingKeys.has(this.slotKey(location, index));
+  }
+
   onDrop(event: DragEvent, target: DragInfo): void {
     event.preventDefault();
     this.dragOverKey = null;
@@ -125,11 +136,21 @@ export class SquadBuilderComponent {
       this.dragSource = null;
       return;
     }
+    const srcKey = this.slotKey(this.dragSource.location, this.dragSource.index);
+    const tgtKey = this.slotKey(target.location, target.index);
+    this.swappingKeys.add(srcKey);
+    this.swappingKeys.add(tgtKey);
+
     const srcPlayer = this.getPlayer(this.dragSource);
     const tgtPlayer = this.getPlayer(target);
     this.setPlayer(this.dragSource, tgtPlayer);
     this.setPlayer(target, srcPlayer);
     this.dragSource = null;
+
+    setTimeout(() => {
+      this.swappingKeys.delete(srcKey);
+      this.swappingKeys.delete(tgtKey);
+    }, 500);
   }
 
   onDragEnd(): void {
@@ -168,10 +189,90 @@ export class SquadBuilderComponent {
     return name.split(' ').filter(w => w.length > 1).map(w => w[0]).join('').slice(0, 2).toUpperCase();
   }
 
-  constructor(private router: Router, private route: ActivatedRoute) {}
+  constructor(
+    private router: Router,
+    private route: ActivatedRoute,
+    private auth: AuthService,
+    private fantasyTeamService: FantasyGameTeamService,
+    private squadState: SquadStateService
+  ) {
+    const state = (window.history.state as any);
+    if (state?.teamName) this.teamName = state.teamName;
+  }
+
+  ngOnInit(): void {
+    const gameId = Number(this.route.snapshot.paramMap.get('id'));
+    const userId = this.auth.session?.userId;
+
+    this.fantasyTeamService.getByGame(gameId).subscribe({
+      next: (teams: any[]) => {
+        const myTeam = teams.find((t: any) => t.userId === userId);
+        if (!myTeam) return;
+
+        if (myTeam.teamName) this.teamName = myTeam.teamName;
+
+        const squad = this.squadState.load(myTeam.id) ?? [];
+        this.mapSquadToSlots(squad);
+      }
+    });
+  }
+
+  private emptyCard(id: number, position: string): FifaCard {
+    return { id, name: '—', lastName: '—', position, club: '—', clubShort: '—', rating: 0, pac: 0, sho: 0, pas: 0, dri: 0, def: 0, phy: 0 };
+  }
+
+  private toFifaCard(p: TransferPlayer): FifaCard {
+    const parts = p.name.split(' ');
+    return {
+      id:        p.id,
+      name:      p.name,
+      lastName:  parts[parts.length - 1],
+      position:  p.position,
+      club:      p.teamName,
+      clubShort: p.teamName.replace('Team #', 'T'),
+      rating:    p.rating,
+      pac: p.pac, sho: p.sho, pas: p.pas,
+      dri: p.dri, def: p.def, phy: p.phy
+    };
+  }
+
+  private mapSquadToSlots(squad: TransferPlayer[]): void {
+    const byGroup = (g: string) => squad.filter(p => p.positionGroup === g).map(p => this.toFifaCard(p));
+
+    const fwds = byGroup('FWD');
+    const mids = byGroup('MID');
+    const defs = byGroup('DEF');
+    const gks  = byGroup('GK');
+
+    // Starters: 1 GK, 2 DEF, 1 MID (CM), 3 FWD = 7
+    this.gk        = gks[0]  ?? this.emptyCard(-1, 'GK');
+    this.defenders = [
+      defs[0] ?? this.emptyCard(-2, 'CB'),
+      defs[1] ?? this.emptyCard(-3, 'CB')
+    ];
+    this.cm        = mids[0] ?? this.emptyCard(-4, 'CM');
+    this.forwards  = [
+      fwds[0] ?? this.emptyCard(-5, 'ST'),
+      fwds[1] ?? this.emptyCard(-6, 'ST'),
+      fwds[2] ?? this.emptyCard(-7, 'ST')
+    ];
+
+    // Subs bench: remaining players + empty placeholders up to 4
+    const extraPlayers = [
+      ...gks.slice(1), ...defs.slice(2), ...mids.slice(1), ...fwds.slice(3)
+    ];
+    this.subs = Array.from({ length: 4 }, (_, i) =>
+      extraPlayers[i] ?? this.emptyCard(-(10 + i), '—')
+    );
+
+    const firstReal = this.forwards.find(p => p.id > 0) ?? this.gk;
+    if (firstReal.id > 0) this.selectedCard = firstReal;
+  }
 
   goBack(): void {
     const id = this.route.snapshot.paramMap.get('id');
-    this.router.navigate(['/games', id, 'play']);
+    this.router.navigate(['/games', id, 'play'], {
+      state: { teamName: this.teamName }
+    });
   }
 }
