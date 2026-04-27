@@ -7,7 +7,7 @@ import { API_CONFIG } from './api.config';
   providedIn: 'root'
 })
 export class FantasyGameTeamService {
-  private apiUrl = `${API_CONFIG.baseUrl}/fantasy-game-teams`;
+  private apiUrl = `${API_CONFIG.baseUrl}/fantasy-team`;
 
   constructor(private http: HttpClient) {}
 
@@ -19,12 +19,11 @@ export class FantasyGameTeamService {
     return this.http.get<any>(`${this.apiUrl}/${id}`);
   }
 
-  getByGameId(gameId: number): Observable<any[]> {
-    return this.http.get<any[]>(`${this.apiUrl}/game/${gameId}`);
-  }
-
-  create(data: any): Observable<any> {
-    return this.http.post<any>(this.apiUrl, data);
+  join(fantasyGameId: number, userId: number, teamName: string): Observable<any> {
+    return this.http.post<any>(
+      `${this.apiUrl}/join?fantasyGameId=${fantasyGameId}&userId=${userId}&teamName=${encodeURIComponent(teamName)}`,
+      {}
+    );
   }
 
   update(id: number, data: any): Observable<any> {
@@ -33,5 +32,9 @@ export class FantasyGameTeamService {
 
   delete(id: number): Observable<any> {
     return this.http.delete<any>(`${this.apiUrl}/${id}`);
+  }
+
+  getByGame(fantasyGameId: number): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/by-game/${fantasyGameId}`);
   }
 }

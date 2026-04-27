@@ -1,9 +1,18 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClientModule } from '@angular/common/http';
-import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 import { Router } from '@angular/router';
 import { FantasyGameService } from '../../../../../shared/services/fantasy-game.service';
+
+function finishAfterPublish(group: AbstractControl): ValidationErrors | null {
+  const publish = group.get('publishDate')?.value;
+  const finish = group.get('finishDate')?.value;
+  if (publish && finish && finish <= publish) {
+    return { finishBeforePublish: true };
+  }
+  return null;
+}
 
 @Component({
   selector: 'app-add-fantasy-game',
@@ -19,7 +28,6 @@ export class AddFantasyGameComponent implements OnInit {
   errorTitle = 'Error';
   showErrorModal = false;
   success = false;
-  statuses = ['UPCOMING', 'ACTIVE', 'FINISHED'];
 
   constructor(
     private fb: FormBuilder,
@@ -27,17 +35,22 @@ export class AddFantasyGameComponent implements OnInit {
     private router: Router
   ) {
     this.form = this.fb.group({
+      fantasyGameName: ['', Validators.required],
       tournamentId: ['', [Validators.required, Validators.min(1)]],
       budget: ['', [Validators.required, Validators.min(0)]],
-      status: ['UPCOMING', Validators.required]
-    });
+      publishDate: ['', Validators.required],
+      finishDate: ['', Validators.required]
+    }, { validators: finishAfterPublish });
   }
 
   ngOnInit(): void {}
 
   onSubmit(): void {
     if (this.form.invalid) {
-      this.error = 'Please fill in all required fields correctly';
+      this.form.markAllAsTouched();
+      this.error = this.form.errors?.['finishBeforePublish']
+        ? 'Finish date must be after publish date'
+        : 'Please fill in all required fields correctly';
       this.errorTitle = 'Validation Error';
       this.showErrorModal = true;
       return;
@@ -46,13 +59,17 @@ export class AddFantasyGameComponent implements OnInit {
     this.loading = true;
     this.error = null;
 
-    const formData = this.form.value;
+    const raw = this.form.value;
+    const payload = {
+      ...raw,
+      publishDate: raw.publishDate ? raw.publishDate.replace('T', 'T').slice(0, 19) : null,
+      finishDate: raw.finishDate ? raw.finishDate.replace('T', 'T').slice(0, 19) : null
+    };
 
-    this.fantasyGameService.create(formData).subscribe({
-      next: (response) => {
+    this.fantasyGameService.create(payload).subscribe({
+      next: () => {
         this.loading = false;
         this.success = true;
-        // Redirect to games list after 2 seconds
         setTimeout(() => {
           this.router.navigate(['/admin/games/fantasy']);
         }, 2000);
@@ -76,15 +93,8 @@ export class AddFantasyGameComponent implements OnInit {
     this.router.navigate(['/admin/games/fantasy']);
   }
 
-  get tournamentIdControl() {
-    return this.form.get('tournamentId');
-  }
-
-  get budgetControl() {
-    return this.form.get('budget');
-  }
-
-  get statusControl() {
-    return this.form.get('status');
-  }
+  get tournamentIdControl() { return this.form.get('tournamentId'); }
+  get budgetControl() { return this.form.get('budget'); }
+  get publishDateControl() { return this.form.get('publishDate'); }
+  get finishDateControl() { return this.form.get('finishDate'); }
 }

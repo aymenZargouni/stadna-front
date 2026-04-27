@@ -1,5 +1,12 @@
 <div class="relative min-h-screen bg-slate-950 text-slate-100">
 
+  <!-- Game Chat (floating, per fantasy game) -->
+  <app-game-chat
+    [gameId]="game.id"
+    [userId]="userId"
+    [username]="user.name">
+  </app-game-chat>
+
   <!-- Ambient glows -->
   <div class="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
     <div class="absolute -top-40 left-1/2 h-[600px] w-[900px] -translate-x-1/2 rounded-full bg-emerald-500/7 blur-3xl"></div>
@@ -104,7 +111,7 @@
     </div>
 
     <!-- ===== ROW 2 – Actions ===== -->
-    <div class="grid gap-4 sm:grid-cols-2">
+    <div class="grid gap-4 sm:grid-cols-3">
 
       <!-- Pick a Team -->
       <button
@@ -157,6 +164,33 @@
           Free transfers available
         </div>
       </button>
+
+      <!-- Trade Window -->
+      <button
+        (click)="goToTrades()"
+        class="group relative overflow-hidden rounded-2xl border border-violet-400/20 bg-gradient-to-br from-violet-950/30 to-slate-950 p-6 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-violet-400/40 hover:shadow-lg hover:shadow-violet-900/20"
+      >
+        <div class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet-400/30 to-transparent"></div>
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-violet-500/15 ring-1 ring-violet-400/25 transition-colors group-hover:bg-violet-500/25">
+            <svg class="h-6 w-6 text-violet-400" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16 3l4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16"/>
+            </svg>
+          </div>
+          <svg class="h-5 w-5 text-slate-600 transition group-hover:translate-x-0.5 group-hover:text-violet-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M9 18l6-6-6-6"/>
+          </svg>
+        </div>
+        <div class="mt-4">
+          <p class="text-base font-bold text-white">Trade Window</p>
+          <p class="mt-1 text-sm text-slate-400">Propose player swaps with other managers in this game.</p>
+        </div>
+        <div class="mt-4 inline-flex items-center gap-1.5 rounded-full bg-violet-500/10 px-3 py-1 text-xs font-semibold text-violet-300">
+          <span class="h-1.5 w-1.5 rounded-full bg-violet-400"></span>
+          Trades open
+        </div>
+      </button>
+
     </div>
 
     <!-- ===== ROW 3 – Stats ===== -->

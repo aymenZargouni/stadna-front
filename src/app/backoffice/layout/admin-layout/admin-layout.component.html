@@ -121,6 +121,60 @@
         Fantasy Game
       </a>
 
+      <a
+        routerLink="/admin/games/fantasy-team"
+        routerLinkActive="bg-fuchsia-500/15 text-fuchsia-100 ring-1 ring-fuchsia-400/25"
+        (click)="closeSidebar()"
+        class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-200/75 transition hover:bg-white/5 hover:text-slate-100"
+      >
+        <span class="text-lg" aria-hidden="true">👥</span>
+        Fantasy Teams
+      </a>
+
+      <a
+        routerLink="/admin/games/skill-challenges"
+        routerLinkActive="bg-emerald-500/15 text-emerald-100 ring-1 ring-emerald-400/25"
+        (click)="closeSidebar()"
+        class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-200/75 transition hover:bg-white/5 hover:text-slate-100"
+      >
+        <span class="text-lg" aria-hidden="true">⚽</span>
+        Skill Challenges
+      </a>
+
+      <a
+        routerLink="/admin/games/freekick"
+        routerLinkActive="bg-emerald-500/15 text-emerald-100 ring-1 ring-emerald-400/25"
+        (click)="closeSidebar()"
+        class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-200/75 transition hover:bg-white/5 hover:text-slate-100"
+      >
+        <span class="text-lg" aria-hidden="true">🥅</span>
+        Free Kick
+      </a>
+
+      <a
+        routerLink="/admin/games/track"
+        routerLinkActive="bg-violet-500/15 text-violet-100 ring-1 ring-violet-400/25"
+        (click)="closeSidebar()"
+        class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-200/75 transition hover:bg-white/5 hover:text-slate-100"
+      >
+        <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M3 13.5C3 8.806 6.806 5 11.5 5s8.5 3.806 8.5 8.5M11.5 5V3M4.43 6.93 3.22 5.72M19.78 5.72l-1.21 1.21M3 13.5h2m13 0h2"/>
+          <circle cx="11.5" cy="13.5" r="2.5" stroke-width="1.8"/>
+        </svg>
+        Games Analytics
+      </a>
+
+      <a
+        routerLink="/admin/var-pro"
+        routerLinkActive="bg-indigo-500/15 text-indigo-100 ring-1 ring-indigo-400/25"
+        (click)="closeSidebar()"
+        class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-200/75 transition hover:bg-white/5 hover:text-slate-100"
+      >
+        <span class="text-lg" aria-hidden="true">📹</span>
+        VAR Pro
+      </a>
+
       <p class="mb-2 mt-6 px-2 text-[10px] font-semibold uppercase tracking-wider text-slate-200/45">Access</p>
       <a
         routerLink="/admin/users"

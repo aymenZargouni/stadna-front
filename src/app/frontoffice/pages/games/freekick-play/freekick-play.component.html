@@ -1,0 +1,271 @@
+<div class="fk-page">
+
+  <!-- NAV -->
+  <nav class="fk-nav">
+    <button class="fk-back" (click)="goBack()">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+    </button>
+    <span class="fk-nav-title">{{ challenge?.name || 'Free Kick' }}</span>
+    <div class="fk-dots">
+      <span *ngFor="let r of results" class="fkd" [class.fkd-goal]="r" [class.fkd-miss]="!r"></span>
+      <span *ngFor="let _ of [].constructor(totalShots - results.length)" class="fkd fkd-pending"></span>
+    </div>
+  </nav>
+
+  <!-- ═══ INTRO ═══════════════════════════════════════════════════════════ -->
+  <div *ngIf="phase === 'intro'" class="fk-intro">
+    <div class="fki-glow"></div>
+    <div class="fki-badge">
+      <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+        <circle cx="12" cy="12" r="10"/><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4"/>
+      </svg>
+    </div>
+    <h1 class="fki-title">{{ challenge?.name || 'Free Kick' }}</h1>
+    <p class="fki-desc">{{ challenge?.description || 'Shoot over the wall and beat the keeper!' }}</p>
+    <div class="fki-stats" *ngIf="challenge">
+      <div class="fki-stat"><span class="fki-sval">{{ challenge.maxAttempts }}</span><span class="fki-slbl">Shots</span></div>
+      <div class="fki-sdiv"></div>
+      <div class="fki-stat"><span class="fki-sval">{{ challenge.wallSize }}</span><span class="fki-slbl">Wall</span></div>
+      <div class="fki-sdiv"></div>
+      <div class="fki-stat">
+        <span class="fki-sval" [style.color]="difficultyColor(challenge)">{{ difficultyLabel(challenge) }}</span>
+        <span class="fki-slbl">Difficulty</span>
+      </div>
+    </div>
+    <div class="fki-rules">
+      <div class="fki-rule">⚡ Click a zone on the goal to shoot</div>
+      <div class="fki-rule">🧱 The wall blocks low-center shots</div>
+      <div class="fki-rule">🧤 Beat the keeper to score!</div>
+    </div>
+    <button class="fki-btn" (click)="startGame()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      Kick Off
+    </button>
+  </div>
+
+  <!-- ═══ GAME (aiming / shooting / result) ══════════════════════════════ -->
+  <div *ngIf="phase !== 'intro' && phase !== 'done'" class="fk-game">
+
+    <!-- HUD -->
+    <div class="fk-hud">
+      <div class="fkh-score-block">
+        <span class="fkh-score">{{ score }}</span>
+        <span class="fkh-slbl">pts</span>
+      </div>
+      <div class="fkh-center">
+        <div class="fkh-dots">
+          <span *ngFor="let r of results" class="fkhd" [class.fkhd-g]="r" [class.fkhd-m]="!r"></span>
+          <span *ngFor="let _ of [].constructor(totalShots - results.length)" class="fkhd fkhd-p"></span>
+        </div>
+        <span class="fkh-info">Shot {{ currentShot + 1 }} / {{ totalShots }}</span>
+      </div>
+      <div class="fkh-right">
+        <span class="fkh-goals">{{ totalGoals }}</span>
+        <span class="fkh-glbl">Goals</span>
+      </div>
+    </div>
+
+    <!-- STADIUM SCENE -->
+    <div class="fk-scene">
+
+      <!-- Background crowd -->
+      <div class="fks-crowd">
+        <div class="crowd-row cr1"></div>
+        <div class="crowd-row cr2"></div>
+      </div>
+
+      <!-- Floodlights -->
+      <div class="fks-lights">
+        <div class="fkl fkl-l"></div>
+        <div class="fkl fkl-r"></div>
+        <div class="fkl-beam fkl-bl"></div>
+        <div class="fkl-beam fkl-br"></div>
+      </div>
+
+      <!-- Pitch -->
+      <div class="fks-pitch">
+        <div class="pitch-line pline-box"></div>
+        <div class="pitch-arc"></div>
+        <div class="pitch-spot"></div>
+      </div>
+
+      <!-- GOAL STRUCTURE -->
+      <div class="fks-goal">
+        <!-- Net SVG -->
+        <svg class="fkg-net" viewBox="0 0 400 260" preserveAspectRatio="none">
+          <defs>
+            <pattern id="netPattern" width="20" height="20" patternUnits="userSpaceOnUse">
+              <line x1="0" y1="0" x2="20" y2="0" stroke="rgba(200,220,200,0.35)" stroke-width="0.8"/>
+              <line x1="0" y1="0" x2="0" y2="20" stroke="rgba(200,220,200,0.35)" stroke-width="0.8"/>
+            </pattern>
+            <linearGradient id="netGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="rgba(16,185,129,0.06)"/>
+              <stop offset="1" stop-color="rgba(0,0,0,0.3)"/>
+            </linearGradient>
+          </defs>
+          <rect width="400" height="260" fill="url(#netGrad)"/>
+          <rect width="400" height="260" fill="url(#netPattern)"/>
+        </svg>
+
+        <!-- ZONE GRID overlaid on goal -->
+        <div class="fkg-zones">
+          <button *ngFor="let z of zones"
+            class="fkz"
+            [class.fkz-wall]="isWallZone(z)"
+            [class.fkz-shot]="isShotZone(z) && phase !== 'aiming'"
+            [class.fkz-goal]="isShotZone(z) && lastGoal && phase === 'result'"
+            [class.fkz-saved]="isShotZone(z) && !lastGoal && !wallBlocked && phase === 'result'"
+            [class.fkz-blocked]="isShotZone(z) && wallBlocked && phase === 'result'"
+            [disabled]="phase !== 'aiming' || isWallZone(z)"
+            (click)="shoot(z)">
+            <!-- Wall indicator -->
+            <div *ngIf="isWallZone(z)" class="fkz-wall-overlay">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-4 0v2M8 7V5a2 2 0 0 0-4 0v2"/></svg>
+              <span>Wall</span>
+            </div>
+            <!-- Zone label -->
+            <span *ngIf="!isWallZone(z) && phase === 'aiming'" class="fkz-lbl">{{ zoneNames[z] }}</span>
+            <!-- Result flash -->
+            <span *ngIf="isShotZone(z) && phase === 'result' && lastGoal" class="fkz-fx">⚽ GOAL!</span>
+            <span *ngIf="isShotZone(z) && phase === 'result' && !lastGoal && !wallBlocked" class="fkz-fx">🧤 SAVED!</span>
+            <span *ngIf="isShotZone(z) && phase === 'result' && wallBlocked" class="fkz-fx">🧱 BLOCKED!</span>
+          </button>
+        </div>
+
+        <!-- GOAL POSTS -->
+        <div class="fkp post-l"></div>
+        <div class="fkp post-r"></div>
+        <div class="fkp-bar crossbar"></div>
+
+        <!-- WALL of defenders -->
+        <div class="fkwall" [style.width.px]="(challenge?.wallSize ?? 3) * 32">
+          <div *ngFor="let _ of [].constructor(challenge?.wallSize ?? 3)" class="fkwall-player">
+            <svg viewBox="0 0 30 60" width="28" height="56">
+              <ellipse cx="15" cy="55" rx="10" ry="3" fill="rgba(0,0,0,0.4)"/>
+              <rect x="8" y="30" width="6" height="20" rx="3" fill="#1a5c2a"/>
+              <rect x="16" y="30" width="6" height="20" rx="3" fill="#1a5c2a"/>
+              <rect x="7" y="15" width="16" height="18" rx="5" fill="#e63946"/>
+              <circle cx="15" cy="10" r="8" fill="#d4a574"/>
+              <ellipse cx="15" cy="4" rx="8" ry="4" fill="#1a0a00"/>
+              <rect x="4" y="17" width="6" height="10" rx="3" fill="#e63946"/>
+              <rect x="20" y="17" width="6" height="10" rx="3" fill="#e63946"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- GOALKEEPER -->
+        <div class="fkkeeper" [class]="keeperClass">
+          <svg viewBox="0 0 80 120" width="72" height="108">
+            <ellipse cx="40" cy="115" rx="20" ry="4" fill="rgba(0,0,0,0.4)"/>
+            <rect x="26" y="75" width="10" height="32" rx="5" fill="#1a5c2a"/>
+            <rect x="44" y="75" width="10" height="32" rx="5" fill="#1a5c2a"/>
+            <ellipse cx="31" cy="106" rx="9" ry="4" fill="#111"/>
+            <ellipse cx="49" cy="106" rx="9" ry="4" fill="#111"/>
+            <rect x="20" y="42" width="40" height="36" rx="8" fill="#f59e0b"/>
+            <text x="40" y="65" text-anchor="middle" font-size="12" font-weight="900" fill="#1a1a1a">1</text>
+            <rect x="4" y="46" width="18" height="9" rx="4" fill="#f59e0b"/>
+            <rect x="58" y="46" width="18" height="9" rx="4" fill="#f59e0b"/>
+            <ellipse cx="5" cy="50" rx="7" ry="6" fill="#fbbf24"/>
+            <ellipse cx="75" cy="50" rx="7" ry="6" fill="#fbbf24"/>
+            <circle cx="40" cy="26" r="18" fill="#d4a574"/>
+            <ellipse cx="40" cy="10" rx="18" ry="9" fill="#1a0a00"/>
+            <circle cx="34" cy="25" r="3" fill="#fff"/>
+            <circle cx="46" cy="25" r="3" fill="#fff"/>
+            <circle cx="35" cy="26" r="1.5" fill="#333"/>
+            <circle cx="47" cy="26" r="1.5" fill="#333"/>
+            <path d="M35 32 Q40 36 45 32" stroke="#c47c50" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <!-- FLYING BALL -->
+        <div *ngIf="showBall" class="fk-ball" [class]="'fk-ball-z' + shotZone">
+          <svg viewBox="0 0 44 44" width="40" height="40">
+            <defs>
+              <radialGradient id="ballGrad" cx="35%" cy="30%" r="65%">
+                <stop offset="0" stop-color="#fff"/>
+                <stop offset="0.4" stop-color="#e0e0e0"/>
+                <stop offset="1" stop-color="#888"/>
+              </radialGradient>
+            </defs>
+            <circle cx="22" cy="22" r="20" fill="url(#ballGrad)" stroke="#333" stroke-width="0.5"/>
+            <path d="M22 5 L28 14 L20 14 Z" fill="#222" opacity="0.85"/>
+            <path d="M35 17 L29 14 L31 22 Z" fill="#222" opacity="0.85"/>
+            <path d="M33 30 L26 27 L28 22 Z" fill="#222" opacity="0.85"/>
+            <path d="M15 34 L17 27 L22 30 Z" fill="#222" opacity="0.85"/>
+            <path d="M9 22 L14 17 L15 24 Z" fill="#222" opacity="0.85"/>
+            <circle cx="22" cy="22" r="20" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="0.5"/>
+          </svg>
+        </div>
+
+        <!-- GOAL / SAVED Flash overlay -->
+        <div *ngIf="phase === 'result'" class="fk-flash" [class.fk-flash-goal]="lastGoal && !wallBlocked" [class.fk-flash-miss]="!lastGoal">
+          <div class="fkf-rays" *ngIf="lastGoal"></div>
+          <span class="fkf-text">{{ lastGoal ? 'GOAL!' : wallBlocked ? 'BLOCKED!' : 'SAVED!' }}</span>
+        </div>
+
+      </div><!-- /fk-scene -->
+
+    </div><!-- /fk-game -->
+
+    <!-- Feedback bar -->
+    <div class="fk-feedback" [class.fk-fb-aim]="phase === 'aiming'" [class.fk-fb-goal]="phase === 'result' && lastGoal" [class.fk-fb-miss]="phase === 'result' && !lastGoal">
+      <ng-container *ngIf="phase === 'aiming'">Click a zone to shoot · Wall blocks center-low</ng-container>
+      <ng-container *ngIf="phase === 'result' && lastGoal">⚽ GOAL! +10 pts</ng-container>
+      <ng-container *ngIf="phase === 'result' && !lastGoal && wallBlocked">🧱 Blocked by the wall!</ng-container>
+      <ng-container *ngIf="phase === 'result' && !lastGoal && !wallBlocked">🧤 Keeper saves it!</ng-container>
+    </div>
+
+  </div>
+
+  <!-- ═══ DONE ═════════════════════════════════════════════════════════════ -->
+  <div *ngIf="phase === 'done'" class="fk-done">
+    <div class="fkd-bg"></div>
+    <div class="fkd-content">
+      <!-- Score ring -->
+      <div class="fkd-ring-wrap">
+        <svg class="fkd-ring" viewBox="0 0 140 140">
+          <circle cx="70" cy="70" r="58" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="10"/>
+          <circle cx="70" cy="70" r="58" fill="none" stroke="#10b981" stroke-width="10"
+            stroke-linecap="round" stroke-dasharray="364.4"
+            [attr.stroke-dashoffset]="364.4 * (1 - scorePct / 100)"
+            style="transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset 1s ease-out"/>
+        </svg>
+        <div class="fkd-ring-inner">
+          <span class="fkd-score">{{ score }}</span>
+          <span class="fkd-pts">points</span>
+        </div>
+      </div>
+
+      <div class="fkd-summary">{{ totalGoals }} / {{ totalShots }} goals scored</div>
+
+      <!-- Shot recap -->
+      <div class="fkd-shots">
+        <span *ngFor="let r of results" class="fkds" [class.fkds-g]="r" [class.fkds-m]="!r">
+          {{ r ? '⚽' : '❌' }}
+        </span>
+      </div>
+
+      <!-- Leaderboard -->
+      <div class="fkd-lb">
+        <div class="fkd-lb-title">Leaderboard</div>
+        <div *ngFor="let a of leaderboard; let i = index" class="fkd-lb-row" [class.fkd-lb-me]="a.userId === userId">
+          <span class="fkd-lb-rank">{{ rankSuffix(i) }}</span>
+          <span class="fkd-lb-name">{{ a.username }}</span>
+          <span class="fkd-lb-goals">{{ a.goals }}/{{ a.kicks }}</span>
+          <span class="fkd-lb-score">{{ a.score }}pts</span>
+        </div>
+        <div *ngIf="leaderboard.length === 0" class="fkd-lb-empty">No scores yet. Be the first!</div>
+      </div>
+
+      <!-- Actions -->
+      <div class="fkd-actions">
+        <button class="fkd-btn-replay" (click)="playAgain()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          Play Again
+        </button>
+        <button class="fkd-btn-back" (click)="goBack()">Back to Challenges</button>
+      </div>
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,35 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//c/Users/Mohamed Amine/Desktop/pidev/backend/stadna-backend/src/main/java/tn/stadna/project/repository/gamificationRepository/**)",
+      "Read(//c/Users/Mohamed Amine/Desktop/pidev/backend/stadna-backend/src/main/java/tn/stadna/project/**)",
+      "Bash(xargs grep:*)",
+      "Bash(find \"c:\\\\Users\\\\Mohamed Amine\\\\Desktop\\\\pidev\\\\backend\\\\stadna-backend\\\\src\\\\main\\\\java\\\\tn\\\\stadna\\\\project\\\\controller\\\\TeamMemberController\" -name \"*.java\" -exec cat {} \\\\;)",
+      "Bash(find \"c:\\\\Users\\\\Mohamed Amine\\\\Desktop\\\\pidev\\\\backend\\\\stadna-backend\\\\src\\\\main\\\\java\\\\tn\\\\stadna\\\\project\\\\entities\" -name \"TeamMember.java\" -exec cat {} \\\\;)",
+      "Bash(find \"c:\\\\Users\\\\Mohamed Amine\\\\Desktop\\\\pidev\\\\backend\\\\stadna-backend\\\\src\\\\main\\\\java\\\\tn\\\\stadna\\\\project\\\\services\\\\TeamMemberService\" -name \"*.java\" -exec cat {} \\\\;)",
+      "Bash(find \"c:\\\\Users\\\\Mohamed Amine\\\\Desktop\\\\pidev\\\\frontend\\\\stadna-front\\\\src\\\\app\\\\backoffice\\\\pages\\\\games\\\\\" -type f \\\\\\( -name \"*.html\" -o -name \"*.ts\" \\\\\\) | head -100)",
+      "Read(//c/Users/Mohamed Amine/Desktop/pidev/backend/stadna-backend/src/main/resources/**)",
+      "Read(//c/Users/Mohamed Amine/Desktop/pidev/backend/stadna-backend/**)",
+      "Bash(pip --version)",
+      "Bash(pip install:*)",
+      "Bash(python app.py)",
+      "Bash(curl -s http://localhost:5000/api/var/health)",
+      "Bash(curl -s -X POST http://localhost:5000/api/var/chat/test-session -H 'Content-Type: application/json' -d '{\"message\": \"Was the player offside?\", \"job_id\": \"\"}')",
+      "Bash(python -)",
+      "Bash(curl -s -X POST http://localhost:5000/api/var/upload-clip -F video=@uploads/test_clip.mp4 -F decision_type=offside -F user_id=1)",
+      "Bash(curl -s http://localhost:5000/api/var/status/f81fcfb9-6868-42c3-af64-c59f4e28a125)",
+      "Bash(curl -s http://localhost:5000/api/var/result/f81fcfb9-6868-42c3-af64-c59f4e28a125)",
+      "Bash(python -m json.tool)",
+      "Bash(curl -v http://localhost:5000/api/var/result/f81fcfb9-6868-42c3-af64-c59f4e28a125)",
+      "Bash(python -c ':*)",
+      "Bash(taskkill /F /IM python.exe)"
+    ],
+    "additionalDirectories": [
+      "c:\\Users\\Mohamed Amine\\Desktop\\pidev\\backend\\stadna-backend\\src\\main\\java\\tn\\stadna\\project\\controller\\gamificationControllers",
+      "c:\\Users\\Mohamed Amine\\Desktop\\pidev\\backend\\stadna-backend\\src\\main\\java\\tn\\stadna\\project\\entities\\gamificationEntities",
+      "c:\\Users\\Mohamed Amine\\Desktop\\pidev\\backend\\stadna-backend\\src\\main\\java\\tn\\stadna\\project\\dto",
+      "c:\\Users\\Mohamed Amine\\Desktop\\pidev\\backend\\stadna-backend\\src\\main\\java\\tn\\stadna\\project\\repository\\gamificationRepository",
+      "c:\\Users\\Mohamed Amine\\Desktop\\pidev\\backend\\stadna-backend\\src\\main\\java\\tn\\stadna\\project\\services\\gamificationServices"
+    ]
+  }
+}

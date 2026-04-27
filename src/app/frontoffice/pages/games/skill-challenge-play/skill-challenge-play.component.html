@@ -1,0 +1,453 @@
+<div class="pk-page">
+
+  <!-- ── NAV BAR ─────────────────────────────────────────────────────────── -->
+  <nav class="pk-nav">
+    <button class="nav-back" (click)="goBack()">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+    </button>
+    <span class="nav-title">{{ challenge?.name }}</span>
+    <div class="nav-dots">
+      <span *ngFor="let r of results" class="ndot" [class.ng]="r" [class.ns]="!r"></span>
+      <span *ngFor="let _ of [].constructor(totalShots - results.length)" class="ndot np"></span>
+    </div>
+  </nav>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       PERSISTENT HAND-CAMERA PANEL
+       Lives outside all phase *ngIf blocks so the video element never leaves
+       the DOM — the webcam stream stays attached across phase transitions.
+       Shown on intro (large preview) and during gameplay (corner PIP).
+  ══════════════════════════════════════════════════════════════════════ -->
+  <div *ngIf="handMode" class="hcam"
+    [class.hcam-intro]="phase === 'intro'"
+    [class.hcam-game]="isGamePhase"
+    [class.hcam-hidden]="phase === 'countdown' || phase === 'done'">
+
+    <!-- Header bar -->
+    <div class="hcam-header">
+      <span class="hcam-title">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+        Hand Gesture Cam
+      </span>
+      <span class="hcam-status" [class.st-loading]="!handReady" [class.st-wait]="handReady && !handDetected" [class.st-on]="handReady && handDetected">
+        <span class="st-dot"></span>
+        {{ !handReady ? 'Loading AI…' : !handDetected ? 'No hand' : 'Hand detected' }}
+      </span>
+    </div>
+
+    <!-- Camera feed area -->
+    <div class="hcam-feed">
+      <!-- Hidden video (MediaPipe reads this) -->
+      <video #handVideoEl autoplay muted playsinline class="hcam-video"></video>
+      <!-- Display canvas: mirrored video + skeleton drawn by MediaPipe callback -->
+      <canvas #handCanvasEl class="hcam-canvas"></canvas>
+
+      <!-- Zone grid overlaid on the camera image -->
+      <div class="hcam-zones">
+        <div *ngFor="let z of zones; let i = index"
+          class="hcam-zone"
+          [class.hcz-targeted]="targetZone === z"
+          [class.hcz-top]="isTopRow(z)"
+          [class.hcz-bottom]="!isTopRow(z)">
+          <!-- Zone label + arrow -->
+          <span class="hcz-lbl">
+            {{ zoneAbbr[z] }}
+            <span class="hcz-arrow">{{ ['↖','↑','↗','↙','↓','↘'][z] }}</span>
+          </span>
+          <!-- Countdown ring inside targeted zone -->
+          <svg *ngIf="targetZone === z" class="hcz-ring" viewBox="0 0 80 80">
+            <circle cx="40" cy="40" r="30" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="5"/>
+            <circle cx="40" cy="40" r="30" fill="none"
+              stroke="#10b981" stroke-width="5" stroke-linecap="round"
+              stroke-dasharray="188.5"
+              [attr.stroke-dashoffset]="188.5 * (1 - targetProgress / 100)"
+              style="transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset 0.08s linear"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- "Not ready" overlay -->
+      <div *ngIf="!handReady" class="hcam-loading-overlay">
+        <div class="hcl-spinner"></div>
+        <p>Loading hand detection…</p>
+      </div>
+    </div>
+
+    <!-- Target status bar -->
+    <div class="hcam-bar">
+      <ng-container *ngIf="!handDetected">
+        <span class="hcb-idle">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v4"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+          Raise your hand in front of the camera
+        </span>
+      </ng-container>
+      <ng-container *ngIf="handDetected && targetZone === null">
+        <span class="hcb-aim">Point index finger at a zone to aim</span>
+      </ng-container>
+      <ng-container *ngIf="handDetected && targetZone !== null">
+        <span class="hcb-zone">🎯 {{ handZoneName }}</span>
+        <div class="hcb-track">
+          <div class="hcb-fill"
+            [style.width.%]="targetProgress"
+            [class.hcb-ready]="targetProgress >= 88">
+          </div>
+        </div>
+        <span class="hcb-pct">{{ targetProgress.toFixed(0) }}%</span>
+      </ng-container>
+    </div>
+
+    <!-- Instruction (intro only) -->
+    <p *ngIf="phase === 'intro'" class="hcam-hint">
+      ☝️ Point your <strong>index finger</strong> at the zone you want to shoot — hold steady for <strong>1.4 s</strong> to fire automatically
+    </p>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       INTRO
+  ══════════════════════════════════════════════════════════════════════ -->
+  <div *ngIf="phase === 'intro'" class="intro-screen" [class.intro-with-cam]="handMode">
+
+    <div class="intro-stadium-glow"></div>
+
+    <div class="intro-badge">
+      <svg *ngIf="isGoalkeeper" width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v4"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+      <svg *ngIf="!isGoalkeeper" width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 7.5l2.5 1.8v3l-2.5 1.8-2.5-1.8v-3L12 7.5z"/></svg>
+    </div>
+
+    <h1 class="intro-title">{{ challenge?.name }}</h1>
+    <p  class="intro-desc">{{ challenge?.description }}</p>
+
+    <div class="intro-stats">
+      <div class="istat"><span class="istat-num">{{ totalShots }}</span><span class="istat-lbl">{{ isGoalkeeper ? 'Saves' : 'Shots' }}</span></div>
+      <div class="istat-div"></div>
+      <div class="istat"><span class="istat-num">20</span><span class="istat-lbl">pts / {{ isGoalkeeper ? 'save' : 'goal' }}</span></div>
+      <div class="istat-div"></div>
+      <div class="istat"><span class="istat-num">{{ challenge?.maxScore }}</span><span class="istat-lbl">max score</span></div>
+    </div>
+
+    <!-- Mode toggles -->
+    <div class="mode-row">
+      <button class="mode-pill" [class.mode-on]="aiMode" (click)="toggleAiMode()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        AI Mode
+        <span class="mode-dot" [class.on]="aiMode"></span>
+      </button>
+      <button class="mode-pill" [class.mode-on]="handMode" (click)="toggleHandMode()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v4"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+        Hand Gesture {{ handMode ? '(ON)' : '' }}
+        <span class="mode-dot" [class.on]="handMode"></span>
+      </button>
+    </div>
+
+    <div *ngIf="aiMode && shotHistory.length" class="mode-tip ai-tip">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+      AI has {{ shotHistory.length }} shots in memory —
+      <button class="clear-btn" (click)="clearHistory()">clear</button>
+    </div>
+    <p *ngIf="handError" class="hand-err">{{ handError }}</p>
+
+    <p class="intro-rule">
+      <ng-container *ngIf="!isGoalkeeper">{{ handMode ? 'Point your hand at a zone on camera and hold to shoot. Or click a zone.' : 'Click a zone to shoot. Keeper saves = game over.' }}</ng-container>
+      <ng-container *ngIf="isGoalkeeper">{{ handMode ? 'Point your hand at a zone to dive and block the AI. Or click.' : 'Dive to block the AI striker. One goal conceded = game over.' }}</ng-container>
+    </p>
+
+    <button (click)="startGame()" class="kickoff-btn">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 3l14 9-14 9V3z"/></svg>
+      Kick Off
+    </button>
+
+  </div><!-- /intro -->
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       COUNTDOWN
+  ══════════════════════════════════════════════════════════════════════ -->
+  <div *ngIf="phase === 'countdown'" class="countdown-wrap">
+    <div class="cd-ring"><span class="cd-num" [class.go]="countdown <= 0">{{ countdown > 0 ? countdown : 'GO!' }}</span></div>
+    <p class="cd-label">Get ready…</p>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       ACTIVE GAME  (aiming / shooting / result)
+  ══════════════════════════════════════════════════════════════════════ -->
+  <div *ngIf="isGamePhase" class="game-layout" [class.game-layout-cam]="handMode">
+
+    <!-- HUD strip -->
+    <div class="game-hud">
+      <div class="hud-score-block">
+        <span class="hud-score">{{ score }}</span>
+        <span class="hud-score-lbl">pts</span>
+      </div>
+      <div class="hud-center">
+        <div class="hud-dots-row">
+          <span *ngFor="let r of results" class="hdot" [class.hg]="r" [class.hs]="!r"></span>
+          <span *ngFor="let _ of [].constructor(totalShots - results.length)" class="hdot hp"></span>
+        </div>
+        <span class="hud-shot-lbl">{{ currentShot + 1 }} / {{ totalShots }}</span>
+      </div>
+      <div class="hud-right-block">
+        <ng-container *ngIf="aiMode && aiPrediction">
+          <span class="hud-ai-label">AI read</span>
+          <span class="hud-ai-val" [style.color]="aiDiffColor">{{ aiConfPct }}%</span>
+        </ng-container>
+        <ng-container *ngIf="!aiMode || !aiPrediction">
+          <span class="hud-max-lbl">max</span>
+          <span class="hud-max-val">{{ challenge?.maxScore }}</span>
+        </ng-container>
+      </div>
+    </div>
+
+    <!-- ── MAIN SCENE + optional camera side-panel ─────────────────────── -->
+    <div class="game-body">
+
+      <!-- ── GOAL SCENE ────────────────────────────────────────────────── -->
+      <div class="game-scene" #sceneEl>
+
+        <!-- Stadium atmosphere -->
+        <div class="stadium-bg">
+          <div class="sb-crowd-l"></div>
+          <div class="sb-crowd-r"></div>
+          <div class="sb-light-l"></div>
+          <div class="sb-light-r"></div>
+          <div class="sb-floodlight fl-l"></div>
+          <div class="sb-floodlight fl-r"></div>
+        </div>
+
+        <!-- Pitch markings -->
+        <div class="pitch-area">
+          <div class="penalty-arc"></div>
+          <div class="penalty-box-line"></div>
+          <div class="penalty-spot"></div>
+        </div>
+
+        <!-- ─── GOAL STRUCTURE ──────────────────────────────────────────── -->
+        <div class="goal-wrap">
+          <svg class="goal-net-svg" preserveAspectRatio="none">
+            <defs>
+              <pattern id="netpat" width="26" height="22" patternUnits="userSpaceOnUse">
+                <path d="M0 0 H26 M0 11 H26 M0 22 H26 M0 0 V22 M13 0 V22 M26 0 V22"
+                  stroke="rgba(255,255,255,0.1)" stroke-width="0.7" fill="none"/>
+              </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#netpat)"/>
+          </svg>
+
+          <!-- Zone grid -->
+          <div class="zone-grid">
+            <button
+              *ngFor="let z of zones"
+              class="zone"
+              [class.z-hover]="phase === 'aiming' && hoverZone === z"
+              [class.z-targeted]="phase === 'aiming' && targetZone === z && handMode"
+              [class.z-ai-heat]="aiMode && aiPrediction && phase === 'aiming'"
+              [class.z-goal]="zoneGoalState(z)"
+              [class.z-save]="zoneSavedState(z)"
+              [disabled]="phase !== 'aiming'"
+              (mouseenter)="hoverZone = z"
+              (mouseleave)="hoverZone = null"
+              (click)="isGoalkeeper ? dive(z) : shoot(z)">
+
+              <div *ngIf="aiMode && aiPrediction && phase === 'aiming'"
+                class="ai-heat"
+                [style.opacity]="aiPrediction.zone_probabilities[z] * 0.75 + 0.03">
+              </div>
+
+              <span *ngIf="phase === 'aiming' && (hoverZone === z || targetZone === z)"
+                class="zone-lbl">{{ zoneName(z) }}</span>
+
+              <!-- Hold ring -->
+              <svg *ngIf="handMode && targetZone === z && phase === 'aiming'"
+                class="hold-ring-svg" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="38" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="5"/>
+                <circle cx="50" cy="50" r="38" fill="none"
+                  stroke="#10b981" stroke-width="5" stroke-linecap="round"
+                  stroke-dasharray="238.76"
+                  [attr.stroke-dashoffset]="holdRingOffset()"
+                  style="transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset 0.07s linear"/>
+              </svg>
+
+              <span *ngIf="isBallZone(z)" class="ball-in-zone"
+                [class.biz-goal]="lastGoal" [class.biz-save]="!lastGoal">
+                <svg width="28" height="28" viewBox="0 0 40 40" fill="none">
+                  <circle cx="20" cy="20" r="18" fill="white" stroke="#ccc" stroke-width="1.5"/>
+                  <path d="M20 8 L23 14 L29 14 L25 19 L27 24 L20 21 L13 24 L15 19 L11 14 L17 14 Z" fill="#1a1a1a" opacity="0.85"/>
+                </svg>
+              </span>
+            </button>
+          </div>
+
+          <!-- Goalkeeper -->
+          <div class="keeper-wrap" [ngClass]="keeperClass()">
+            <svg class="keeper-svg" viewBox="0 0 60 96" fill="none">
+              <circle cx="30" cy="12" r="10" fill="#f5c6a0" stroke="#d4a574" stroke-width="1"/>
+              <path d="M20 9 Q30 2 40 9" stroke="#5c3d1e" stroke-width="4" stroke-linecap="round" fill="none"/>
+              <rect x="16" y="22" width="28" height="30" rx="7" fill="#047857"/>
+              <rect x="20" y="22" width="5" height="30" fill="#065f46" opacity="0.6" rx="2"/>
+              <rect x="35" y="22" width="5" height="30" fill="#065f46" opacity="0.6" rx="2"/>
+              <text x="30" y="42" text-anchor="middle" fill="white" font-size="10" font-weight="bold" font-family="system-ui">1</text>
+              <path d="M16 26 Q6 36 4 44" stroke="#f5c6a0" stroke-width="7" stroke-linecap="round"/>
+              <ellipse cx="4" cy="47" rx="6" ry="5" fill="#fbbf24" stroke="#d97706" stroke-width="1"/>
+              <path d="M44 26 Q54 36 56 44" stroke="#f5c6a0" stroke-width="7" stroke-linecap="round"/>
+              <ellipse cx="56" cy="47" rx="6" ry="5" fill="#fbbf24" stroke="#d97706" stroke-width="1"/>
+              <rect x="16" y="50" width="28" height="12" rx="4" fill="#0c4a6e"/>
+              <path d="M20 62 L18 82" stroke="#f5c6a0" stroke-width="8" stroke-linecap="round"/>
+              <path d="M40 62 L42 82" stroke="#f5c6a0" stroke-width="8" stroke-linecap="round"/>
+              <ellipse cx="17" cy="84" rx="8" ry="4" fill="#1e293b"/>
+              <ellipse cx="43" cy="84" rx="8" ry="4" fill="#1e293b"/>
+            </svg>
+          </div>
+
+          <div class="post post-l"></div>
+          <div class="post post-r"></div>
+          <div class="crossbar"></div>
+          <div class="post-shadow post-shadow-l"></div>
+          <div class="post-shadow post-shadow-r"></div>
+        </div><!-- /goal-wrap -->
+
+        <!-- Flying ball -->
+        <div class="penalty-ball" #ballEl
+          [class.flying]="ballFlying"
+          [style.--tx]="ballTX + 'px'"
+          [style.--ty]="ballTY + 'px'">
+          <svg viewBox="0 0 40 40" fill="none">
+            <circle cx="20" cy="20" r="18" fill="white" stroke="#ddd" stroke-width="1"/>
+            <path d="M20 8 L23.5 14 L30 14 L25 19 L27 25 L20 21 L13 25 L15 19 L10 14 L16.5 14 Z" fill="#111" opacity="0.88"/>
+            <ellipse cx="14" cy="13" rx="4" ry="3" fill="rgba(255,255,255,0.35)" transform="rotate(-20 14 13)"/>
+          </svg>
+        </div>
+
+        <!-- FX overlays -->
+        <div class="fx-overlay goal-fx" [class.active]="goalFlash">
+          <div class="fx-rays"></div>
+          <div class="fx-text">GOAL!</div>
+        </div>
+        <div class="fx-overlay save-fx" [class.active]="saveFlash">
+          <div class="fx-text">SAVED!</div>
+        </div>
+
+        <div *ngIf="isGoalkeeper && phase === 'aiming'" class="ai-striker-label">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 7.5l2.5 1.8v3l-2.5 1.8-2.5-1.8v-3L12 7.5z"/></svg>
+          AI Striker{{ aiMode ? ' (AI-biased)' : '' }}
+        </div>
+
+      </div><!-- /game-scene -->
+
+    </div><!-- /game-body -->
+
+    <!-- Feedback strip -->
+    <div class="feedback-strip"
+      [class.fs-aim]="phase === 'aiming'"
+      [class.fs-goal]="(phase === 'shooting' || phase === 'result') && lastGoal && showBall"
+      [class.fs-save]="(phase === 'shooting' || phase === 'result') && !lastGoal && showBall">
+      <ng-container *ngIf="phase === 'aiming' && !handMode && !isGoalkeeper">Click a zone to shoot</ng-container>
+      <ng-container *ngIf="phase === 'aiming' && !handMode && isGoalkeeper">Click a zone to dive</ng-container>
+      <ng-container *ngIf="phase === 'aiming' && handMode && !handDetected">✋ Show your hand to the camera on the right</ng-container>
+      <ng-container *ngIf="phase === 'aiming' && handMode && handDetected && targetZone === null">👆 Point index finger at a zone — hold 1.4s</ng-container>
+      <ng-container *ngIf="phase === 'aiming' && handMode && handDetected && targetZone !== null">🎯 Targeting <strong>{{ handZoneName }}</strong> — {{ targetProgress.toFixed(0) }}% — keep steady!</ng-container>
+      <ng-container *ngIf="(phase === 'shooting' || phase === 'result') && showBall && lastGoal && !isGoalkeeper">⚽ GOAL! +20 pts</ng-container>
+      <ng-container *ngIf="(phase === 'shooting' || phase === 'result') && showBall && !lastGoal && !isGoalkeeper">SAVED — Game Over</ng-container>
+      <ng-container *ngIf="(phase === 'shooting' || phase === 'result') && showBall && lastGoal && isGoalkeeper">SAVED! +20 pts</ng-container>
+      <ng-container *ngIf="(phase === 'shooting' || phase === 'result') && showBall && !lastGoal && isGoalkeeper">⚽ AI Scored — Game Over</ng-container>
+    </div>
+
+  </div><!-- /game-layout -->
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       DONE
+  ══════════════════════════════════════════════════════════════════════ -->
+  <div *ngIf="phase === 'done'" class="done-wrap">
+
+    <div class="result-card" [class.rc-perfect]="score === challenge?.maxScore">
+      <div class="rc-topline"></div>
+      <div class="rc-icon">
+        <ng-container *ngIf="score === challenge?.maxScore">
+          <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="1.6" stroke-linecap="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2z"/></svg>
+        </ng-container>
+        <ng-container *ngIf="score > 0 && score !== challenge?.maxScore">
+          <svg width="56" height="56" viewBox="0 0 24 24" fill="#fbbf24" stroke="#fbbf24" stroke-width="1"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        </ng-container>
+        <ng-container *ngIf="score === 0">
+          <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M16 16s-1.5-2-4-2-4 2-4 2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+        </ng-container>
+      </div>
+      <h2 class="rc-title">
+        <ng-container *ngIf="score === challenge?.maxScore">Perfect Score! 🏆</ng-container>
+        <ng-container *ngIf="score > 0 && score !== challenge?.maxScore && results[results.length-1]">Well Played!</ng-container>
+        <ng-container *ngIf="score > 0 && !results[results.length-1] && !isGoalkeeper">Keeper Got You!</ng-container>
+        <ng-container *ngIf="score > 0 && !results[results.length-1] && isGoalkeeper">AI Striker Won!</ng-container>
+        <ng-container *ngIf="score === 0">Better Luck Next Time</ng-container>
+      </h2>
+
+      <div class="score-ring">
+        <svg viewBox="0 0 120 120" class="ring-svg">
+          <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="8"/>
+          <circle cx="60" cy="60" r="50" fill="none"
+            [attr.stroke]="score === 0 ? '#ef4444' : '#10b981'"
+            stroke-width="8" stroke-linecap="round"
+            stroke-dasharray="314.16"
+            [attr.stroke-dashoffset]="314.16 * (1 - scorePercent / 100)"
+            style="transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset 1.3s ease"/>
+        </svg>
+        <div class="ring-inner">
+          <span class="ring-pts">{{ score }}</span>
+          <span class="ring-max">/ {{ challenge?.maxScore }}</span>
+        </div>
+      </div>
+
+      <div class="shot-recap">
+        <div *ngFor="let r of results" class="recap-chip" [class.chip-g]="r" [class.chip-s]="!r">
+          <svg *ngIf="r"  width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+          <svg *ngIf="!r" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </div>
+      </div>
+
+      <p *ngIf="submitting"  class="rc-status">Saving score…</p>
+      <p *ngIf="submitError" class="rc-err">{{ submitError }}</p>
+      <p *ngIf="submitted"   class="rc-ok">Score saved ✓</p>
+
+      <div class="rc-btns">
+        <button (click)="playAgain()" class="btn-again">Play Again</button>
+        <button (click)="goBack()"    class="btn-back">All Challenges</button>
+      </div>
+    </div>
+
+    <!-- AI Analysis card -->
+    <div *ngIf="aiMode && aiAnalysis" class="ai-card">
+      <div class="ai-card-header">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        AI Pattern Analysis
+        <span class="diff-badge" [class.diff-easy]="aiAnalysis.ai_difficulty==='easy'" [class.diff-med]="aiAnalysis.ai_difficulty==='medium'" [class.diff-hard]="aiAnalysis.ai_difficulty==='hard'">
+          {{ aiAnalysis.ai_difficulty | titlecase }} to predict
+        </span>
+      </div>
+      <div class="hm-grid">
+        <div *ngFor="let z of zones" class="hm-cell" [style.background]="'rgba(16,185,129,' + (zoneBarWidth(z)/100 * 0.75 + 0.06) + ')'">
+          <span class="hm-pct">{{ zoneBarWidth(z) }}%</span>
+          <span class="hm-lbl">{{ z < 3 ? 'T' : 'B' }}{{ ['L','C','R'][z%3] }}</span>
+        </div>
+      </div>
+      <div class="ai-tip-box">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"><path d="M12 22h0m-6-6a9 9 0 1 1 12 0l-1.5 1.5a2 2 0 0 0-.59 1.41V19a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-.09a2 2 0 0 0-.59-1.41z"/></svg>
+        {{ aiAnalysis.tip }}
+      </div>
+    </div>
+
+    <!-- Leaderboard -->
+    <div class="lb-card">
+      <h3 class="lb-heading">
+        <svg width="15" height="15" fill="#fbbf24" viewBox="0 0 24 24"><path d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>
+        Leaderboard
+      </h3>
+      <div *ngIf="leaderboardLoading" class="lb-spin"><div class="lb-spinner"></div></div>
+      <p *ngIf="!leaderboardLoading && leaderboard.length === 0" class="lb-empty">No scores yet — be the first!</p>
+      <div *ngIf="!leaderboardLoading && leaderboard.length" class="lb-list">
+        <div *ngFor="let e of leaderboard; let i = index" class="lb-row" [class.lb-me]="e.userId === auth.session?.userId">
+          <span class="lb-rank" [class.gold]="i===0" [class.silver]="i===1" [class.bronze]="i===2">{{ i + 1 }}</span>
+          <span class="lb-name">{{ e.username }}</span>
+          <span class="lb-pts">{{ e.score }}<span class="lb-pts-lbl"> pts</span></span>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /done-wrap -->
+
+</div><!-- /pk-page -->

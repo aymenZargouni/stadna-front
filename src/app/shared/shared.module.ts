@@ -1,16 +1,18 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClientModule } from '@angular/common/http';
-
+import { FantasyCountdownComponent } from './components/fantasy-countdown/fantasy-countdown.component';
 
 @NgModule({
   declarations: [],
   imports: [
     CommonModule,
-    HttpClientModule
+    HttpClientModule,
+    FantasyCountdownComponent
   ],
   exports: [
-    HttpClientModule
+    HttpClientModule,
+    FantasyCountdownComponent
   ]
 })
 export class SharedModule { }

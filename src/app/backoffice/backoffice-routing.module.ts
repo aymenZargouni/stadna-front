@@ -13,6 +13,11 @@ import { AdminForumComponent } from './pages/forum/admin-forum.component';
 import { AdminUsersComponent } from './pages/users/admin-users.component';
 import { FantasyGameComponent } from './pages/games/fantasy-game/fantasy-game.component';
 import { AddFantasyGameComponent } from './pages/games/fantasy-game/add-fantasy-game/add-fantasy-game.component';
+import { FantasyTeamComponent } from './pages/games/fantasy-team/fantasy-team.component';
+import { SkillChallengeComponent } from './pages/games/skill-challenge/skill-challenge.component';
+import { GamesTrackComponent } from './pages/games/games-track/games-track.component';
+import { VarProAdminComponent } from './pages/var-pro/var-pro-admin.component';
+import { FreekickManageComponent } from './pages/games/freekick-manage/freekick-manage.component';
 
 const routes: Routes = [
   {
@@ -35,9 +40,14 @@ const routes: Routes = [
         children: [
           { path: '', pathMatch: 'full', redirectTo: 'fantasy' },
           { path: 'fantasy', component: FantasyGameComponent },
-          { path: 'fantasy/add', component: AddFantasyGameComponent }
+          { path: 'fantasy/add', component: AddFantasyGameComponent },
+          { path: 'fantasy-team', component: FantasyTeamComponent },
+          { path: 'skill-challenges', component: SkillChallengeComponent },
+          { path: 'track', component: GamesTrackComponent },
+          { path: 'freekick', component: FreekickManageComponent }
         ]
-      }
+      },
+      { path: 'var-pro', component: VarProAdminComponent }
     ]
   }
 ];

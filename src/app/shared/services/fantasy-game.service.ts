@@ -30,4 +30,8 @@ export class FantasyGameService {
   delete(id: number): Observable<any> {
     return this.http.delete<any>(`${this.apiUrl}/${id}`);
   }
+
+  notifyUsers(id: number): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/${id}/notify`, {});
+  }
 }

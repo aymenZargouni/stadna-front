@@ -69,6 +69,23 @@
     <div class="rounded-xl border border-white/10 bg-slate-900/50 backdrop-blur-xl shadow-2xl shadow-black/50 overflow-hidden">
       <div class="p-8 space-y-6">
         <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-6">
+          <!-- Name Field -->
+          <div>
+            <label class="block text-sm font-semibold text-slate-100 mb-3">
+              Game Name
+              <span class="text-red-400 ml-1">*</span>
+            </label>
+            <input
+              type="text"
+              formControlName="fantasyGameName"
+              placeholder="e.g. Champions League Fantasy"
+              class="w-full rounded-lg bg-slate-800/50 border border-white/10 px-4 py-3 text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500/50 transition"
+            />
+            <div *ngIf="form.get('name')?.invalid && (form.get('name')?.dirty || form.get('name')?.touched)" class="mt-2 text-sm text-red-400">
+              <p *ngIf="form.get('fantasyGameName')?.errors?.['required']">Game name is required</p>
+            </div>
+          </div>
+
           <!-- Tournament ID Field -->
           <div>
             <label class="block text-sm font-semibold text-slate-100 mb-3">
@@ -124,23 +141,41 @@
             <p class="text-xs text-slate-500 mt-2">The total budget available for fantasy teams in this game</p>
           </div>
 
-          <!-- Status Field -->
+          <!-- Publish Date -->
           <div>
             <label class="block text-sm font-semibold text-slate-100 mb-3">
-              Status
+              Publish Date
               <span class="text-red-400 ml-1">*</span>
             </label>
-            <select 
-              formControlName="status"
-              class="w-full rounded-lg bg-slate-800/50 border border-white/10 px-4 py-3 text-white focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500/50 transition appearance-none"
-              style="background-image: url('data:image/svg+xml;charset=UTF-8,%3csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22rgb(148 163 184)%22 stroke-width=%222%22%3e%3cpath d=%22M6 9l6 6 6-6%22%3e%3c/path%3e%3c/svg%3e'); background-repeat: no-repeat; background-position: right 1rem center; background-size: 1.25rem; padding-right: 2.5rem;">
-              <option *ngFor="let status of statuses" [value]="status">{{ status }}</option>
-            </select>
-            <p class="text-xs text-slate-500 mt-2">
-              <span *ngIf="statusControl?.value === 'UPCOMING'" class="text-blue-400">● Upcoming - Game has not started yet</span>
-              <span *ngIf="statusControl?.value === 'ACTIVE'" class="text-emerald-400">● Active - Game is currently running</span>
-              <span *ngIf="statusControl?.value === 'FINISHED'" class="text-slate-400">● Finished - Game has ended</span>
-            </p>
+            <input
+              type="datetime-local"
+              formControlName="publishDate"
+              class="w-full rounded-lg bg-slate-800/50 border border-white/10 px-4 py-3 text-white focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500/50 transition [color-scheme:dark]"
+            />
+            <p class="text-xs text-slate-500 mt-2">When this date is reached the game becomes <span class="text-emerald-400">ACTIVE</span></p>
+            <div *ngIf="publishDateControl?.invalid && publishDateControl?.touched" class="mt-1 text-sm text-red-400">
+              Publish date is required
+            </div>
+          </div>
+
+          <!-- Finish Date -->
+          <div>
+            <label class="block text-sm font-semibold text-slate-100 mb-3">
+              Finish Date
+              <span class="text-red-400 ml-1">*</span>
+            </label>
+            <input
+              type="datetime-local"
+              formControlName="finishDate"
+              class="w-full rounded-lg bg-slate-800/50 border border-white/10 px-4 py-3 text-white focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500/50 transition [color-scheme:dark]"
+            />
+            <p class="text-xs text-slate-500 mt-2">When this date is reached the game becomes <span class="text-slate-400">FINISHED</span></p>
+            <div *ngIf="finishDateControl?.invalid && finishDateControl?.touched" class="mt-1 text-sm text-red-400">
+              Finish date is required
+            </div>
+            <div *ngIf="form.errors?.['finishBeforePublish'] && finishDateControl?.touched" class="mt-1 text-sm text-red-400">
+              Finish date must be after publish date
+            </div>
           </div>
 
           <!-- Form Actions -->
