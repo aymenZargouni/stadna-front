@@ -1,14 +1,14 @@
 <div class="relative border-b border-white/10 bg-[radial-gradient(circle_at_50%_0%,rgba(56,189,248,0.10),transparent_45%)]">
-  <div class="mx-auto max-w-6xl px-4 py-10 sm:py-12">
-    <a routerLink="/" class="text-xs text-slate-200/60 hover:text-emerald-300">← Home</a>
+  <div class="mx-auto max-w-7xl px-4 py-8 sm:py-10">
+    <a routerLink="/" class="text-sm text-slate-200/60 hover:text-emerald-300">← Home</a>
     <h1 class="mt-3 text-3xl font-semibold tracking-tight text-slate-100 sm:text-4xl">Forum</h1>
-    <p class="mt-2 max-w-2xl text-sm text-slate-200/70 sm:text-base">
+    <p class="mt-2 max-w-2xl text-base text-slate-200/75">
       Discuss tactics, organize friendlies, and share feedback — synced with the Stadna API.
     </p>
   </div>
 </div>
 
-<div class="mx-auto max-w-6xl px-4 py-10">
+<div class="mx-auto max-w-7xl px-4 py-8 sm:py-10">
   <div *ngIf="error" class="mb-4 rounded-xl border border-rose-400/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-100/90">
     {{ error }}
     <button type="button" class="ml-2 underline hover:no-underline" (click)="error = null">Dismiss</button>
@@ -22,120 +22,327 @@
     <input
       type="search"
       [(ngModel)]="searchTerm"
-      placeholder="Search posts…"
-      class="w-full max-w-md rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-slate-100 placeholder:text-slate-200/40 focus:border-emerald-400/50 focus:outline-none focus:ring-1 focus:ring-emerald-400/30"
+      placeholder="Search threads…"
+      class="w-full max-w-md rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-base text-slate-100 placeholder:text-slate-200/40 focus:border-emerald-400/50 focus:outline-none focus:ring-2 focus:ring-emerald-400/25"
     />
     <button
       type="button"
       (click)="openComposer()"
-      class="rounded-lg bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-slate-950 hover:bg-emerald-400"
+      class="rounded-xl bg-emerald-500 px-5 py-3 text-base font-semibold text-slate-950 hover:bg-emerald-400"
     >
       New post
     </button>
   </div>
 
-  <p *ngIf="!auth.isAuthenticated" class="mb-4 text-xs text-slate-200/50">
-    <a routerLink="/login" [queryParams]="{ returnUrl: '/forum' }" class="text-emerald-300 hover:text-emerald-200">Sign in</a>
-    to create a post (author is taken from your account).
+  <p *ngIf="!auth.isAuthenticated" class="mb-6 text-sm text-slate-200/55">
+    <a routerLink="/login" [queryParams]="{ returnUrl: '/forum' }" class="font-medium text-emerald-300 hover:text-emerald-200">Sign in</a>
+    to create a post or vote (author is taken from your account).
   </p>
 
-  <div *ngIf="composerOpen" class="mb-8 rounded-2xl border border-white/10 bg-white/5 p-6 shadow-xl">
+  <div *ngIf="composerOpen" class="mb-8 rounded-2xl border border-white/10 bg-white/5 p-6 shadow-xl sm:p-8">
     <div class="mb-4 flex items-center justify-between gap-2">
-      <h2 class="text-lg font-semibold text-slate-100">{{ editingId != null ? 'Edit post' : 'New post' }}</h2>
+      <h2 class="text-xl font-semibold text-slate-100">
+        {{ editingId != null ? 'Edit post' : isReplyMode() ? 'Reply' : 'New post' }}
+      </h2>
       <button type="button" class="text-sm text-slate-200/60 hover:text-slate-100" (click)="closeComposer()">Close</button>
     </div>
+    <div *ngIf="composeError" class="mb-4 rounded-xl border border-rose-400/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-100/90">
+      {{ composeError }}
+    </div>
     <form [formGroup]="composeForm" (ngSubmit)="submitCompose()" class="space-y-4">
-      <div>
-        <label class="block text-xs font-medium text-slate-200/80" for="forum-title">Title</label>
+      <div *ngIf="!isReplyMode()">
+        <label class="block text-sm font-medium text-slate-200/85" for="forum-title">Title</label>
         <input
           id="forum-title"
           type="text"
           formControlName="title"
           maxlength="150"
-          class="mt-1 w-full rounded-xl border border-white/10 bg-slate-950/50 px-4 py-2.5 text-sm text-slate-100 focus:border-emerald-400/50 focus:outline-none focus:ring-1 focus:ring-emerald-400/30"
+          class="mt-2 w-full rounded-xl border border-white/10 bg-slate-950/50 px-4 py-3 text-base text-slate-100 focus:border-emerald-400/50 focus:outline-none focus:ring-2 focus:ring-emerald-400/25"
           placeholder="Short headline"
         />
-        <p *ngIf="composeForm.controls.title.touched && composeForm.controls.title.errors?.['required']" class="mt-1 text-xs text-rose-300">
+        <p *ngIf="(composeSubmitted || composeForm.controls.title.touched) && composeForm.controls.title.errors?.['required']" class="mt-1 text-sm text-rose-300">
           Title is required.
         </p>
+        <p *ngIf="(composeSubmitted || composeForm.controls.title.touched) && composeForm.controls.title.errors?.['minlength']" class="mt-1 text-sm text-rose-300">
+          Title must be at least 3 characters.
+        </p>
+        <p *ngIf="(composeSubmitted || composeForm.controls.title.touched) && composeForm.controls.title.errors?.['maxlength']" class="mt-1 text-sm text-rose-300">
+          Title is too long (max 150).
+        </p>
+      </div>
+      <div *ngIf="isReplyMode()" class="rounded-xl border border-sky-400/20 bg-sky-500/10 px-4 py-3 text-sm text-sky-100/90">
+        Replying in thread: <span class="font-semibold">{{ composeForm.controls.title.value }}</span>
       </div>
       <div>
-        <label class="block text-xs font-medium text-slate-200/80" for="forum-content">Content</label>
+        <label class="block text-sm font-medium text-slate-200/85" for="forum-content">Content</label>
         <textarea
           id="forum-content"
           formControlName="content"
           rows="6"
-          class="mt-1 w-full resize-y rounded-xl border border-white/10 bg-slate-950/50 px-4 py-2.5 text-sm text-slate-100 focus:border-emerald-400/50 focus:outline-none focus:ring-1 focus:ring-emerald-400/30"
-          placeholder="Write your message…"
+          maxlength="20000"
+          class="mt-2 w-full resize-y rounded-xl border border-white/10 bg-slate-950/50 px-4 py-3 text-base leading-relaxed text-slate-100 focus:border-emerald-400/50 focus:outline-none focus:ring-2 focus:ring-emerald-400/25"
+          placeholder="Write your message… (at least 10 characters)"
         ></textarea>
-        <p *ngIf="composeForm.controls.content.touched && composeForm.controls.content.errors?.['required']" class="mt-1 text-xs text-rose-300">
+        <p *ngIf="(composeSubmitted || composeForm.controls.content.touched) && composeForm.controls.content.errors?.['required']" class="mt-1 text-sm text-rose-300">
           Content is required.
+        </p>
+        <p *ngIf="(composeSubmitted || composeForm.controls.content.touched) && composeForm.controls.content.errors?.['minlength']" class="mt-1 text-sm text-rose-300">
+          Content must be at least 10 characters.
+        </p>
+        <p *ngIf="(composeSubmitted || composeForm.controls.content.touched) && composeForm.controls.content.errors?.['maxlength']" class="mt-1 text-sm text-rose-300">
+          Content is too long (max 20 000 characters).
         </p>
       </div>
       <button
         type="submit"
         [disabled]="saving"
-        class="rounded-xl bg-emerald-500 px-5 py-2.5 text-sm font-semibold text-slate-950 hover:bg-emerald-400 disabled:opacity-60"
+        class="rounded-xl bg-emerald-500 px-6 py-3 text-base font-semibold text-slate-950 hover:bg-emerald-400 disabled:opacity-60"
       >
-        {{ saving ? 'Saving…' : editingId != null ? 'Update' : 'Publish' }}
+        {{ saving ? 'Saving…' : editingId != null ? 'Update' : isReplyMode() ? 'Reply' : 'Publish' }}
       </button>
     </form>
   </div>
 
-  <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
-    <div class="overflow-hidden rounded-2xl border border-white/10">
-      <div *ngIf="loading && forums.length === 0" class="px-6 py-12 text-center text-sm text-slate-200/50">Loading…</div>
-      <div *ngIf="!loading && filteredForums.length === 0" class="px-6 py-12 text-center text-sm text-slate-200/50">
+  <!-- Thread index ~320–400px; reader column takes the rest (was capped at 24rem — too narrow) -->
+  <div class="flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(280px,400px)_minmax(0,1fr)] lg:items-start lg:gap-10">
+    <div class="order-2 overflow-hidden rounded-2xl border border-white/10 bg-slate-950/25 lg:order-1 lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto">
+      <div *ngIf="loading && forums.length === 0" class="px-6 py-14 text-center text-base text-slate-200/50">Loading…</div>
+      <div *ngIf="!loading && filteredForums.length === 0" class="px-6 py-14 text-center text-base text-slate-200/50">
         No posts yet. Be the first to start a thread.
       </div>
 
-      <div *ngIf="filteredForums.length > 0" class="border-b border-white/10 bg-white/5 px-4 py-3 text-xs font-semibold uppercase tracking-wide text-slate-200/50 sm:px-6">
-        Posts ({{ filteredForums.length }})
+      <div *ngIf="filteredForums.length !== 0" class="sticky top-0 z-[1] border-b border-white/10 bg-slate-950/90 px-4 py-3 backdrop-blur-sm sm:px-5">
+        <p class="text-sm font-medium text-slate-200/80">Threads</p>
+        <p class="text-xs text-slate-400/80">Sorted by score · pick one to read</p>
       </div>
 
-      <button
-        type="button"
+      <div
         *ngFor="let f of filteredForums"
-        (click)="selectThread(f)"
-        class="flex w-full flex-col gap-1 border-b border-white/5 px-4 py-4 text-left last:border-b-0 hover:bg-white/[0.03] sm:px-6"
-        [class.ring-1]="selected?.id === f.id"
-        [class.ring-emerald-400]="selected?.id === f.id"
-        [class.ring-inset]="selected?.id === f.id"
+        class="forum-thread-row flex w-full gap-3 border-b border-white/5 px-3 py-4 last:border-b-0 sm:px-4"
+        [class.forum-thread-selected]="selected?.id === f.id"
       >
-        <span class="font-medium text-slate-100">{{ f.title }}</span>
-        <span class="text-xs text-slate-200/50">{{ authorLabel(f) }} · {{ formatDate(f.createdAt) }}</span>
-      </button>
+        <div class="forum-vote-rail forum-vote-rail--compact shrink-0 select-none self-start">
+          <button
+            type="button"
+            class="forum-vote-btn"
+            [class.forum-vote-active-up]="f.userVote === 'LIKE'"
+            [disabled]="votingId === f.id"
+            (click)="toggleLike(f)"
+            aria-label="Upvote"
+          >
+            ▲
+          </button>
+          <div
+            class="text-center text-xs font-bold tabular-nums"
+            [class.text-orange-300]="scorePositive(f)"
+            [class.text-indigo-300]="scoreNegative(f)"
+            [class.text-slate-300]="scoreNeutral(f)"
+          >
+            {{ netScore(f) }}
+          </div>
+          <button
+            type="button"
+            class="forum-vote-btn"
+            [class.forum-vote-active-down]="f.userVote === 'DISLIKE'"
+            [disabled]="votingId === f.id"
+            (click)="toggleDislike(f)"
+            aria-label="Downvote"
+          >
+            ▼
+          </button>
+        </div>
+        <button
+          type="button"
+          (click)="selectThread(f)"
+          class="min-w-0 flex-1 rounded-lg py-1 text-left transition-colors hover:bg-white/[0.04] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/40"
+        >
+          <span class="line-clamp-2 text-base font-medium leading-snug text-slate-100">{{ f.title }}</span>
+          <span class="mt-1.5 block text-sm text-slate-200/55">
+            {{ authorLabel(f) }} · {{ formatDate(f.createdAt) }} · {{ threadReplyCount(f) }} replies
+          </span>
+        </button>
+      </div>
     </div>
 
-    <aside class="lg:sticky lg:top-24 lg:self-start">
-      <div *ngIf="!selected" class="rounded-2xl border border-dashed border-white/15 bg-white/[0.02] p-6 text-sm text-slate-200/50">
-        Select a post to read the full thread.
+    <!-- Main reading pane: full width on mobile (order 1), wide fluid column on desktop -->
+    <aside class="order-1 min-w-0 w-full lg:order-2 lg:min-h-[200px]">
+      <div *ngIf="!selected" class="rounded-2xl border border-dashed border-white/15 bg-white/[0.02] px-6 py-16 text-center">
+        <p class="text-lg font-medium text-slate-200/70">Choose a thread</p>
+        <p class="mt-2 max-w-md mx-auto text-base text-slate-200/45">
+          Select a thread from the list to read the post and comments. On small screens, the list is below.
+        </p>
       </div>
 
-      <div *ngIf="selected" class="rounded-2xl border border-white/10 bg-white/5 p-6">
-        <div class="flex items-start justify-between gap-2">
-          <h2 class="text-lg font-semibold leading-snug text-slate-100">{{ selected!.title }}</h2>
-          <button type="button" class="shrink-0 text-xs text-slate-200/50 hover:text-slate-200" (click)="clearSelection()" aria-label="Close">✕</button>
+      <div *ngIf="selected" class="overflow-hidden rounded-2xl border border-white/10 bg-slate-950/40 shadow-xl ring-1 ring-white/[0.06]">
+        <!-- Original post -->
+        <div class="flex gap-4 border-b border-white/10 p-5 sm:gap-5 sm:p-6 lg:p-8">
+          <div class="forum-vote-rail forum-vote-rail--main shrink-0 select-none">
+            <button
+              type="button"
+              class="forum-vote-btn forum-vote-btn--main"
+              [class.forum-vote-active-up]="selected!.userVote === 'LIKE'"
+              [disabled]="votingId === selected!.id"
+              (click)="toggleLike(selected!)"
+              aria-label="Upvote"
+            >
+              ▲
+            </button>
+            <div
+              class="text-center text-sm font-bold tabular-nums"
+              [class.text-orange-300]="scorePositive(selected!)"
+              [class.text-indigo-300]="scoreNegative(selected!)"
+              [class.text-slate-300]="scoreNeutral(selected!)"
+            >
+              {{ netScore(selected!) }}
+            </div>
+            <button
+              type="button"
+              class="forum-vote-btn forum-vote-btn--main"
+              [class.forum-vote-active-down]="selected!.userVote === 'DISLIKE'"
+              [disabled]="votingId === selected!.id"
+              (click)="toggleDislike(selected!)"
+              aria-label="Downvote"
+            >
+              ▼
+            </button>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <h2 class="text-xl font-semibold leading-tight text-slate-50 sm:text-2xl">{{ selected!.title }}</h2>
+                <span
+                  *ngIf="isAdminPost(selected!)"
+                  class="mt-3 inline-flex rounded-full border border-amber-400/40 bg-amber-500/20 px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-amber-100"
+                  >Admin post</span>
+              </div>
+              <button
+                type="button"
+                class="shrink-0 rounded-lg px-2 py-1 text-sm text-slate-300/70 hover:bg-white/10 hover:text-slate-100"
+                (click)="clearSelection()"
+                aria-label="Close"
+              >
+                ✕
+              </button>
+            </div>
+            <p class="mt-3 text-sm text-slate-300/90">{{ authorLabel(selected!) }} · {{ formatDate(selected!.createdAt) }}</p>
+            <p *ngIf="selected!.updatedAt !== selected!.createdAt" class="mt-1 text-sm text-slate-400/80">Edited {{ formatDate(selected!.updatedAt) }}</p>
+          </div>
         </div>
-        <p class="mt-2 text-xs text-slate-200/50">{{ authorLabel(selected!) }} · {{ formatDate(selected!.createdAt) }}</p>
-        <p *ngIf="selected!.updatedAt !== selected!.createdAt" class="text-xs text-slate-200/40">Edited {{ formatDate(selected!.updatedAt) }}</p>
-        <div class="mt-4 whitespace-pre-wrap text-sm leading-relaxed text-slate-200/85">{{ selected!.content }}</div>
 
-        <div *ngIf="canEdit(selected!)" class="mt-6 flex flex-wrap gap-2">
-          <button
-            type="button"
-            (click)="startEdit(selected!)"
-            class="rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-slate-100 hover:bg-white/10"
-          >
-            Edit
-          </button>
-          <button
-            type="button"
-            (click)="deleteThread(selected!)"
-            class="rounded-lg border border-rose-400/25 bg-rose-500/10 px-3 py-1.5 text-xs font-medium text-rose-200 hover:bg-rose-500/15"
-          >
-            Delete
-          </button>
+        <div class="px-5 pb-6 sm:px-8 sm:pb-8">
+          <div class="forum-post-body rounded-2xl bg-slate-900/50 px-5 py-5 sm:px-6 sm:py-6 ring-1 ring-white/[0.07]">
+            <p class="whitespace-pre-wrap text-[1.0625rem] leading-[1.75] text-slate-100/95 sm:text-lg sm:leading-8">{{ selected!.content }}</p>
+          </div>
+
+          <div class="mt-6 flex flex-wrap gap-3">
+            <button
+              type="button"
+              (click)="openReplyToThread()"
+              class="rounded-xl border border-sky-400/30 bg-sky-500/15 px-4 py-2.5 text-sm font-semibold text-sky-50 hover:bg-sky-500/25"
+            >
+              Add comment
+            </button>
+            <button
+              *ngIf="canEdit(selected!)"
+              type="button"
+              (click)="startEdit(selected!)"
+              class="rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-sm font-medium text-slate-100 hover:bg-white/10"
+            >
+              Edit
+            </button>
+            <button
+              *ngIf="canEdit(selected!)"
+              type="button"
+              (click)="deleteThread(selected!)"
+              class="rounded-xl border border-rose-400/30 bg-rose-500/10 px-4 py-2.5 text-sm font-medium text-rose-100 hover:bg-rose-500/20"
+            >
+              Delete
+            </button>
+          </div>
+        </div>
+
+        <!-- Comments: larger type, more air -->
+        <div class="border-t border-white/10 bg-slate-950/50 px-5 py-6 sm:px-8 sm:py-8">
+          <div class="mb-6 flex flex-wrap items-baseline justify-between gap-2">
+            <h3 class="text-lg font-semibold text-slate-100">Comments</h3>
+            <span class="text-sm text-slate-400">{{ selected!.replies.length }} total</span>
+          </div>
+
+          <div *ngIf="selected!.replies.length === 0" class="rounded-2xl border border-dashed border-white/15 bg-slate-900/30 px-6 py-12 text-center">
+            <p class="text-base font-medium text-slate-300/80">No comments yet</p>
+            <p class="mt-2 text-sm text-slate-400/90">Be the first to join the discussion.</p>
+          </div>
+
+          <ul class="space-y-5 sm:space-y-6" *ngIf="selected!.replies.length !== 0">
+            <li
+              *ngFor="let reply of selected!.replies; trackBy: trackByForumId"
+              class="forum-comment-card flex gap-4 rounded-2xl border p-4 sm:gap-5 sm:p-5"
+              [ngClass]="isAdminPost(reply) ? 'border-amber-400/30 bg-gradient-to-br from-amber-500/[0.12] via-slate-900/50 to-slate-950/80' : 'border-white/10 bg-slate-900/40'"
+            >
+              <div class="forum-vote-rail forum-vote-rail--main shrink-0 select-none self-start">
+                <button
+                  type="button"
+                  class="forum-vote-btn forum-vote-btn--main"
+                  [class.forum-vote-active-up]="reply.userVote === 'LIKE'"
+                  [disabled]="votingId === reply.id"
+                  (click)="toggleLike(reply)"
+                  aria-label="Upvote"
+                >
+                  ▲
+                </button>
+                <div
+                  class="text-center text-sm font-bold tabular-nums"
+                  [class.text-orange-300]="scorePositive(reply)"
+                  [class.text-indigo-300]="scoreNegative(reply)"
+                  [class.text-slate-300]="scoreNeutral(reply)"
+                >
+                  {{ netScore(reply) }}
+                </div>
+                <button
+                  type="button"
+                  class="forum-vote-btn forum-vote-btn--main"
+                  [class.forum-vote-active-down]="reply.userVote === 'DISLIKE'"
+                  [disabled]="votingId === reply.id"
+                  (click)="toggleDislike(reply)"
+                  aria-label="Downvote"
+                >
+                  ▼
+                </button>
+              </div>
+              <div class="min-w-0 flex-1 border-l border-white/10 pl-4 sm:pl-5">
+                <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-300/90">
+                  <span class="text-base font-semibold text-slate-50">{{ authorLabel(reply) }}</span>
+                  <span
+                    *ngIf="isAdminPost(reply)"
+                    class="inline-flex rounded-full border border-amber-300/50 bg-amber-400/20 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-amber-100"
+                    >Staff</span>
+                  <span class="text-slate-500">·</span>
+                  <time class="text-slate-400">{{ formatDate(reply.createdAt) }}</time>
+                </div>
+
+                <p class="forum-comment-body mt-4 whitespace-pre-wrap text-slate-100/95">{{ reply.content }}</p>
+
+                <div class="mt-5 flex flex-wrap gap-2">
+                  <button
+                    *ngIf="canEdit(reply)"
+                    type="button"
+                    (click)="startEdit(reply)"
+                    class="rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm font-medium text-slate-100 hover:bg-white/10"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    *ngIf="canEdit(reply)"
+                    type="button"
+                    (click)="deleteThread(reply)"
+                    class="rounded-lg border border-rose-400/30 bg-rose-500/10 px-3 py-2 text-sm font-medium text-rose-100 hover:bg-rose-500/20"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </div>
+            </li>
+          </ul>
         </div>
       </div>
     </aside>

@@ -1,3 +1,93 @@
 :host {
   display: block;
 }
+
+/* Default / list rail — compact */
+.forum-vote-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.125rem;
+  min-width: 2.75rem;
+  padding: 0.35rem 0.2rem;
+  border-radius: 0.5rem;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.forum-vote-rail--compact {
+  min-width: 2.5rem;
+  padding: 0.25rem 0.125rem;
+}
+
+/* Main post + comments — larger hit targets */
+.forum-vote-rail--main {
+  min-width: 3rem;
+  padding: 0.5rem 0.35rem;
+  gap: 0.2rem;
+}
+
+.forum-vote-btn {
+  line-height: 1;
+  font-size: 0.7rem;
+  padding: 0.35rem 0.45rem;
+  border-radius: 0.35rem;
+  color: rgba(226, 232, 240, 0.5);
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.forum-vote-btn--main {
+  font-size: 0.85rem;
+  padding: 0.45rem 0.55rem;
+}
+
+.forum-vote-btn:hover:not(:disabled) {
+  color: rgba(251, 191, 36, 0.95);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.forum-vote-btn:disabled {
+  opacity: 0.45;
+  cursor: wait;
+}
+
+.forum-vote-active-up {
+  color: rgb(251, 146, 60) !important;
+}
+
+.forum-vote-active-down {
+  color: rgb(129, 140, 248) !important;
+}
+
+.forum-thread-row:focus-visible {
+  outline: 2px solid rgba(52, 211, 153, 0.45);
+  outline-offset: -2px;
+}
+
+.forum-thread-selected {
+  background-color: rgba(16, 185, 129, 0.08);
+  box-shadow: inset 3px 0 0 0 rgba(52, 211, 153, 0.65);
+}
+
+/* Readable comment body — ~17px, comfortable line height */
+.forum-comment-body {
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  letter-spacing: 0.01em;
+}
+
+@media (min-width: 640px) {
+  .forum-comment-body {
+    font-size: 1.125rem;
+    line-height: 1.75;
+  }
+}
+
+.forum-post-body {
+  max-width: 65ch;
+}
+
+.forum-comment-card {
+  scroll-margin-top: 1rem;
+}

@@ -1,68 +1,140 @@
 <div class="relative min-h-[calc(100dvh-4rem)] border-b border-white/10 bg-[radial-gradient(circle_at_50%_-10%,rgba(16,185,129,0.18),transparent_55%)]">
   <div class="mx-auto flex max-w-6xl flex-col items-center px-4 py-12 sm:py-16">
-    <a routerLink="/" class="mb-8 text-xs text-slate-200/60 hover:text-emerald-300">← Back to home</a>
+    <a routerLink="/" class="mb-8 text-sm text-slate-200/60 hover:text-emerald-300">← Back to home</a>
 
-    <div class="w-full max-w-md rounded-2xl border border-white/10 bg-white/5 p-8 shadow-2xl shadow-black/40">
+    <div class="w-full max-w-lg rounded-2xl border border-white/10 bg-white/5 p-8 shadow-2xl shadow-black/40">
       <div class="text-center">
         <span class="inline-grid h-12 w-12 place-items-center rounded-2xl bg-emerald-500/15 text-lg font-bold text-emerald-300 ring-1 ring-emerald-400/20">FH</span>
         <h1 class="mt-4 text-2xl font-semibold tracking-tight text-slate-100">Sign in</h1>
-        <p class="mt-1 text-sm text-slate-200/60">Welcome back — use your FootHub account.</p>
+        <p class="mt-1 text-sm text-slate-200/60">Password or Face ID (after you enroll in Profile).</p>
       </div>
 
-      @if (demoMessage) {
-        <p class="mt-6 rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-100/90">{{ demoMessage }}</p>
+      @if (serverError) {
+        <p class="mt-6 rounded-xl border border-rose-400/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-100/90">{{ serverError }}</p>
       }
 
-      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="mt-6 space-y-4">
-        <div>
-          <label for="login-username" class="block text-xs font-medium text-slate-200/80">Username</label>
-          <input
-            id="login-username"
-            type="text"
-            autocomplete="username"
-            formControlName="username"
-            class="mt-1 w-full rounded-xl border border-white/10 bg-slate-950/50 px-4 py-2.5 text-sm text-slate-100 placeholder:text-slate-200/40 focus:border-emerald-400/50 focus:outline-none focus:ring-1 focus:ring-emerald-400/30"
-            placeholder="your username"
-          />
-          @if (submitted || form.controls.username.touched) {
-            @if (form.controls.username.errors?.['required']) {
-              <p class="mt-1 text-xs text-rose-300">Username is required.</p>
-            }
-          }
-        </div>
-
-        <div>
-          <label for="login-password" class="block text-xs font-medium text-slate-200/80">Password</label>
-          <input
-            id="login-password"
-            type="password"
-            autocomplete="current-password"
-            formControlName="password"
-            class="mt-1 w-full rounded-xl border border-white/10 bg-slate-950/50 px-4 py-2.5 text-sm text-slate-100 placeholder:text-slate-200/40 focus:border-emerald-400/50 focus:outline-none focus:ring-1 focus:ring-emerald-400/30"
-            placeholder="••••••••"
-          />
-          @if (submitted || form.controls.password.touched) {
-            @if (form.controls.password.errors?.['required']) {
-              <p class="mt-1 text-xs text-rose-300">Password is required.</p>
-            } @else if (form.controls.password.errors?.['minlength']) {
-              <p class="mt-1 text-xs text-rose-300">At least 6 characters.</p>
-            }
-          }
-        </div>
-
-        <label class="flex cursor-pointer items-center gap-2 text-sm text-slate-200/70">
-          <input type="checkbox" formControlName="remember" class="h-4 w-4 rounded border-white/20 bg-slate-900 text-emerald-500 focus:ring-emerald-400/30" />
-          Remember me
-        </label>
-
+      <div class="mt-6 flex rounded-xl border border-white/10 bg-slate-950/40 p-1">
         <button
-          type="submit"
-          [disabled]="loading"
-          class="w-full rounded-xl bg-emerald-500 py-2.5 text-sm font-semibold text-slate-950 hover:bg-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/40"
+          type="button"
+          (click)="setMode('password')"
+          class="mode-tab"
+          [class.mode-tab--password-active]="mode === 'password'"
         >
-          @if (loading) { Signing in... } @else { Sign in }
+          Password
         </button>
-      </form>
+        <button
+          type="button"
+          (click)="setMode('face')"
+          class="mode-tab"
+          [class.mode-tab--face-active]="mode === 'face'"
+        >
+          Face ID
+        </button>
+      </div>
+
+      @if (mode === 'password') {
+        <form [formGroup]="form" (ngSubmit)="onSubmit()" class="mt-6 space-y-4">
+          <div>
+            <label for="login-username" class="block text-xs font-medium text-slate-200/80">Username or email</label>
+            <input
+              id="login-username"
+              type="text"
+              autocomplete="username"
+              formControlName="username"
+              (input)="serverError = null"
+              class="mt-1 w-full rounded-xl border border-white/10 bg-slate-950/50 px-4 py-2.5 text-sm text-slate-100 placeholder:text-slate-200/40 focus:border-emerald-400/50 focus:outline-none focus:ring-1 focus:ring-emerald-400/30"
+              placeholder="username or email"
+            />
+            @if (submitted || form.controls.username.touched) {
+              @if (form.controls.username.errors?.['required']) {
+                <p class="mt-1 text-xs text-rose-300">Username or email is required.</p>
+              }
+            }
+          </div>
+
+          <div>
+            <label for="login-password" class="block text-xs font-medium text-slate-200/80">Password</label>
+            <input
+              id="login-password"
+              type="password"
+              autocomplete="current-password"
+              formControlName="password"
+              (input)="serverError = null"
+              class="mt-1 w-full rounded-xl border border-white/10 bg-slate-950/50 px-4 py-2.5 text-sm text-slate-100 placeholder:text-slate-200/40 focus:border-emerald-400/50 focus:outline-none focus:ring-1 focus:ring-emerald-400/30"
+              placeholder="••••••••"
+            />
+            @if (submitted || form.controls.password.touched) {
+              @if (form.controls.password.errors?.['required']) {
+                <p class="mt-1 text-xs text-rose-300">Password is required.</p>
+              } @else if (form.controls.password.errors?.['minlength']) {
+                <p class="mt-1 text-xs text-rose-300">At least 6 characters.</p>
+              }
+            }
+          </div>
+
+          <label class="flex cursor-pointer items-center gap-2 text-sm text-slate-200/70">
+            <input type="checkbox" formControlName="remember" class="h-4 w-4 rounded border-white/20 bg-slate-900 text-emerald-500 focus:ring-emerald-400/30" />
+            Remember me
+          </label>
+
+          <button
+            type="submit"
+            [disabled]="loading"
+            class="w-full rounded-xl bg-emerald-500 py-2.5 text-sm font-semibold text-slate-950 hover:bg-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/40"
+          >
+            @if (loading) {
+              Signing in...
+            } @else {
+              Sign in
+            }
+          </button>
+        </form>
+      }
+
+      @if (mode === 'face') {
+        <form [formGroup]="faceForm" (ngSubmit)="onFaceSubmit()" class="mt-6 space-y-4">
+          <div>
+            <label for="face-username" class="block text-xs font-medium text-slate-200/80">Username or email</label>
+            <input
+              id="face-username"
+              type="text"
+              autocomplete="username"
+              formControlName="username"
+              (input)="serverError = null"
+              class="mt-1 w-full rounded-xl border border-white/10 bg-slate-950/50 px-4 py-2.5 text-sm text-slate-100 placeholder:text-slate-200/40 focus:border-indigo-400/50 focus:outline-none focus:ring-1 focus:ring-indigo-400/30"
+              placeholder="Same account you enrolled"
+            />
+            @if (faceSubmitted || faceForm.controls.username.touched) {
+              @if (faceForm.controls.username.errors?.['required']) {
+                <p class="mt-1 text-xs text-rose-300">Required.</p>
+              }
+            }
+          </div>
+
+          <app-face-capture (captured)="onFaceCaptured($event)" (captureError)="onFaceCaptureError($event)" />
+
+          @if (faceCaptureError) {
+            <p class="rounded-lg border border-amber-400/25 bg-amber-500/10 px-3 py-2 text-xs text-amber-100/90">{{ faceCaptureError }}</p>
+          }
+
+          <label class="flex cursor-pointer items-center gap-2 text-sm text-slate-200/70">
+            <input type="checkbox" formControlName="remember" class="h-4 w-4 rounded border-white/20 bg-slate-900 text-indigo-500 focus:ring-indigo-400/30" />
+            Remember me
+          </label>
+
+          <button
+            type="submit"
+            [disabled]="loading"
+            class="w-full rounded-xl bg-indigo-500 py-2.5 text-sm font-semibold text-white hover:bg-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-400/40"
+          >
+            @if (loading) {
+              Verifying…
+            } @else {
+              Sign in with Face ID
+            }
+          </button>
+        </form>
+      }
 
       <p class="mt-6 text-center text-sm text-slate-200/60">
         No account?

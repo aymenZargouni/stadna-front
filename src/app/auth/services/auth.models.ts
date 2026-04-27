@@ -1,4 +1,4 @@
-export type UserRole = 'USER' | 'ADMIN' | 'MODERATOR';
+export type UserRole = 'USER' | 'ADMIN' | 'STADIUM_OWNER' | 'MODERATOR';
 
 export interface AuthResponse {
   accessToken: string;
@@ -33,6 +33,13 @@ export interface MeResponse {
   username: string;
   email: string;
   role: UserRole;
+  /** Present on GET /api/users/me when backend supports Face ID */
+  faceLoginEnabled?: boolean;
+}
+
+export interface FaceLoginRequest {
+  username: string;
+  descriptor: number[];
 }
 
 export interface UpdateProfileRequest {

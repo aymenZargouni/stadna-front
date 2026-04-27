@@ -2,7 +2,7 @@
   <div>
     <p class="text-xs font-semibold uppercase tracking-widest text-slate-200/55">Platform</p>
     <h1 class="mt-1 text-2xl font-semibold text-slate-50">Settings</h1>
-    <p class="mt-1 text-sm text-slate-200/60">Branding, API keys, webhooks — keep the same dark canvas; settings panels read as “glass” cards.</p>
+    <p class="mt-1 text-sm text-slate-200/60">Branding, API keys, webhooks, and system maintenance.</p>
   </div>
 
   <div class="grid gap-6 lg:grid-cols-2">
@@ -26,9 +26,74 @@
     </div>
   </div>
 
+  <!-- Booking Cleanup Section -->
+  <div class="rounded-2xl border border-white/10 bg-white/5 p-6">
+    <div class="flex items-start gap-3">
+      <div class="rounded-full border border-amber-500/20 bg-amber-500/10 p-2">
+        <svg class="h-5 w-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+        </svg>
+      </div>
+      <div class="flex-1">
+        <h2 class="text-sm font-semibold text-slate-100">Booking Cleanup</h2>
+        <p class="mt-1 text-sm text-slate-200/65">
+          Automatically delete declined bookings to maintain database performance. 
+          The system also runs this cleanup automatically every 24 hours at 2:00 AM.
+        </p>
+        
+        @if (cleanupMessage) {
+          <div 
+            class="mt-4 rounded-lg p-3 text-sm"
+            [class]="cleanupMessageType === 'success' 
+              ? 'bg-emerald-500/10 border border-emerald-500/20 text-emerald-200' 
+              : 'bg-rose-500/10 border border-rose-500/20 text-rose-200'"
+          >
+            <div class="flex items-center justify-between">
+              <span>{{ cleanupMessage }}</span>
+              <button 
+                type="button"
+                (click)="clearMessage()"
+                class="ml-4 text-slate-200/60 hover:text-slate-200"
+              >
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        }
+        
+        <div class="mt-4 flex flex-wrap gap-3">
+          <button 
+            type="button"
+            (click)="cleanupDeclinedBookings()"
+            [disabled]="isLoading"
+            class="inline-flex items-center gap-2 rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-slate-950 transition-all hover:bg-amber-400 hover:shadow-lg hover:shadow-amber-500/25 disabled:opacity-50"
+          >
+            @if (isLoading) {
+              <div class="h-4 w-4 animate-spin rounded-full border-2 border-slate-950 border-t-transparent"></div>
+              Cleaning...
+            } @else {
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              </svg>
+              Clean Declined Bookings
+            }
+          </button>
+          <div class="flex items-center gap-2 text-sm text-slate-200/50">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            Auto-cleanup: Daily at 2:00 AM
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="rounded-2xl border border-emerald-400/20 bg-emerald-500/5 p-6 ring-1 ring-emerald-400/15">
     <h2 class="text-sm font-semibold text-emerald-100">Danger zone</h2>
-    <p class="mt-1 text-sm text-slate-200/65">Reset demo data, purge cache — placeholder buttons only.</p>
+    <p class="mt-1 text-sm text-slate-200/65">Reset demo data, purge cache, and other system operations.</p>
     <div class="mt-4 flex flex-wrap gap-2">
       <button type="button" class="rounded-xl border border-rose-400/40 bg-rose-500/15 px-4 py-2 text-sm font-medium text-rose-200 hover:bg-rose-500/25">Clear mock sessions</button>
     </div>

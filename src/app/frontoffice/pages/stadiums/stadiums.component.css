@@ -1,0 +1,161 @@
+/* Calendar Container & Modal Styling */
+.calendar-modal {
+    backdrop-filter: blur(16px);
+    background: rgba(2, 6, 23, 0.9); /* slate-950 with opacity */
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), 
+                0 0 40px 5px rgba(16, 185, 129, 0.1);
+}
+
+.calendar-container {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(16, 185, 129, 0.3) transparent;
+}
+
+.calendar-container::-webkit-scrollbar {
+    width: 6px;
+}
+
+.calendar-container::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.calendar-container::-webkit-scrollbar-thumb {
+    background-color: rgba(16, 185, 129, 0.3);
+    border-radius: 20px;
+}
+
+/* FullCalendar Overrides for Premium Dark Look */
+::ng-deep .fc {
+    --fc-border-color: rgba(255, 255, 255, 0.05);
+    --fc-daygrid-event-dot-width: 8px;
+    --fc-list-event-dot-width: 8px;
+    --fc-neutral-bg-color: rgba(255, 255, 255, 0.02);
+    --fc-page-bg-color: transparent;
+    --fc-today-bg-color: rgba(16, 185, 129, 0.05);
+    color: #f8fafc;
+    font-family: inherit;
+}
+
+::ng-deep .fc .fc-col-header-cell-cushion {
+    color: #94a3b8;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 12px 0;
+}
+
+::ng-deep .fc .fc-timegrid-slot-label-cushion {
+    color: #64748b;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+::ng-deep .fc .fc-toolbar-title {
+    font-size: 1.25rem !important;
+    font-weight: 700;
+    color: #f1f5f9;
+}
+
+::ng-deep .fc .fc-button {
+    background-color: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #f1f5f9;
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-transform: capitalize;
+    padding: 8px 16px;
+    transition: all 0.2s;
+}
+
+::ng-deep .fc .fc-button:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+::ng-deep .fc .fc-button-active {
+    background-color: #10b981 !important;
+    border-color: #10b981 !important;
+    color: #020617 !important;
+}
+
+::ng-deep .fc .fc-button:disabled {
+    opacity: 0.3;
+}
+
+::ng-deep .fc .fc-highlight {
+    background: rgba(16, 185, 129, 0.15) !important;
+}
+
+/* Event Styling */
+::ng-deep .fc-event {
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    min-width: 40px;
+}
+
+::ng-deep .fc-event:hover {
+    transform: scale(1.05);
+    z-index: 999 !important;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+    filter: brightness(1.2);
+}
+
+::ng-deep .fc-v-event .fc-event-main {
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    text-align: left;
+    height: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Specific Event Types */
+::ng-deep .fc-event-booking {
+    background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%) !important;
+}
+
+::ng-deep .fc-event-queue {
+    background: linear-gradient(135deg, #f97316 0%, #c2410c 100%) !important;
+}
+
+/* Custom Slot Styling */
+::ng-deep .fc-timegrid-slot {
+    height: 50px !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.03) !important;
+}
+
+::ng-deep .fc-timegrid-col-bg {
+    background: rgba(16, 185, 129, 0.01);
+}
+
+::ng-deep .fc-timegrid-now-indicator-line {
+    border-color: #10b981;
+    border-width: 2px;
+}
+
+::ng-deep .fc-timegrid-now-indicator-arrow {
+    border-color: #10b981;
+    border-top-color: transparent;
+    border-bottom-color: transparent;
+}
+
+/* Responsive adjustments */
+@media (max-width: 640px) {
+    .calendar-modal {
+        padding: 1rem;
+    }
+    ::ng-deep .fc .fc-toolbar-title {
+        font-size: 1rem !important;
+    }
+}

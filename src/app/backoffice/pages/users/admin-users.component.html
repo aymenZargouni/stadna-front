@@ -34,11 +34,13 @@
             <th class="px-5 py-3 font-medium">Username</th>
             <th class="hidden px-5 py-3 font-medium sm:table-cell">Email</th>
             <th class="px-5 py-3 font-medium">Role</th>
+            <th class="px-5 py-3 font-medium">Access</th>
+            <th class="px-5 py-3 font-medium text-right">Actions</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-white/5">
           @for (u of users; track u.id) {
-            <tr class="hover:bg-white/[0.03]">
+            <tr class="hover:bg-white/[0.03]" [class.opacity-60]="u.blocked">
               <td class="px-5 py-4 font-mono text-xs text-slate-200/60">{{ u.id }}</td>
               <td class="px-5 py-4 font-medium text-slate-100">{{ u.username }}</td>
               <td class="hidden px-5 py-4 text-slate-200/60 sm:table-cell">{{ u.email }}</td>
@@ -49,6 +51,44 @@
                 >
                   {{ roleLabel(u.role) }}
                 </span>
+              </td>
+              <td class="px-5 py-4">
+                @if (u.blocked) {
+                  <div class="flex flex-col gap-1">
+                    <span
+                      class="inline-flex w-fit rounded-full bg-rose-500/15 px-2.5 py-0.5 text-xs font-medium text-rose-200 ring-1 ring-rose-400/30"
+                      >Blocked</span
+                    >
+                    <span class="text-xs text-rose-200/70">{{ accessDetail(u) }}</span>
+                  </div>
+                } @else {
+                  <span
+                    class="inline-flex rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-medium text-slate-200 ring-1 ring-white/10"
+                    >Active</span
+                  >
+                }
+              </td>
+              <td class="px-5 py-4 text-right">
+                @if (u.blocked) {
+                  <button
+                    type="button"
+                    class="rounded-lg bg-white/10 px-3 py-1.5 text-xs font-semibold text-slate-100 hover:bg-white/15 disabled:opacity-50"
+                    [disabled]="togglingId === u.id"
+                    (click)="toggleBlocked(u, false)"
+                  >
+                    {{ togglingId === u.id ? '…' : 'Unblock' }}
+                  </button>
+                } @else {
+                  <button
+                    type="button"
+                    class="rounded-lg bg-rose-500/20 px-3 py-1.5 text-xs font-semibold text-rose-100 ring-1 ring-rose-400/30 hover:bg-rose-500/30 disabled:opacity-40"
+                    [disabled]="togglingId === u.id || !canToggleBlock(u)"
+                    [title]="!canToggleBlock(u) ? 'You cannot block your own account.' : ''"
+                    (click)="toggleBlocked(u, true)"
+                  >
+                    {{ togglingId === u.id ? '…' : 'Block' }}
+                  </button>
+                }
               </td>
             </tr>
           }

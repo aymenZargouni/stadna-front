@@ -1,7 +1,8 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
-import { ReactiveFormsModule } from '@angular/forms';
+import {FormsModule, ReactiveFormsModule} from '@angular/forms';
 import { RouterModule } from '@angular/router';
 
 import { AppRoutingModule } from './app-routing.module';
@@ -12,6 +13,7 @@ import { SharedModule } from './shared/shared.module';
 import { AuthTokenInterceptor } from './auth/interceptors/auth-token.interceptor';
 import { AuthModule } from './auth/auth.module';
 import { CartAddFeedbackComponent } from './shared/components/cart-add-feedback/cart-add-feedback.component';
+import { DialogComponent } from './shared/components/dialog/dialog.component';
 
 @NgModule({
   declarations: [
@@ -22,12 +24,15 @@ import { CartAddFeedbackComponent } from './shared/components/cart-add-feedback/
   ],
   imports: [
     BrowserModule,
+    BrowserAnimationsModule,
     HttpClientModule,
     ReactiveFormsModule,
     RouterModule,
     AppRoutingModule,
     SharedModule,
-    AuthModule
+    AuthModule,
+    DialogComponent,
+    FormsModule
   ],
   providers: [
     { provide: HTTP_INTERCEPTORS, useClass: AuthTokenInterceptor, multi: true }

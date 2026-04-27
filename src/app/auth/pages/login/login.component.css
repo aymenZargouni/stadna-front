@@ -1,0 +1,19 @@
+.mode-tab {
+  flex: 1;
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: color 0.15s ease, background 0.15s ease;
+  color: rgb(148 163 184);
+}
+
+.mode-tab--password-active {
+  background: rgba(16, 185, 129, 0.2);
+  color: rgb(209 250 229);
+}
+
+.mode-tab--face-active {
+  background: rgba(99, 102, 241, 0.25);
+  color: rgb(224 231 255);
+}

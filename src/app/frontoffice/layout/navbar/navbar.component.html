@@ -2,55 +2,114 @@
   <div class="mx-auto max-w-6xl px-4">
     <div class="flex h-16 items-center justify-between gap-3">
       <a routerLink="/" class="flex shrink-0 items-center gap-2 font-semibold tracking-tight">
-        <span
-          class="grid h-9 w-9 place-items-center rounded-xl bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-400/20"
-          aria-hidden="true"
-        >
-          ST
-        </span>
+        <span class="grid h-9 w-9 place-items-center rounded-xl bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-400/20" aria-hidden="true">ST</span>
         <span class="hidden sm:block">STADNA</span>
       </a>
 
       <nav class="hidden flex-1 items-center justify-center gap-1 md:flex">
-        <a routerLink="/stadiums" routerLinkActive="text-white" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100">Stadiums</a>
+        @if (session$ | async; as session) {
+          @if (session.role === 'STADIUM_OWNER') {
+            <a routerLink="/my-stadiums" routerLinkActive="text-white" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100">My Stadiums</a>
+            <a routerLink="/booking-management" routerLinkActive="text-white" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100">Bookings</a>
+          } @else {
+            <a routerLink="/stadiums" routerLinkActive="text-white" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100">Stadiums</a>
+            <a routerLink="/my-bookings" routerLinkActive="text-white" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100">My Bookings</a>
+          }
+        } @else {
+          <a routerLink="/stadiums" routerLinkActive="text-white" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100">Stadiums</a>
+        }
         <a routerLink="/teams" routerLinkActive="text-white" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100">Teams</a>
+        <a routerLink="/matches" routerLinkActive="text-white" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100">Matches</a>
         <a routerLink="/tournaments" routerLinkActive="text-white" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100">Tournaments</a>
         <a routerLink="/store" routerLinkActive="text-white" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100">Store</a>
         <a routerLink="/news" routerLinkActive="text-white" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100">News</a>
         <a routerLink="/forum" routerLinkActive="text-white" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100">Forum</a>
-        <a
-          routerLink="/games"
-          routerLinkActive="text-fuchsia-300 bg-fuchsia-500/10"
-          class="rounded-lg px-3 py-2 text-sm font-medium text-slate-200/80 hover:text-slate-100 hover:bg-white/5"
-        >
-          Games
-        </a>
+        <a routerLink="/games" routerLinkActive="text-fuchsia-300 bg-fuchsia-500/10" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-200/80 hover:text-slate-100 hover:bg-white/5">Games</a>
       </nav>
 
       <div class="flex shrink-0 items-center gap-2">
         @if (session$ | async; as session) {
-          <a
-            routerLink="/"
-            fragment="get-started"
-            class="hidden rounded-lg bg-emerald-500 px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400 lg:inline-flex"
-          >
-            Book a stadium
-          </a>
+          <a routerLink="/" fragment="get-started" class="hidden rounded-lg bg-emerald-500 px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400 lg:inline-flex">Book a stadium</a>
 
-          <div #userMenuRoot class="relative">
+          <!-- Real-time Notifications Bell -->
+          <div #notificationMenuRoot class="relative mr-1">
             <button
               type="button"
-              (click)="toggleUserMenu($event)"
-              class="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 py-1 pl-1 pr-2 text-left transition hover:bg-white/10 sm:pr-3"
-              [attr.aria-expanded]="userMenuOpen"
-              aria-haspopup="true"
+              (click)="toggleNotificationMenu($event)"
+              class="relative flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-slate-200 transition hover:bg-white/10 hover:text-white"
+              [attr.aria-expanded]="notificationMenuOpen"
             >
-              <span
-                class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-emerald-500/30 to-sky-500/20 text-xs font-bold text-emerald-100"
-                aria-hidden="true"
-              >
-                {{ initials(session.username) }}
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+              </svg>
+
+              <!-- Red Badge -->
+              <span *ngIf="(unreadCount$ | async) || 0 > 0"
+                    class="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white ring-2 ring-slate-950">
+                {{ unreadCount$ | async }}
               </span>
+            </button>
+
+            <!-- Notifications Dropdown -->
+            @if (notificationMenuOpen) {
+              <div class="absolute right-0 top-[calc(100%+0.5rem)] z-50 w-80 origin-top-right rounded-2xl border border-white/10 bg-slate-950/98 shadow-2xl shadow-black/50 ring-1 ring-white/5 backdrop-blur-xl">
+                <div class="flex items-center justify-between border-b border-white/10 p-4">
+                  <h3 class="font-bold text-slate-100">Notifications</h3>
+                  <button (click)="markAllAsRead(session.userId, $event)" class="text-xs font-medium text-emerald-400 hover:text-emerald-300">
+                    Mark all as read
+                  </button>
+                </div>
+
+                <div class="max-h-[min(400px,70vh)] overflow-y-auto py-2">
+                  @if ((notifications$ | async)?.length === 0) {
+                    <div class="px-4 py-8 text-center">
+                      <p class="text-sm text-slate-200/40">No notifications yet</p>
+                    </div>
+                  } @else {
+                    @for (n of (notifications$ | async); track n.id) {
+                      <div class="group relative flex gap-3 px-4 py-3 transition hover:bg-white/5"
+                           [ngClass]="{'bg-emerald-500/5': !n.isRead}">
+                        <div class="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
+                             [ngClass]="{
+                               'bg-emerald-500/10 text-emerald-400': n.type === 'PROMOTION' || n.type === 'CREATION',
+                               'bg-rose-500/10 text-rose-400': n.type === 'EXPIRATION'
+                             }">
+                          @if (n.type === 'PROMOTION') {
+                            <span class="text-xs font-bold">★</span>
+                          } @else if (n.type === 'CREATION') {
+                            <span class="text-xs">✔</span>
+                          } @else {
+                            <span class="text-xs">!</span>
+                          }
+                        </div>
+                        <div class="flex-1 space-y-1 pr-4">
+                          <p class="text-sm leading-snug text-slate-200" [ngClass]="{'font-semibold text-white': !n.isRead}">
+                            {{ n.content }}
+                          </p>
+                          <p class="text-[10px] text-slate-200/50 uppercase tracking-wider">{{ n.createdAt | date:'shortTime' }}</p>
+                        </div>
+                        @if (!n.isRead) {
+                          <button (click)="markAsRead(n.id, $event)"
+                                  class="absolute right-3 top-1/2 -translate-y-1/2 h-2 w-2 rounded-full bg-emerald-500 opacity-0 group-hover:opacity-100 transition shadow-[0_0_8px_rgba(16,185,129,0.5)]">
+                          </button>
+                        }
+                      </div>
+                    }
+                  }
+                </div>
+
+                <div class="border-t border-white/10 p-2 text-center">
+                  <a routerLink="/my-bookings" (click)="notificationMenuOpen = false" class="text-xs font-medium text-slate-200/60 hover:text-slate-100">
+                    See all bookings
+                  </a>
+                </div>
+              </div>
+            }
+          </div>
+
+          <div #userMenuRoot class="relative">
+            <button type="button" (click)="toggleUserMenu($event)" class="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 py-1 pl-1 pr-2 text-left transition hover:bg-white/10 sm:pr-3" [attr.aria-expanded]="userMenuOpen" aria-haspopup="true">
+              <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-emerald-500/30 to-sky-500/20 text-xs font-bold text-emerald-100" aria-hidden="true">{{ initials(session.username) }}</span>
               <div class="hidden min-w-0 leading-tight sm:block">
                 <div class="truncate text-xs font-medium text-slate-100">{{ session.username }}</div>
                 <div class="truncate text-[10px] text-slate-200/50">{{ roleSubtitle(session.role) }}</div>
@@ -61,18 +120,9 @@
             </button>
 
             @if (userMenuOpen) {
-              <div
-                class="absolute right-0 top-[calc(100%+0.5rem)] z-50 w-56 origin-top-right rounded-xl border border-white/10 bg-slate-950/95 py-1 shadow-2xl shadow-black/50 ring-1 ring-white/5 backdrop-blur-md"
-                role="menu"
-              >
-                <button
-                  type="button"
-                  role="menuitem"
-                  (click)="modifyProfile()"
-                  class="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm text-slate-200/90 hover:bg-white/10"
-                >
-                  <span class="text-base opacity-80" aria-hidden="true">✎</span>
-                  Modify profile
+              <div class="absolute right-0 top-[calc(100%+0.5rem)] z-50 w-56 origin-top-right rounded-xl border border-white/10 bg-slate-950/95 py-1 shadow-2xl shadow-black/50 ring-1 ring-white/5 backdrop-blur-md" role="menu">
+                <button type="button" role="menuitem" (click)="modifyProfile()" class="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm text-slate-200/90 hover:bg-white/10">
+                  <span class="text-base opacity-80" aria-hidden="true">✎</span> Modify profile
                 </button>
                 <a
                   routerLink="/store/orders"
@@ -93,65 +143,25 @@
                   Forum
                 </a>
                 @if (session.role === 'ADMIN') {
-                  <a
-                    routerLink="/admin"
-                    role="menuitem"
-                    (click)="closeUserMenu()"
-                    class="flex items-center gap-2 px-3 py-2.5 text-sm text-emerald-200/90 hover:bg-emerald-500/10"
-                  >
-                    <span class="text-base opacity-80" aria-hidden="true">⬡</span>
-                    Control room
+                  <a routerLink="/admin" role="menuitem" (click)="closeUserMenu()" class="flex items-center gap-2 px-3 py-2.5 text-sm text-emerald-200/90 hover:bg-emerald-500/10">
+                    <span class="text-base opacity-80" aria-hidden="true">⬡</span> Control room
                   </a>
                 }
                 <div class="my-1 h-px bg-white/10" role="separator"></div>
-                <button
-                  type="button"
-                  role="menuitem"
-                  (click)="logout()"
-                  class="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm text-rose-200/90 hover:bg-rose-500/10"
-                >
-                  <span class="text-base opacity-80" aria-hidden="true">⎋</span>
-                  Log out
+                <button type="button" role="menuitem" (click)="logout()" class="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm text-rose-200/90 hover:bg-rose-500/10">
+                  <span class="text-base opacity-80" aria-hidden="true">⎋</span> Log out
                 </button>
               </div>
             }
           </div>
         } @else {
-          <a
-            routerLink="/login"
-            routerLinkActive="text-white"
-            [routerLinkActiveOptions]="{ exact: true }"
-            class="hidden rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100 md:inline-flex"
-          >
-            Log in
-          </a>
-          <a
-            routerLink="/register"
-            routerLinkActive="text-white"
-            [routerLinkActiveOptions]="{ exact: true }"
-            class="hidden rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm font-medium text-slate-100 hover:bg-white/10 md:inline-flex"
-          >
-            Register
-          </a>
-          <a
-            routerLink="/"
-            fragment="get-started"
-            class="hidden rounded-lg bg-emerald-500 px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400 lg:inline-flex"
-          >
-            Book a stadium
-          </a>
+          <a routerLink="/login" routerLinkActive="text-white" [routerLinkActiveOptions]="{ exact: true }" class="hidden rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100 md:inline-flex">Log in</a>
+          <a routerLink="/register" routerLinkActive="text-white" [routerLinkActiveOptions]="{ exact: true }" class="hidden rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm font-medium text-slate-100 hover:bg-white/10 md:inline-flex">Register</a>
+          <a routerLink="/" fragment="get-started" class="hidden rounded-lg bg-emerald-500 px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400 lg:inline-flex">Book a stadium</a>
         }
 
-        <button
-          type="button"
-          class="inline-flex items-center justify-center rounded-lg p-2 text-slate-200/80 hover:bg-white/5 hover:text-slate-100 md:hidden"
-          (click)="toggle()"
-          [attr.aria-expanded]="isOpen"
-          aria-label="Toggle menu"
-        >
-          <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <path d="M4 6h16M4 12h16M4 18h16" />
-          </svg>
+        <button type="button" class="inline-flex items-center justify-center rounded-lg p-2 text-slate-200/80 hover:bg-white/5 hover:text-slate-100 md:hidden" (click)="toggle()" [attr.aria-expanded]="isOpen" aria-label="Toggle menu">
+          <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
         </button>
       </div>
     </div>
@@ -159,20 +169,29 @@
     @if (isOpen) {
       <nav class="pb-4 md:hidden">
         <div class="grid gap-1 rounded-xl border border-white/10 bg-white/5 p-2">
-          <a (click)="toggle()" routerLink="/stadiums" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100">Stadiums</a>
+          @if (session$ | async; as session) {
+            @if (session.role === 'STADIUM_OWNER') {
+              <a (click)="toggle()" routerLink="/my-stadiums" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100">My Stadiums</a>
+              <a (click)="toggle()" routerLink="/booking-management" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100">Bookings</a>
+            } @else {
+              <a (click)="toggle()" routerLink="/stadiums" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100">Stadiums</a>
+              <a (click)="toggle()" routerLink="/my-bookings" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100">My Bookings</a>
+            }
+          } @else {
+            <a (click)="toggle()" routerLink="/stadiums" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100">Stadiums</a>
+          }
           <a (click)="toggle()" routerLink="/teams" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100">Teams</a>
+          <a (click)="toggle()" routerLink="/matches" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100">Matches</a>
           <a (click)="toggle()" routerLink="/tournaments" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100">Tournaments</a>
           <a (click)="toggle()" routerLink="/store" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100">Store</a>
-          <a (click)="toggle()" routerLink="/games" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:text-slate-100 hover:bg-white/5">Games</a>
+          <a (click)="toggle()" routerLink="/games" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/10 hover:text-slate-100 hover:bg-white/5">Games</a>
           <a (click)="toggle()" routerLink="/news" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100">News</a>
           <a (click)="toggle()" routerLink="/forum" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100">Forum</a>
 
           @if (session$ | async; as mSession) {
             <div class="mt-2 border-t border-white/10 pt-2">
               <div class="flex items-center gap-2 rounded-lg bg-white/5 px-3 py-2">
-                <span class="grid h-9 w-9 place-items-center rounded-lg bg-gradient-to-br from-emerald-500/30 to-sky-500/20 text-xs font-bold text-emerald-100">
-                  {{ initials(mSession.username) }}
-                </span>
+                <span class="grid h-9 w-9 place-items-center rounded-lg bg-gradient-to-br from-emerald-500/30 to-sky-500/20 text-xs font-bold text-emerald-100">{{ initials(mSession.username) }}</span>
                 <div class="min-w-0 leading-tight">
                   <div class="truncate text-sm font-medium text-slate-100">{{ mSession.username }}</div>
                   <div class="truncate text-[10px] text-slate-200/50">{{ roleSubtitle(mSession.role) }}</div>
@@ -191,13 +210,7 @@
               @if (mSession.role === 'ADMIN') {
                 <a (click)="toggle()" routerLink="/admin" class="block rounded-lg px-3 py-2 text-sm text-emerald-200/90 hover:bg-emerald-500/10">Control room</a>
               }
-              <button
-                type="button"
-                (click)="logout()"
-                class="w-full rounded-lg px-3 py-2 text-left text-sm text-rose-200/90 hover:bg-rose-500/10"
-              >
-                Log out
-              </button>
+              <button type="button" (click)="logout()" class="w-full rounded-lg px-3 py-2 text-left text-sm text-rose-200/90 hover:bg-rose-500/10">Log out</button>
             </div>
           } @else {
             <a (click)="toggle()" routerLink="/login" class="rounded-lg px-3 py-2 text-sm text-slate-200/80 hover:bg-white/5 hover:text-slate-100">Log in</a>

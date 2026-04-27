@@ -2,8 +2,8 @@
   <div class="mx-auto max-w-6xl px-4 py-10 sm:py-14">
     <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <h1 class="text-2xl font-semibold tracking-tight text-slate-100">Modify profile</h1>
-        <p class="mt-1 text-sm text-slate-200/60">Update your username, email, and password.</p>
+        <h1 class="text-2xl font-semibold tracking-tight text-slate-100">Profile</h1>
+        <p class="mt-1 text-sm text-slate-200/60">Account details, password, and optional Face ID sign-in.</p>
       </div>
       <a routerLink="/" class="text-xs text-slate-200/60 hover:text-emerald-300">← Back to home</a>
     </div>
@@ -17,7 +17,8 @@
           {{ message!.text }}
         </div>
 
-        <form [formGroup]="form" (ngSubmit)="save()" class="space-y-4">
+        <h2 class="text-lg font-semibold text-slate-100">Account</h2>
+        <form [formGroup]="form" (ngSubmit)="save()" class="mt-4 space-y-4">
           <div>
             <label class="block text-xs font-medium text-slate-200/80" for="prof-username">Username</label>
             <input
@@ -30,6 +31,9 @@
             />
             <p *ngIf="form.controls.username.touched && form.controls.username.errors?.['required']" class="mt-1 text-xs text-rose-300">
               Username is required.
+            </p>
+            <p *ngIf="form.controls.username.touched && form.controls.username.errors?.['maxlength']" class="mt-1 text-xs text-rose-300">
+              Max 60 characters.
             </p>
           </div>
 
@@ -48,6 +52,9 @@
             </p>
             <p *ngIf="form.controls.email.touched && form.controls.email.errors?.['email']" class="mt-1 text-xs text-rose-300">
               Enter a valid email.
+            </p>
+            <p *ngIf="form.controls.email.touched && form.controls.email.errors?.['maxlength']" class="mt-1 text-xs text-rose-300">
+              Max 120 characters.
             </p>
           </div>
 
@@ -88,12 +95,51 @@
         </form>
       </div>
 
-      <div class="rounded-2xl border border-white/10 bg-white/5 p-6">
-        <div class="text-sm font-semibold text-slate-100">Notes</div>
-        <ul class="mt-3 space-y-2 text-sm text-slate-200/65">
-          <li>Changing password is optional (leave blank to keep the current one).</li>
-          <li>Your navbar username updates immediately after saving.</li>
-        </ul>
+      <div class="space-y-6">
+        <div class="rounded-2xl border border-indigo-400/20 bg-indigo-500/10 p-6">
+          <h2 class="text-lg font-semibold text-slate-100">Face ID</h2>
+          <p class="mt-2 text-sm text-slate-200/70">
+            After signing in with your password once, capture your face here. Then you can use <strong class="text-slate-100">Face ID</strong> on the login page.
+          </p>
+          <p class="mt-3 text-sm">
+            <span class="font-medium text-slate-200">Status: </span>
+            <span *ngIf="faceLoginEnabled" class="text-emerald-300">Enabled</span>
+            <span *ngIf="!faceLoginEnabled" class="text-slate-400">Not set up</span>
+          </p>
+
+          <div class="mt-4">
+            <app-face-capture (captured)="onFaceCaptured($event)" (captureError)="onFaceCaptureError($event)" />
+          </div>
+          <p *ngIf="faceCaptureError" class="mt-2 text-xs text-amber-200/90">{{ faceCaptureError }}</p>
+
+          <div class="mt-4 flex flex-col gap-2 sm:flex-row">
+            <button
+              type="button"
+              (click)="saveFaceId()"
+              [disabled]="faceBusy || loading"
+              class="flex-1 rounded-xl bg-indigo-500 py-2.5 text-sm font-semibold text-white hover:bg-indigo-400 disabled:opacity-60"
+            >
+              {{ faceBusy ? 'Saving…' : 'Save Face ID' }}
+            </button>
+            <button
+              type="button"
+              *ngIf="faceLoginEnabled"
+              (click)="removeFaceId()"
+              [disabled]="faceBusy || loading"
+              class="rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-sm font-medium text-slate-200 hover:bg-white/10 disabled:opacity-60"
+            >
+              Remove
+            </button>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-white/10 bg-white/5 p-6">
+          <div class="text-sm font-semibold text-slate-100">Notes</div>
+          <ul class="mt-3 space-y-2 text-sm text-slate-200/65">
+            <li>Face data is stored as a numeric descriptor only — not a photo.</li>
+            <li>Use good lighting and look at the camera when capturing.</li>
+          </ul>
+        </div>
       </div>
     </div>
   </div>

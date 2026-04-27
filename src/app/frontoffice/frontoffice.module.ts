@@ -5,6 +5,9 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { FrontofficeRoutingModule } from './frontoffice-routing.module';
 import { HomeComponent } from './pages/home/home.component';
 import { StadiumsComponent } from './pages/stadiums/stadiums.component';
+import { MyStadiumsComponent } from './pages/my-stadiums/my-stadiums.component';
+import { MyBookingsComponent } from './pages/my-bookings/my-bookings.component';
+import { BookingManagementComponent } from './pages/booking-management/booking-management.component';
 import { TeamsComponent } from './pages/teams/teams.component';
 import { TournamentsComponent } from './pages/tournaments/tournaments.component';
 import { StoreComponent } from './pages/store/store.component';
@@ -20,11 +23,17 @@ import { ProductDetailComponent } from './pages/store/product-detail/product-det
 import { CartComponent } from './pages/store/cart/cart.component';
 import { AuthModule } from '../auth/auth.module';
 import { RecommendedProductsComponent } from './pages/store/recommended-products/recommended-products.component';
+import { FullCalendarModule } from '@fullcalendar/angular';
+import { TeamCalendarComponent } from './pages/teams/team-calendar/team-calendar.component';
+import {RouterModule} from '@angular/router';
 
 @NgModule({
   declarations: [
     HomeComponent,
     StadiumsComponent,
+    MyStadiumsComponent,
+    MyBookingsComponent,
+    BookingManagementComponent,
     TeamsComponent,
     TournamentsComponent,
     StoreComponent,
@@ -37,15 +46,18 @@ import { RecommendedProductsComponent } from './pages/store/recommended-products
     WishlistComponent,
     ProductDetailComponent,
     CartComponent,
-    RecommendedProductsComponent
+    RecommendedProductsComponent,
+    TeamCalendarComponent,
   ],
   imports: [
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
+    RouterModule,
     FrontofficeRoutingModule,
     SharedModule,
-    AuthModule 
+    AuthModule,
+    FullCalendarModule
   ]
 })
 export class FrontofficeModule { }

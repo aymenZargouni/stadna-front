@@ -30,25 +30,28 @@
   }
 
   <div class="overflow-hidden rounded-2xl border border-white/10">
-    @if (loading && forums.length === 0) {
+    @if (loading && rows.length === 0) {
       <div class="px-5 py-12 text-center text-sm text-slate-200/50">Loading forums…</div>
-    } @else if (!loading && forums.length === 0 && !error) {
+    } @else if (!loading && rows.length === 0 && !error) {
       <div class="px-5 py-12 text-center text-sm text-slate-200/50">No forum posts yet.</div>
     } @else {
       <div class="overflow-x-auto">
-        <table class="w-full min-w-[640px] text-left text-sm">
+        <table class="w-full min-w-[720px] text-left text-sm">
           <thead class="border-b border-white/10 bg-white/5 text-xs text-slate-200/50">
             <tr>
               <th class="px-4 py-3 font-medium">ID</th>
               <th class="px-4 py-3 font-medium">Title</th>
               <th class="hidden px-4 py-3 font-medium lg:table-cell">Preview</th>
               <th class="px-4 py-3 font-medium">Author</th>
+              <th class="hidden px-4 py-3 font-medium sm:table-cell">Score</th>
+              <th class="hidden px-4 py-3 font-medium sm:table-cell">Mood</th>
+              <th class="hidden px-4 py-3 font-medium md:table-cell">Kind</th>
               <th class="hidden px-4 py-3 font-medium md:table-cell">Created</th>
               <th class="px-4 py-3 font-medium text-right">Actions</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-white/5">
-            @for (f of forums; track f.id) {
+            @for (f of rows; track f.id) {
               <tr class="hover:bg-white/[0.03]">
                 <td class="px-4 py-3 font-mono text-xs text-slate-200/60">{{ f.id }}</td>
                 <td class="max-w-[200px] px-4 py-3 font-medium text-slate-100 sm:max-w-xs">
@@ -57,7 +60,30 @@
                 <td class="hidden max-w-md px-4 py-3 text-slate-200/60 lg:table-cell">
                   <span class="line-clamp-2" [title]="f.content">{{ preview(f.content) }}</span>
                 </td>
-                <td class="whitespace-nowrap px-4 py-3 text-slate-200/70">#{{ f.authorId }}</td>
+                <td class="whitespace-nowrap px-4 py-3 text-slate-200/70">
+                  <span class="inline-flex items-center gap-2">
+                    {{ authorLabel(f) }}
+                    <span
+                      *ngIf="f.authorRole === 'ADMIN'"
+                      class="rounded-full border border-amber-400/35 bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-100"
+                      >Admin</span
+                    >
+                  </span>
+                </td>
+                <td class="hidden whitespace-nowrap px-4 py-3 font-mono text-xs text-slate-200/70 sm:table-cell">
+                  {{ (f.likeCount ?? 0) - (f.dislikeCount ?? 0) }}
+                </td>
+                <td class="hidden px-4 py-3 sm:table-cell" [title]="f.sentimentRawLabel ?? ''">
+                  <span
+                    class="inline-flex rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide"
+                    [ngClass]="moodBadgeClass(f)"
+                  >
+                    {{ moodLabel(f) }}
+                  </span>
+                </td>
+                <td class="hidden whitespace-nowrap px-4 py-3 text-xs text-slate-200/50 md:table-cell">
+                  {{ replyLabel(f) }}
+                </td>
                 <td class="hidden whitespace-nowrap px-4 py-3 text-xs text-slate-200/50 md:table-cell">
                   {{ formatDate(f.createdAt) }}
                 </td>

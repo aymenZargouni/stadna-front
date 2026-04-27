@@ -1,0 +1,96 @@
+<div class="league-table bg-slate-800/50 rounded-xl border border-slate-600/20 overflow-hidden">
+  <table class="w-full text-sm">
+    <thead>
+      <tr class="bg-slate-700/50 text-slate-300">
+        <th class="px-4 py-3 text-left font-medium">#</th>
+        <th class="px-4 py-3 text-left font-medium">Team</th>
+        <th class="px-4 py-3 text-center font-medium" title="Played">P</th>
+        <th class="px-4 py-3 text-center font-medium" title="Won">W</th>
+        <th class="px-4 py-3 text-center font-medium" title="Drawn">D</th>
+        <th class="px-4 py-3 text-center font-medium" title="Lost">L</th>
+        <th class="px-4 py-3 text-center font-medium" title="Goals For">GF</th>
+        <th class="px-4 py-3 text-center font-medium" title="Goals Against">GA</th>
+        <th class="px-4 py-3 text-center font-medium" title="Goal Difference">GD</th>
+        <th class="px-4 py-3 text-center font-medium bg-emerald-600/20" title="Points">Pts</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr
+  *ngFor="let team of leagueTable; let i = index"
+  class="border-t border-slate-600/10 hover:bg-slate-700/30 transition-colors"
+  [ngClass]="{
+    'bg-amber-500/10': i === 0,
+    'bg-slate-600/10': i === 1,
+    'bg-slate-600/5': i === 2
+  }"
+>
+        <td class="px-4 py-3">
+          <span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-medium" [ngClass]="getRankClass(i)">{{ i + 1 }}</span>
+        </td>
+        <td class="px-4 py-3">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-full bg-slate-600/50 flex items-center justify-center text-xs font-medium">{{ team.teamName[0] | uppercase }}</div>
+            <span class="font-medium text-slate-200">{{ team.teamName }}</span>
+          </div>
+        </td>
+        <td class="px-4 py-3 text-center text-slate-300">{{ team.played }}</td>
+        <td class="px-4 py-3 text-center text-emerald-400">{{ team.won }}</td>
+        <td class="px-4 py-3 text-center text-slate-400">{{ team.drawn }}</td>
+        <td class="px-4 py-3 text-center text-red-400">{{ team.lost }}</td>
+        <td class="px-4 py-3 text-center text-slate-300">{{ team.goalsFor }}</td>
+        <td class="px-4 py-3 text-center text-slate-300">{{ team.goalsAgainst }}</td>
+        <td class="px-4 py-3 text-center font-medium" [class.text-emerald-400]="team.goalDifference > 0" [class.text-red-400]="team.goalDifference < 0" [class.text-slate-400]="team.goalDifference === 0">{{ team.goalDifference > 0 ? '+' : '' }}{{ team.goalDifference }}</td>
+        <td class="px-4 py-3 text-center font-bold text-emerald-400 bg-emerald-600/10">{{ team.points }}</td>
+      </tr>
+    </tbody>
+  </table>
+  
+  <div *ngIf="leagueTable.length === 0" class="text-center py-8 text-slate-400">
+    No league data available
+  </div>
+</div>
+
+<!-- Match Management Section -->
+<div class="mt-8">
+  <h3 class="text-sm font-bold text-slate-400 uppercase tracking-wider mb-4 px-2">Match Results</h3>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div *ngFor="let match of tournament?.matches" 
+         (click)="openScoreModal(match)"
+         class="bg-slate-800/40 border border-slate-700/50 rounded-xl p-4 cursor-pointer hover:bg-slate-800/60 transition-all hover:border-emerald-500/30 group active:scale-[0.98]">
+      <div class="flex items-center justify-between">
+        <!-- Home -->
+        <div class="flex-1 text-right pr-4">
+          <div class="text-sm font-medium text-slate-200 truncate">{{ getTeamName(match.homeTeamId) }}</div>
+        </div>
+        
+        <!-- Score -->
+        <div class="flex items-center gap-2 bg-slate-900 px-3 py-1 rounded-lg border border-slate-700">
+          <span class="text-lg font-black text-emerald-400">{{ match.homeScore ?? '-' }}</span>
+          <span class="text-slate-600 font-bold">:</span>
+          <span class="text-lg font-black text-emerald-400">{{ match.awayScore ?? '-' }}</span>
+        </div>
+
+        <!-- Away -->
+        <div class="flex-1 text-left pl-4">
+          <div class="text-sm font-medium text-slate-200 truncate">{{ getTeamName(match.awayTeamId) }}</div>
+        </div>
+      </div>
+      
+      <div class="mt-3 flex justify-between items-center text-[10px] text-slate-500 font-bold uppercase tracking-widest">
+        <span class="group-hover:text-emerald-400 transition-colors">Click to enter score</span>
+        <span [class.text-emerald-500]="match.status === 'PLAYED'">{{ match.status }}</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Score Update Modal -->
+<app-tournament-score-modal 
+  *ngIf="showScoreModal && selectedMatch"
+  [homeTeamName]="getTeamName(selectedMatch.homeTeamId)"
+  [awayTeamName]="getTeamName(selectedMatch.awayTeamId)"
+  [initialHomeScore]="selectedMatch.homeScore ?? null"
+  [initialAwayScore]="selectedMatch.awayScore ?? null"
+  (confirm)="handleScoreUpdate($event)"
+  (cancel)="closeScoreModal()">
+</app-tournament-score-modal>

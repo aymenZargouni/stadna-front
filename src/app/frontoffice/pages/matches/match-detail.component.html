@@ -1,0 +1,144 @@
+<div class="min-h-screen bg-slate-950 text-slate-100">
+  <div class="container mx-auto px-4 py-8">
+    <!-- Back Button -->
+    <div class="mb-6">
+      <button (click)="goBack()" class="inline-flex items-center text-slate-400 hover:text-slate-100">
+        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+        </svg>
+        Back to Matches
+      </button>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="loading" class="text-center py-8">
+      <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-400"></div>
+      <p class="mt-2 text-slate-400">Loading match details...</p>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="error" class="bg-red-500/10 border border-red-500/20 rounded-md p-4 mb-6">
+      <div class="flex">
+        <div class="flex-shrink-0">
+          <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+          </svg>
+        </div>
+        <div class="ml-3">
+          <p class="text-red-300">{{ error }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Match Details -->
+    <div *ngIf="!loading && !error && match" class="bg-slate-900/50 border border-white/10 rounded-lg overflow-hidden">
+      <!-- Header -->
+      <div class="bg-gradient-to-r from-green-600 to-green-700 px-6 py-8">
+        <div class="flex items-center justify-between">
+          <div>
+            <h1 class="text-2xl font-bold text-white mb-2">Match Details</h1>
+            <div class="flex items-center space-x-4 text-white-100">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/20"
+                    [ngClass]="getStatusColor(match.status)">
+                {{ match.status }}
+              </span>
+              <div class="text-sm">
+                {{ formatDate(match.matchDate) }} at {{ formatTime(match.matchDate) }}
+              </div>
+            </div>
+          </div>
+          <div *ngIf="match.tournament" class="text-right">
+            <div class="text-white text-sm mb-1">Tournament</div>
+            <div class="text-white font-medium">{{ match.tournament.name }}</div>
+          </div>
+        </div>
+      </div>
+
+    <!-- Teams Section -->
+    <div class="p-6">
+      <div class="flex items-center justify-between mb-8">
+        <div class="flex items-center space-x-8">
+          <!-- Home Team -->
+          <div class="text-center">
+            <div class="w-24 h-24 bg-slate-700 rounded-full flex items-center justify-center mb-4">
+              <svg class="w-12 h-12 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+              </svg>
+            </div>
+            <h3 class="text-xl font-bold text-slate-100 mb-2">{{ homeTeam?.name || 'Loading...' }}</h3>
+            <div *ngIf="match.homeScore !== undefined" class="text-3xl font-bold text-blue-400">
+              {{ match.homeScore }}
+            </div>
+            
+          </div>
+
+          <!-- VS -->
+          <div class="text-3xl font-bold text-slate-400">VS</div>
+
+          <!-- Away Team -->
+          <div class="text-center">
+            <div class="w-24 h-24 bg-slate-700 rounded-full flex items-center justify-center mb-4">
+              <svg class="w-12 h-12 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+              </svg>
+            </div>
+            <h3 class="text-xl font-bold text-slate-100 mb-2">{{ awayTeam?.name || 'Loading...' }}</h3>
+            <div *ngIf="match.awayScore !== undefined" class="text-3xl font-bold text-blue-400">
+              {{ match.awayScore }}
+            </div>
+            
+          </div>
+        </div>
+      </div>
+
+      <!-- Match Information -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Match Info -->
+        <div class="bg-slate-800/50 rounded-lg p-4 border border-white/10">
+          <h4 class="text-sm font-medium text-slate-400 mb-3">Match Information</h4>
+          <dl class="space-y-2">
+            <div class="flex justify-between">
+              <dt class="text-sm text-slate-400">Status:</dt>
+              <dd class="text-sm font-medium text-slate-100">{{ match.status }}</dd>
+            </div>
+            <div class="flex justify-between">
+              <dt class="text-sm text-slate-400">Date:</dt>
+              <dd class="text-sm font-medium text-slate-100">{{ formatDate(match.matchDate) }}</dd>
+            </div>
+            <div class="flex justify-between">
+              <dt class="text-sm text-slate-400">Time:</dt>
+              <dd class="text-sm font-medium text-slate-100">{{ formatTime(match.matchDate) }}</dd>
+            </div>
+          </dl>
+        </div>
+
+        <!-- Tournament Info -->
+        <div *ngIf="match.tournament" class="bg-slate-800/50 rounded-lg p-4 border border-white/10">
+          <h4 class="text-sm font-medium text-slate-400 mb-3">Tournament Information</h4>
+          <dl class="space-y-2">
+            <div class="flex justify-between">
+              <dt class="text-sm text-slate-400">Name:</dt>
+              <dd class="text-sm font-medium text-slate-100">{{ match.tournament.name }}</dd>
+            </div>
+            <div class="flex justify-between">
+              <dt class="text-sm text-slate-400">Start Date:</dt>
+              <dd class="text-sm font-medium text-slate-100">{{ formatDate(match.tournament.startDate) }}</dd>
+            </div>
+            <div class="flex justify-between">
+              <dt class="text-sm text-slate-400">End Date:</dt>
+              <dd class="text-sm font-medium text-slate-100">{{ formatDate(match.tournament.endDate) }}</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex justify-end space-x-3 mt-6">
+        <a [routerLink]="['/matches']" 
+           class="inline-flex items-center px-4 py-2 border border-slate-600 text-sm font-medium rounded-md text-slate-200 bg-slate-800 hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+          Back to List
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
