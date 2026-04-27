@@ -148,4 +148,3 @@ export class AuthService {
     return this.http.get<any[]>(`${this.apiBase}/users`);
   }
 }
-
