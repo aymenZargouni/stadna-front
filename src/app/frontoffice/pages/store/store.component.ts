@@ -39,7 +39,10 @@ export class StoreComponent implements OnInit, OnDestroy {
   recoLoading = false;
   recentOrders: StoreOrder[] = [];
 
-  /** User has at least one of: past orders, wishlist, or store search history (this browser). */
+  /**
+   * True when there is enough store signal to show the ML strip (orders, wishlist, viewed/search hints).
+   * Never inferred from recommendation results alone.
+   */
   hasShopProfile = false;
   /** Total non-cart orders from API — used to hide history for brand-new shoppers. */
   orderCount = 0;
@@ -220,6 +223,22 @@ export class StoreComponent implements OnInit, OnDestroy {
     return i === needle.length;
   }
 
+  /**
+   * True if every query token appears as a real word in `blob` (not as a substring of
+   * e.g. "football" for token "ball"), so store search matches intent more tightly.
+   */
+  private blobMatchesQueryAsWords(blob: string, q: string): boolean {
+    const tokens = q.split(' ').filter((t) => t.length >= 2);
+    if (tokens.length === 0) {
+      return true;
+    }
+    return tokens.every((token) => {
+      const esc = token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const re = new RegExp(`(^|[^a-z0-9])${esc}([^a-z0-9]|$)`);
+      return re.test(blob);
+    });
+  }
+
   private smartMatch(product: Product, query: string): boolean {
     const q = this.normalizeText(query);
     if (!q) return true;
@@ -229,19 +248,19 @@ export class StoreComponent implements OnInit, OnDestroy {
     );
     if (!blob) return false;
 
-    // Fast pass: direct contains
-    if (blob.includes(q)) return true;
+    if (this.blobMatchesQueryAsWords(blob, q)) {
+      return true;
+    }
 
     const words = blob.split(' ').filter(Boolean);
     const qTokens = q.split(' ').filter(Boolean);
     if (qTokens.length === 0) return true;
 
-    // Every query token should match at least one product word by prefix/contains/subsequence
+    // Fuzzy / typo: prefix or subsequence on words — no raw substring (avoids "ball" ⊂ "football")
     return qTokens.every((token) =>
       words.some(
         (w) =>
           w.startsWith(token) ||
-          w.includes(token) ||
           this.isSubsequence(token, w)
       )
     );
@@ -327,6 +346,37 @@ export class StoreComponent implements OnInit, OnDestroy {
     }
   }
 
+  /**
+   * Product IDs sent to the recommender: detail views (local) plus products matching the active
+   * or most recent search so search affects hybrid scores without a separate API field.
+   */
+  private buildViewedForRecommendations(): number[] {
+    const ids = new Set<number>(this.productViewHistoryService.getViewedProductIds());
+    const qTrim = this.searchQuery.trim();
+    const addProducts = (list: Product[]) => {
+      for (const p of list) {
+        const id = p.id;
+        if (id != null && Number.isFinite(id) && id > 0) {
+          ids.add(Math.trunc(id));
+        }
+        if (ids.size >= 48) {
+          return;
+        }
+      }
+    };
+    if (qTrim) {
+      addProducts(this.filterBySearchQuery(this.filteredProducts));
+    } else {
+      const past = this.searchHistory.getQueries();
+      if (past.length > 0 && this.products.length > 0) {
+        const last = past[0];
+        const matched = this.products.filter((p) => this.smartMatch(p, last));
+        addProducts(matched);
+      }
+    }
+    return [...ids];
+  }
+
   loadPersonalization(): void {
     if (!this.authService.isAuthenticated || this.products.length === 0) {
       return;
@@ -338,22 +388,34 @@ export class StoreComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const viewed = this.productViewHistoryService.getViewedProductIds();
-    const searches = this.searchHistory.getQueries();
+    const viewedForReco = this.buildViewedForRecommendations();
 
     this.recoLoading = true;
     forkJoin({
       orders: this.orderService.getMine(),
-      recommendations: this.recommendationApi.getForUser(userId, viewed, 8)
+      wishlist: this.wishlistService.getWishlist(),
+      cart: this.cartService.getCart(),
+      recommendations: this.recommendationApi.getForUser(
+        userId,
+        viewedForReco,
+        8,
+        this.searchQuery.trim() || undefined
+      )
     }).subscribe({
-      next: ({ orders, recommendations }) => {
+      next: ({ orders, wishlist, cart, recommendations }) => {
         const o = orders ?? [];
+        const w = wishlist ?? [];
+        const cartLines = cart?.orderItems?.length ?? 0;
 
         this.orderCount = o.length;
         this.recentOrders = o.slice(0, 3);
-        this.recoPicks = recommendations ?? [];
+        const raw = recommendations ?? [];
+        // Preserve API ranking; if scores are present, enforce descending tie-break (defense in depth).
+        this.recoPicks = [...raw].sort(
+          (a, b) => (b.relevanceScore ?? 0) - (a.relevanceScore ?? 0)
+        );
         this.hasShopProfile =
-          o.length > 0 || searches.length > 0 || viewed.length > 0 || this.recoPicks.length > 0;
+          o.length > 0 || w.length > 0 || viewedForReco.length > 0 || cartLines > 0;
         this.recoLoading = false;
       },
       error: () => {
@@ -397,11 +459,15 @@ export class StoreComponent implements OnInit, OnDestroy {
     event.stopPropagation();
     if (!this.authService.isAuthenticated || product.id == null || !canPurchase(product)) return;
     this.cartService.addItem(product.id, 1).subscribe({
-      next: () =>
+      next: () => {
         this.cartFeedback.show({
           productName: product.name ?? 'Item',
           quantity: 1
-        })
+        });
+        if (this.products.length > 0) {
+          this.loadPersonalization();
+        }
+      }
     });
   }
 

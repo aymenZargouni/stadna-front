@@ -10,8 +10,9 @@ export class RecommendedProductsComponent {
   @Input() loading = false;
 
   scorePercent(item: RecommendedProduct): number {
-    const score = item.relevanceScore ?? 0;
-    return Math.max(0, Math.min(100, Math.round(score * 100)));
+    const score = Number(item.relevanceScore);
+    const s = Number.isFinite(score) ? score : 0;
+    return Math.max(0, Math.min(100, Math.round(s * 100)));
   }
 
   trackByProductId = (_: number, item: RecommendedProduct): number => item.productId;

@@ -20,7 +20,6 @@ import { SquadBuilderComponent } from './pages/games/squad-builder/squad-builder
 import { PaymentSuccessComponent } from './pages/payment-success/payment-success.component';
 import { PaymentCancelComponent } from './pages/payment-cancel/payment-cancel.component';
 import { TeamCalendarComponent } from './pages/teams/team-calendar/team-calendar.component';
-
 import { MatchListComponent } from './pages/matches/match-list.component';
 import { MatchDetailComponent } from './pages/matches/match-detail.component';
 import { WishlistComponent } from './pages/store/whishlist/whishlist.component';
@@ -45,7 +44,7 @@ const routes: Routes = [
   { path: 'payment/success', component: PaymentSuccessComponent },
   { path: 'payment/cancel', component: PaymentCancelComponent },
   { path: 'booking-management', component: BookingManagementComponent },
-  { path: 'teams/calendar',  component: TeamCalendarComponent },
+  { path: 'teams/calendar', component: TeamCalendarComponent },
   { path: 'teams', component: TeamsComponent },
   { path: 'tournaments', component: TournamentListComponent },
   { path: 'tournaments/legacy', component: TournamentsComponent },
@@ -93,4 +92,4 @@ const routes: Routes = [
   imports: [RouterModule.forChild(routes)],
   exports: [RouterModule]
 })
-export class FrontofficeRoutingModule { }
+export class FrontofficeRoutingModule {}
